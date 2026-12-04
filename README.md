@@ -15,7 +15,7 @@ Inspired by the article "Internetproblemer og mesh-punkter" on ai-savvy.dk, but 
 | ![Survey heatmap](docs/screenshots/survey-heatmap.png) **Survey:** measured signal as a heatmap | ![Room overview](docs/screenshots/room-overview.png) **Room overview:** rooms on the plan, coloured by result |
 | ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
-| ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | |
+| ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
 
 ## Getting started
 
@@ -24,7 +24,7 @@ Inspired by the article "Internetproblemer og mesh-punkter" on ai-savvy.dk, but 
 The first time:
 
 - **Windows SmartScreen** warns because the file is not signed. Click *More info* (*Flere oplysninger*), then *Run anyway* (*Kør alligevel*).
-- **Location must be on** (Windows 11 24H2 and later): *Settings > Privacy & security > Location*, turn on location services and *Let desktop apps access your location*. Otherwise Windows does not let the program read the Wi-Fi signal.
+- **Location must be on** (Windows 11 24H2 and later): *Settings > Privacy & security > Location*, turn on location services and *Let desktop apps access your location*. Otherwise Windows does not let the program read the Wi-Fi signal. The program then shows a quiet notice with *Show me how* (*Sådan*), which opens the right setting.
 - A black console window opens, then your browser. The console window is the program itself; close it to stop.
 - **Mac:** the Mac build runs on Apple silicon (M1 and later). The first time, right-click and choose *Open*.
 
@@ -41,7 +41,7 @@ The browser opens at `http://127.0.0.1:8765`. Close the console window or press 
 
 ## Typical workflow
 
-1. **Project:** one project per customer or address (*Alle projekter*). Projects can be duplicated, exported and imported as a single file including floor plans.
+1. **Project:** one project per customer or address (*Alle projekter*). You can pick the floor plan already when creating the project, and the app goes straight to it. Projects can be duplicated, exported and imported as a single file including floor plans.
 2. **Floor plan:** import an image (JPG, PNG, WebP or SVG; save a PDF page as an image first). The program asks for the scale straight away: click both ends of a known length and type it in metres.
    After the import, a **setup guide** walks you through scale, walls, rooms and access points. Each step can be done automatically, by hand, or skipped, and you can continue the guide later from the bar above the drawing.
 3. **Walls:** use *Find vægge automatisk* (magic wand) or draw them yourself. Pick materials so the prediction and the heatmap respect the walls.
@@ -132,6 +132,7 @@ All interface text is written in Danish in the code. English is applied while th
 - `projects.py` project storage, export and import
 - `unifi.py` optional UniFi import
 - `dashboard.html` the user interface
-- `version.py` version number (set automatically on release)
+- `version.py` version number: change it and push to `main` to release a new version (see GITHUB.md)
+- `CHANGELOG.md` what is new in each version; becomes the release notes
 - `WifiSurvey.spec`, `.github/` building and releasing the executable (see GITHUB.md)
 - `tests/test_all.py` unit tests: `python tests/test_all.py`
