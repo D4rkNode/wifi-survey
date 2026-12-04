@@ -30,6 +30,8 @@ import projects
 import unifi
 import version
 
+ASSETS = ("/assets/icon.svg", "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon.ico")
+ASSET_TYPES = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon"}
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))   # i en exe ligger dashboard.html i den udpakkede mappe
 GOOD_HOSTS = ("127.0.0.1", "localhost")
 PLAN_RE = re.compile(r"[A-Za-z0-9_-]{1,60}\.(jpg|png|svg|webp)")
@@ -211,8 +213,20 @@ class Handler(BaseHTTPRequestHandler):
                 with open(path, "rb") as f:
                     return self._send(f.read(), 200, ctype,
                                       {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"})
-            if u.path == "/favicon.ico":
-                return self._send(b"", 204, "image/x-icon")
+            if u.path == "/favicon.ico" or u.path in ASSETS:
+                name = "icon.ico" if u.path == "/favicon.ico" else u.path.rsplit("/", 1)[-1]
+                try:
+                    with open(os.path.join(HERE, "assets", name), "rb") as f:
+                        return self._send(f.read(), 200, ASSET_TYPES[name.rsplit(".", 1)[-1]], {"Cache-Control": "max-age=86400"})
+                except OSError:
+                    return self._send(b"", 204, "image/x-icon")
+            if u.path == "/manifest.webmanifest":
+                return self._send(json.dumps({"name": "Wi-Fi Survey", "short_name": "Wi-Fi Survey", "start_url": "/", "display": "standalone",
+                                              "background_color": "#0b2240", "theme_color": "#0b2240",
+                                              "icons": [{"src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+                                                        {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                                                        {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}).encode(),
+                                  200, "application/manifest+json")
             if u.path == "/api/version":
                 return self._send({"version": version.VERSION, "repo": version.REPO, "frozen": bool(getattr(sys, "frozen", False)),
                                    "data_dir": probes.DATA_DIR, "latest": latest_release()})

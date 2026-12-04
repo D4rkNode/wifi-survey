@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.4
+
+- New app icon in high resolution for the window, taskbar and `WifiSurvey.exe` (instead of the generic globe).
+- No more page scrolling on the floor plan: the drawing fills the window exactly.
+- *Opmål*: average, weakest point and share meeting the requirement now sit as small figures in the top bar instead of a separate box below the map. The box is only shown when comparing two surveys.
+
 ## 1.8.3
 
 - The app window now opens at full screen size: the program passes the screen's work area to Edge/Chrome and resizes the window on start if the browser opened it smaller.
