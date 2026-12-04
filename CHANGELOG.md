@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.5.1
+
+### Changed
+- UI/UX improvements in the bottom of the menu: one Wi-Fi status icon with details on hover when the menu is collapsed, and the language and theme switches as icon buttons.
+- The collapse button is hidden in full screen.
+
 ## 1.5.0
 
 ### New
