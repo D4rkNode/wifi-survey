@@ -2,7 +2,7 @@
 
 A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a before/after report for the customer.
 
-Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English. Danish names of buttons are shown in *italics* where it helps colleagues using the Danish interface.
+Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
 
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
