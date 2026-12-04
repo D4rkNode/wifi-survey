@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.2.1
+
+### New
+- **Drag beside the drawing to pan**, whatever tool is selected. Inside the drawing the tools work as before; the hand tool, the space bar and the middle mouse button still pan everywhere.
+
 ## 1.2.0
 
 ### New
