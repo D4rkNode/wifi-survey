@@ -707,7 +707,7 @@ function vFloor(f, i) {
   const rooms = S.rooms.filter(r => r.floor === f.id), rows = Math.max(3, ...rooms.map(r => r.y + r.h)) + 1;
   const used = new Set(rooms.map(r => r.name));
   return `<div class="floor"><div class="floor-h"><input type="text" value="${esc(f.name)}" data-chg="floor-name" data-id="${f.id}" aria-label="Etagens navn"><span class="sp"></span><button class="btn sm" data-act="toggle-add" data-id="${f.id}">+ Rum</button><button class="btn sm ghost danger" data-act="del-floor" data-id="${f.id}">Slet etage</button></div>
-   ${addingFloor === f.id ? `<div class="card" style="padding:12px 14px"><div class="chips">${SUGG.filter(n => !used.has(n)).map(n => `<button class="chip" data-act="add-room" data-f="${f.id}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div class="row" style="margin-top:10px"><input type="text" id="newroom" placeholder="Eget navn, fx Pulterrum" style="flex:1"><button class="btn sm pri" data-act="add-room-custom" data-f="${f.id}">Tilføj</button></div></div>` : ""}
+   ${addingFloor === f.id ? `<div class="card" style="padding:12px 14px"><div class="chips">${SUGG.map(T).filter(n => !used.has(n)).map(n => `<button class="chip" data-act="add-room" data-f="${f.id}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div class="row" style="margin-top:10px"><input type="text" id="newroom" placeholder="Eget navn, fx Pulterrum" style="flex:1"><button class="btn sm pri" data-act="add-room-custom" data-f="${f.id}">Tilføj</button></div></div>` : ""}
    <div class="fgrid ${i === 0 ? "top" : ""}" data-floor="${f.id}" style="height:${rows * FLOORS_Y}px">${rooms.map(roomTile).join("")}</div></div>`;
 }
 function roomTile(r) {
@@ -1997,7 +1997,7 @@ function placeAp(ap, x, y) {
 function roomForm(r) {
   M.roomEdit = r.id; const used = new Set(S.rooms.filter(q => q.floor === r.floor && q.id !== r.id).map(q => q.name));
   modal(`<h2>Navngiv rum</h2><input type="text" id="room_txt" value="${esc(r.name)}" style="width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:10px" aria-label="Rummets navn">
-   <div class="chips" style="margin-top:12px">${SUGG.filter(n => !used.has(n)).map(n => `<button class="chip" data-act="room-pick" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+   <div class="chips" style="margin-top:12px">${SUGG.map(T).filter(n => !used.has(n)).map(n => `<button class="chip" data-act="room-pick" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
    <div class="row" style="margin-top:16px"><button class="btn pri" data-act="room-save">Gem navn</button><button class="btn ghost" data-act="close-modal">Annuller</button></div>`);
   setTimeout(() => { const e = $("#room_txt"); if (e) { e.focus(); e.select(); } }, 30);
 }
