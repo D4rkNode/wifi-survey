@@ -1,139 +1,136 @@
 # Wi-Fi Survey
 
-Lokal webapp der finder årsagen til dårligt Wi-Fi i boligen og anbefaler, hvad du skal rette.
-Den måler, tegner huset, finder enheder automatisk og viser **live**, om det blev bedre, når du flytter et mesh-punkt.
+A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a before/after report for the customer.
 
-Bygget efter ideen i artiklen "Internetproblemer og mesh-punkter" på ai-savvy.dk, men som et selvstændigt program, der kører uden AI.
+Everything runs on your own computer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English. Danish names of buttons are shown in *italics* where it helps colleagues using the Danish interface.
 
-## Start
+Inspired by the article "Internetproblemer og mesh-punkter" on ai-savvy.dk, but built as a standalone program that runs without AI.
 
-**Testere og kolleger:** hent `WifiSurvey.exe` (eller `WifiSurvey-mac`) og dobbeltklik. Python er ikke nødvendig. Hvordan exe-filen bygges og udgives, står i [GITHUB.md](GITHUB.md).
+![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
-Vil du køre fra koden:
+## Screenshots
 
-Kræver kun Python 3.8+ (ingen pakker at installere).
+| | |
+|---|---|
+| ![Survey heatmap](docs/screenshots/survey-heatmap.png) **Survey:** measured signal as a heatmap | ![Room overview](docs/screenshots/room-overview.png) **Room overview:** rooms on the plan, coloured by result |
+| ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
+| ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
+| ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | |
 
-**Nemmest: dobbeltklik**
+## Getting started
 
-- **Windows:** Pak zip-filen ud, og dobbeltklik på `Start-Windows.bat`. Mangler Python, installerer filen det selv (via winget, kun første gang). Luk derefter vinduet, og dobbeltklik igen.
-- **Mac:** Dobbeltklik på `Start-Mac.command`. Første gang kan macOS spørge, om du vil åbne den (højreklik, *Åbn*).
+**Testers and colleagues:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
 
-Browseren åbner selv på `http://127.0.0.1:8765`. Luk startvinduet (eller tryk Ctrl+C) for at stoppe.
+The first time:
 
-**Fra PowerShell (Windows)**
+- **Windows SmartScreen** warns because the file is not signed. Click *More info* (*Flere oplysninger*), then *Run anyway* (*Kør alligevel*).
+- **Location must be on** (Windows 11 24H2 and later): *Settings > Privacy & security > Location*, turn on location services and *Let desktop apps access your location*. Otherwise Windows does not let the program read the Wi-Fi signal.
+- A black console window opens, then your browser. The console window is the program itself; close it to stop.
+- **Mac:** the Mac build runs on Apple silicon (M1 and later). The first time, right-click and choose *Open*.
 
-1. Installer Python, kun første gang. Luk og åbn PowerShell igen bagefter, ellers kender den ikke `python`:
+### Running from source
 
-   ```powershell
-   winget install -e --id Python.Python.3.12
-   ```
+Requires Python 3.8+ and nothing else (no packages to install).
 
-2. Pak zip-filen ud, og start programmet:
+- **Windows:** unzip and double-click `Start-Windows.bat`. If Python is missing, it installs it with winget (first time only); close the window and double-click again.
+- **Mac:** double-click `Start-Mac.command` (the first time, right-click and choose *Open*).
+- **Command line:** `python wifi_diagnose.py` on Windows (or `py wifi_diagnose.py`), `python3 wifi_diagnose.py` on Mac.
+- **Demo without measuring:** add `--demo` for example data and simulated measurements.
 
-   ```powershell
-   Expand-Archive -Path "$env:USERPROFILE\Downloads\wifi-diagnose.zip" -DestinationPath "$env:USERPROFILE\Documents" -Force
-   cd "$env:USERPROFILE\Documents\wifi-diagnose"
-   python wifi_diagnose.py
-   ```
+The browser opens at `http://127.0.0.1:8765`. Close the console window or press Ctrl+C to stop.
 
-   Findes `python` ikke, så prøv `py wifi_diagnose.py`.
+## Typical workflow
 
-**Fra terminalen (Mac)**
+1. **Project:** one project per customer or address (*Alle projekter*). Projects can be duplicated, exported and imported as a single file including floor plans.
+2. **Floor plan:** import an image (JPG, PNG, WebP or SVG; save a PDF page as an image first). The program asks for the scale straight away: click both ends of a known length and type it in metres.
+3. **Walls:** use *Find vægge automatisk* (magic wand) or draw them yourself. Pick materials so the prediction and the heatmap respect the walls.
+4. **Plan:** place access points, choose UniFi models, and check predicted coverage, roaming and channel overlap before anything is moved.
+5. **Measure:** walk around and click where you stand (*Mål punkt*), or walk a route (*Gå rute*). The heatmap shows real signal, speed or latency.
+6. **Find the problem:** *Find fejlen* gives a prioritised list of causes with concrete steps, and *Flyt-guide* follows the signal live while you move a mesh point.
+7. **Report:** *Rapport* produces a before/after report with heatmaps, key figures and a room table. Print it or save it as PDF.
 
-- `python3 wifi_diagnose.py`
-- **Prøv først uden at måle:** `python3 wifi_diagnose.py --demo` (eksempeldata og simuleret flytning). På Windows: `py wifi_diagnose.py --demo`, eller træk `--demo` efter `Start-Windows.bat` i en kommandoprompt.
+The *Overblik* page shows the setup in six steps with progress, so a colleague can see what is missing.
 
-## Sådan bruger du det
+## The floor plan workspace
 
-1. **Hus:** vælg etager (kun 1 plan, stue + 1. sal, kælder + stue + 1. sal, med loft). Tilføj rum, træk dem på plads og marker hvor hovedpunktet og mesh-punkterne står.
-2. **Mål hvert rum:** stil dig i rummet med computeren og tryk *Mål her* (cirka 20 sek.). Det måler signal, svartid, pakketab, download og upload.
-3. **Find fejlen:** får en prioriteret liste med årsag og konkrete trin.
-4. **Flyt-guide:** vælg punktet og rummet du tester i, tag en før-værdi, flyt punktet og følg signalet live med graf og forskel i dB. Tryk til sidst *Mål efter flytning* for en før/efter-sammenligning.
-5. **Enheder:** scanner netværket automatisk (ved start og hvert 5. minut) og viser alt, der er koblet på. Placér enhederne i rum.
+- **One mode switch** at the top: *Opmål* (measure), *Planlæg* (plan) and *Rumoversigt* (room overview).
+- **Tools float on the drawing** as a narrow icon bar. Hover an icon to see its name and shortcut.
+- **Shortcuts:** V draw wall, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
+- **Zoom and pan:** the mouse wheel zooms where the pointer is. Pan by holding the space bar and dragging, with the middle mouse button, or with the hand tool. Trackpad: pinch to zoom, two fingers to pan. Tablet: pinch with two fingers.
+- **Access points:** hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
+- **Walls:** select a wall to drag its ends or move it; connected walls follow at the corners. Right-click a wall to change material or delete it.
+- **Boundary:** click around the outer wall to close the shape. The heatmap is clipped to it.
+- **Measure tools:** *Mål skala* and *Mål afstand* show a live line and length. Hold Shift for a straight line.
+- **Notes** on the drawing appear in the report.
+- **Autosave:** everything is saved immediately. The status at the bottom of the menu shows *Gemt* (saved) or *Ikke gemt!* (not saved, retrying). F5 brings you back to the same page, floor and mode.
+- **Messages and progress:** short notices appear at the bottom of the screen. Long tasks (import, scan, wall detection, report) show a spinner. Confirmations and prompts use the app's own dialogs, never the browser's pop-ups.
+- **Tablet friendly:** on touch screens all buttons and fields are at least 44 px high, and keyboard focus is always visible.
 
-6. **Kort (som Ekahau):** vælg etage, tryk *Importér plantegning* (JPG/PNG/SVG – en PDF gemmes først som billede). Sæt målestok ved at klikke to punkter og skrive afstanden. Vælg værktøj:
-   - *Punkt:* stil dig et sted, klik på samme sted på kortet, og målingen sættes ind.
-   - *Rute:* klik dine vejpunkter og gå ruten; målingerne fordeles automatisk langs den.
-   - Med *Følg signalet live i punktet* (slået til som standard) viser kortet et live dBm-tal og en graf over de sidste sekunder, og punktet du har sat bliver ved med at opdatere sig som et glidende gennemsnit, indtil du trykker et nyt sted.
-   - *Tegn vægge:* vælg materiale (beton 12 dB, mursten 8, gasbeton 6, træ/let væg 4, gips 3, glas/vindue 3) og tryk fra hjørne til hjørne. Højreklik eller Esc stopper kæden, *Slet væg* fjerner en enkelt. Vægge dæmper vægten af målepunkter på den anden side af væggen, så heatmappet knækker ved væggene i stedet for at flyde igennem.
-   - *Afgrænsning:* tryk rundt langs ydervæggen og luk figuren. Heatmappet klippes til området; valgfrit kan du vise det, der slipper ud, svagt.
-   - *AP:* placér hovedpunkt og mesh-punkter på planen. *Slet* fjerner målepunkter.
-   Heatmappet tegnes for signal, hastighed eller svartid, evt. pr. AP. Lav flere målinger (fx "Før flytning" og "Efter flytning") og sammenlign dem side om side.
-7. **Rapport:** danner en før/efter-rapport med heatmaps, nøgletal, rum-tabel, hvad der blev ændret og åbne fund. Brug *Udskriv* og gem som PDF.
+## Planning and prediction
 
-Væggenes dB-værdier er typiske tal og bruges kun til at vægte interpolationen; de er ikke en simulering af udbredelsen som i Ekahaus prediktive model. Heatmappet er en interpolation mellem dine målepunkter, ikke en forudsigelse – jo flere punkter, jo mere troværdigt.
+- **Access point models:** Ubiquiti UniFi U6 Lite, U6+, U6 Pro, U6 Long-Range, U6 Enterprise, U6 Mesh, U6 In-Wall, U7 Lite, U7 Pro, U7 Pro Max, U7 Pro XGS, U7 Long-Range, U7 Pro Wall, U7 In-Wall and U7 Mesh. Transmit power and antenna gain come from the datasheets (techspecs.ui.com). EU limits on radiated power (EIRP) are applied, so the model matters less than placement.
+- **Antenna patterns:** each model uses Ubiquiti's measured patterns from the .ant files (help.ui.com, *AP Antenna Radiation Patterns*), azimuth and elevation per band. Ceiling models use azimuth plus elevation (receiver about 1.7 m below), wall models use the elevation cut as the angle from the front, and mesh models use the azimuth pattern. Caveat: the zero direction of the .ant files is assumed to point up on the drawing and turn clockwise.
+- **Bands:** 2.4, 5 and 6 GHz. 6 GHz is available for models whose datasheet values have been checked (U6 Enterprise, U7 Pro, U7 Pro Max, U7 Pro XGS, U7 Pro Wall). 6 GHz is modelled with slightly shorter range and slightly more wall loss than 5 GHz, reusing the 5 GHz antenna pattern.
+- **Wall materials:** concrete 12 dB, brick 8, aerated concrete 6, wood/light wall 4, plasterboard 3, ordinary glass 3, **energy-efficient glass** 26 and **wooden door** 3. Modern low-emission windows have a metal coating that typically attenuates 20-40 dB and are one of the most common causes of poor coverage in houses; 26 dB is a middle estimate.
+- **Automatic wall detection:** thick lines become outer walls, thin lines inner walls, and gaps in an outer wall with lines across them become windows. Empty gaps are doors. You choose a material for each group and preview the result before applying it. Only horizontal and vertical walls are detected; it works best on clean black-and-white drawings.
+- **Layers in *Planlæg*:** *Signal* (strongest signal), *Roaming* (green where at least two access points meet the requirement, so devices can move without dropping) and *Kanaler* (orange/red where another access point on the same channel is heard above -82 dBm). Set the channel on each access point or import it from UniFi. On 2.4 GHz, channels less than 5 apart count as overlapping.
+- **Requirements:** video/Teams -67 dBm, browsing -70 dBm, voice/many devices -62 dBm. *Vis kun opfyldt / ikke opfyldt* and *Trin-farver* give Ekahau-style views.
+- **Calibration:** if a survey exists on the floor, the prediction is calibrated against the measurements automatically.
 
-Indstillinger (tandhjulet): skriv dit abonnement ind, så hastigheden vurderes rigtigt.
+The prediction is a simple model (free-space loss plus wall attenuation), not Ekahau-level simulation. Use it as guidance and measure afterwards.
 
-## Projekter, menu og Planlæg (nyt)
+## Optional: import from UniFi
 
-- **Projekter:** hver kunde/adresse er et projekt med eget navn, kunde, adresse og note. Skift via rullemenuen øverst i venstre menu, eller under *Alle projekter*, hvor du kan oprette, duplikere, eksportere/importere (JSON inkl. plantegninger) og slette. Alt gemmes lokalt i `data/`, så du kan vende tilbage til kunden senere.
-- **Menu:** Overblik · Opmåling (Plantegning, Rum, Enheder) · Analyse (Find fejlen, Flyt-guide) · Levering (Rapport) · Projekter/Indstillinger. *Rum* er stadig der til etager og rum; *Plantegning* er selve kortet.
-- **Plantegning har to tilstande:** *Opmål* (mål punkter, heatmap af virkeligt signal) og *Planlæg* (placér Wi-Fi-punkter og vægge, og se den forudsagte dækning før du flytter noget).
-- **Wi-Fi-punkter på kortet:** tre typer: hovedpunkt, kablet AP (hver AP på netværkskabel) og mesh-punkt. Vælg/opret et punkt, tryk på kortet, træk for at flytte. Navn, type, bånd (5/2,4 GHz) og sendestyrke kan ændres.
-- **Krav:** Video/Teams (-67 dBm), Surf (-70), Tale/mange enheder (-62). *Vis kun opfyldt/ikke opfyldt* og *Trin-farver* giver Ekahau-lignende visninger.
-- **Etager:** tilføj og omdøb etager direkte på Plantegning (+ Etage / Omdøb), hver med sin egen plantegning.
-- **Find rum automatisk:** finder tykke vægge (tynd tekst og døre ignoreres), deler arealet ved smalle passager som døre, og bruger rumnavnene på tegningen (STUE, KØKKEN …) som frø, så åbne rum og rum uden fuld væg også deles. Teksten genkendes som tekstblokke i større skrift end målangivelserne, men læses ikke, så rummene hedder "Rum 1, 2 …", indtil du omdøber dem. Du får et farvet forslag, kan slå tekst-hjælpen fra/til, justere med skyderen, fjerne fejlfund og oprette rummene under Rum. Egne vægge og afgrænsning tæller med.
-- **Rediger væg:** vælg en væg, træk i de runde ender for at gøre den længere eller kortere (tilstødende vægge følger med i hjørnet), træk i væggen for at flytte den, skift materiale eller slet (Delete). Længden vises, når målestokken er sat.
-- **Opsætning i 6 trin:** Overblik viser *Din opsætning* (plantegning, rum, Wi-Fi-punkter, måling, fejlfinding, rapport) med fremdrift og en knap *Næste: …*, så en kollega kan se, hvad der mangler.
-- **Rum hører til plantegningen:** *Rum* er ikke længere et separat menupunkt. Under *Plantegning* skifter du mellem *Tegning* og *Rumoversigt*. Punkter du måler på tegningen tæller automatisk som måling i det rum, de ligger i (hvis rummet er fundet på tegningen). Har rummet en fuld måling (med hastighed), bruges den i stedet.
-- **Wi-Fi-punkter kan altid flyttes:** Mens du tegner vægge, afgrænsning eller noter, kan du trække et Wi-Fi-punkt direkte, uden først at vælge *Wi-Fi-punkter*.
-- **Status i menuen:** nederst står *Gemt* (eller *Ikke gemt!*), og om du er på Wi-Fi (med signal) eller kabel.
-- **Mål skala og Mål afstand:** Efter første tryk følger en gul linje musen og viser længden live. Andet tryk afslutter. *Mål skala* beder derefter om den rigtige længde i meter (Enter gemmer), og *Mål afstand* viser bare afstanden mellem to punkter. Hold Shift for en lige linje, Esc afbryder.
-- **Hånd og højreklik på Wi-Fi-punkter:** Peger du på et Wi-Fi-punkt, får det en blå ring og musen bliver til en hånd (træk for at flytte). Højreklik åbner en menu med *Skift model …* (søgbar liste), type, bånd, montering, *Vender mod*, *Dupliker*, *Fjern fra kortet* og *Slet punkt*. Højreklik på tom flade afslutter stadig en væg-kæde. Esc lukker menuen.
-- **Hurtige ikoner og væg-menu:** Peger du på et Wi-Fi-punkt, dukker tre små runde knapper op over det (skift model, flere valg, slet). Under *Rediger væg* gælder det samme for vægge (materiale og slet), og væggen fremhæves. Højreklik på en væg åbner en menu med materiale, *Ret ender og placering* og *Slet væg*.
-- **Træk uden at klikke først:** Hold venstre museknap nede på et Wi-Fi-punkt og træk det rundt. Kortet kan ikke længere markere tekst eller starte en browser-træk, og et træk stopper, hvis siden ikke fik besked om, at knappen blev sluppet.
-- **Dreje et Wi-Fi-punkt:** Retningspilen ved vægmodeller og retningsbestemte modeller er et håndtag. Træk i pilen for at dreje punktet (snapper til 5° og til 45°-retninger, Shift giver helt frie vinkler). Det virker i alle værktøjer og kan fortrydes.
-- **Wi-Fi-modeller:** Vælg en UniFi-model (U6 Lite, U6+, U6 Pro, U6 Long-Range, U6 Enterprise, U6 Mesh, U6 In-Wall, U7 Lite, U7 Pro Max, U7 Long-Range, U7 Pro Wall, U7 In-Wall, U7 Mesh) for at hente sendestyrke og antennegevinst fra databladet (techspecs.ui.com). I EU er udstrålet effekt typisk begrænset til 20 dBm (2,4 GHz) og 23 dBm (5 GHz), så modelvalget ændrer dækningen mindre end placeringen. *Montering: Væg* giver et forenklet retningsmønster (fuld styrke forfra, cirka -3 dB i siden og -10 dB bagud). Hver model bruger nu Ubiquitis målte antennemønster fra .ant-filerne (help.ui.com, *AP Antenna Radiation Patterns*): azimut og elevation pr. bånd (5 og 2,4 GHz). Loftmodeller bruger azimut plus elevation (modtager ca. 1,7 m under punktet), vægmodeller (In-Wall, Pro Wall, U6 In-Wall) bruger elevationssnittet som vinkel fra fronten, og mesh-modeller bruger azimutmønstret. Retningen *Vender mod* har betydning for alle modeller. Forbehold: .ant-filernes nulpunkt for retning er antaget at pege op på tegningen ved *Op på tegningen*, og dreje med uret; tjek mod mærkerne på enheden i Ubiquitis billeder. 6 GHz og modeller uden i listen bruger stadig et enkelt mønster.
-- **Fuldskærm:** knappen *Fuldskærm* på plantegningen skjuler menuen (Esc lukker).
-- **Autogem:** alt gemmes med det samme, hver gang du ændrer noget. Nederst i menuen står *Gemt* (eller *Ikke gemt!* i rødt, hvis programmet ikke kan nås, og så prøver den igen hvert 4. sekund). Tryk F5 uden frygt: du lander på samme side, etage og tilstand. Lukker du fanen med ugemte ændringer, spørger browseren først.
-- **Navngiv rum:** værktøjet *Navngiv rum* (under Rum) lader dig trykke på et rum på tegningen og vælge navn, med forslag som Stue, Køkken og Bryggers. Efter *Find rum automatisk* skifter programmet selv til det.
-- **Noter** på tegningen (kommer med i rapporten) og **Fortryd** (knap eller Ctrl+Z).
-- **Hastighedstest:** prøver servere i rækkefølge med fallback. Cloudflare måler både download og upload (typisk fra deres København-server). Hvis den ikke kan nås, bruges de danske servere hos Aalborg Universitet (dotsrc.org) og one.com, og som sidste udvej OVH i Frankrig. De tre sidste kan kun måle download. Vælg server under Indstillinger.
-- **Dialogvinduer:** bekræftelser, navneindtastning og fejlbeskeder vises som programmets egne vinduer og aldrig som browserens standardpopup. Esc annullerer, Enter bekræfter, og fokus går tilbage, hvor du var. Browserens egen advarsel, når du lukker fanen med ugemte ændringer, kan ikke udskiftes (browserne tillader det ikke).
-- **Standardetage:** en ny etage hedder *Grundplan*, hvis det er den første. Eksisterende projekter beholder deres egne etagenavne og kan omdøbes med *Omdøb etage*.
-- **Vigtigt:** forudsigelsen er en simpel model (frirumstab + vægdæmpning), ikke Ekahau-niveau. Kalibrér med målinger (automatisk, hvis der findes en opmåling), og brug den som vejledning. Alt er testet i browser mod demodata, ikke på rigtig Windows/Mac-hardware.
+Under *Wi-Fi-punkter*, *Hent fra UniFi* reads access points, models, channels and client counts from a UniFi controller using UniFi's official API and an API key (UniFi Network > Settings > Integrations). Nothing is changed on the controller. New access points are added as "not placed", and you put them on the drawing.
 
-## Arbejdsfladen på plantegningen (nyt)
+- Requires UniFi Network 9 or later and a computer on the customer's network.
+- The key is stored in the browser only if you tick the box, and it is never included in project files.
+- Transmit power is taken from the datasheet, because the API does not report it.
+- The program works fully without this feature. It has been tested against a simulated controller, not a real one.
 
-- **Én tilstandsvælger** øverst: *Opmål*, *Planlæg* eller *Rumoversigt*.
-- **Værktøjerne svæver på tegningen** som en smal ikonlinje til venstre. Hold musen over et ikon for at se navn og genvejstast.
-- **Genvejstaster:** V tegn væg, E rediger væg, D slet væg, A Wi-Fi-punkter, M mål punkt (i Planlæg: mål afstand), L mål afstand, K mål skala, B afgrænsning, N note, T navngiv rum, R gå rute, X slet målepunkt, H panorér, Esc afbryd, + og - zoom, 0 tilpas til skærm.
-- **Zoom og panorering:** musehjulet zoomer der, hvor musen står. Panorér ved at holde mellemrumstasten nede og trække, med midterste museknap eller med hånd-værktøjet. På trackpad: knib for zoom, to fingre for at flytte. På tablet: knib med to fingre. Knappen med firkanten nederst til højre tilpasser tegningen til skærmen.
-- **Beskeder** vises som korte bokse nederst på skærmen, og lange opgaver (import, scanning, vægsøgning, rapport) viser en "arbejder"-boks med spinner.
-- **Tablet:** på berøringsskærme er knapper og felter mindst 44 px høje, og tastaturfokus er altid synligt.
+## Room overview
 
-- **Rumoversigt på tegningen:** har etagen en plantegning, vises rummene direkte på den, farvet efter målingen (god, middel, dårlig, ikke målt) med signal og hastighed, og Wi-Fi-punkterne er markeret. Til højre står alle rum i en liste. Tryk på et rum for at måle eller se detaljer. *+ Rum* og *Placér* lader dig trække en firkant der, hvor rummet ligger; Ctrl+Z fortryder. Etager uden plantegning vises stadig som kasser.
+When a floor has a plan, rooms are shown directly on the drawing, coloured by measurement (good, medium, poor, not measured) with signal and speed, and access points are marked. A list of all rooms is on the right. Click a room to measure it or see details. *+ Rum* and *Placér* let you drag a rectangle where the room is. Floors without a plan are shown as boxes.
 
-## Planlægning (nyt)
+*Find rum automatisk* finds rooms from the walls on the drawing and names them "Rum 1, 2 …" until you rename them. Points measured on the drawing count as a measurement in the room they are in.
 
-- **Målestok som første skridt:** efter import af en plantegning spørger programmet straks efter en kendt længde. Uden rigtig målestok bliver afstande og heatmap forkerte.
-- **Find vægge automatisk** (tryllestaven i værktøjslinjen): tykke streger bliver ydervægge, tynde bliver indervægge, og huller i ydervæggen med streger på tværs bliver vinduer. Tomme huller er døre. Du vælger materiale for hver gruppe, ser resultatet før du bruger det, og kan fortryde med Ctrl+Z. Kun vandrette og lodrette vægge findes; det virker bedst på rene sort-hvide tegninger.
-- **Nye materialer:** *Energiglas / termorude* (26 dB) og *Dør (træ)* (3 dB). Moderne termoruder har en metalbelægning, der typisk dæmper 20-40 dB, og er en af de største fejlkilder i parcelhuse. 26 dB er et midtergæt; mål efter.
-- **6 GHz:** kan vælges for modeller, hvor databladets værdier er tjekket (U6 Enterprise, U7 Pro, U7 Pro Max, U7 Pro XGS, U7 Pro Wall). For andre modeller er 6 GHz gråt. Udbredelsen ved 6 GHz regnes lidt kortere og med lidt mere vægdæmpning end 5 GHz, og antennemønstret for 5 GHz genbruges.
-- **Lag i Planlæg:** *Signal* (stærkeste signal), *Roaming* (grøn hvor mindst to punkter når kravet, så enheder kan skifte uden afbrud) og *Kanaler* (orange/rød hvor et andet punkt på samme kanal høres over -82 dBm). Kanalen sættes på hvert punkt eller hentes fra UniFi; punkter uden kanal kan ikke vurderes. På 2,4 GHz regnes kanaler under 5 fra hinanden som overlappende.
-- **Hent fra UniFi (valgfrit):** under Wi-Fi-punkter. Indtast controllerens adresse og en API-nøgle (UniFi Network > Indstillinger > Integrations). Programmet henter access points, model, kanaler og antal klienter via UniFi's officielle API og ændrer intet på controlleren. Nye punkter lægges som "ikke placeret", og du sætter dem på tegningen. Kræver UniFi Network 9 eller nyere og at computeren er på kundens netværk. Nøglen gemmes kun i browseren, hvis du sætter hak, og kommer aldrig med i projektfilen. Sendestyrken tages fra databladet, fordi API'et ikke oplyser den. Funktionen er testet mod en efterlignet controller, ikke en rigtig.
+## Speed test
 
-## Hvad den kan og ikke kan
+Servers are tried in order with fallback. Cloudflare measures both download and upload (usually via Copenhagen). If it cannot be reached, the Danish mirrors at Aalborg University (dotsrc.org) and one.com are used, and finally OVH in France. The last three measure download only. Choose the server under settings (*Indstillinger*), where you can also enter the customer's subscription so speed is judged correctly.
 
-- Signal, kanal, bånd og link-hastighed aflæses for den computer, der kører programmet. Andre enheders signal kan ikke måles herfra, kun om de svarer.
-- Routerens firmware kan ikke aflæses sikkert og vises derfor ikke.
-- **macOS:** Apple skjuler Wi-Fi-navn og BSSID for programmer uden lokationstilladelse. Programmet virker alligevel, men kan ikke altid se hvilket punkt du er forbundet til. I Flyt-guiden kan du da sætte hak i *Jeg er forbundet til hovedpunktet*. Live-aflæsning på Mac tager 1-3 sekunder pr. opdatering.
-- Hastighedstesten bruger Cloudflares test-server (`speed.cloudflare.com`). Producentnavne slås op i IEEE's offentlige liste, som hentes én gang og gemmes i `data/`.
+## Limitations
 
-## Sikkerhed og data
+- Signal, channel, band and link speed are read from the computer running the program. Other devices' signal cannot be measured, only whether they respond.
+- Router firmware cannot be read reliably and is not shown.
+- **macOS** hides the Wi-Fi name and BSSID from programs without location permission. The program still works but cannot always tell which access point you are connected to. Live readings on Mac take 1-3 seconds per update.
+- Manufacturer names are looked up in the IEEE public list, downloaded once and cached.
+- The browser's own warning when closing a tab with unsaved changes cannot be replaced by an app dialog.
 
-- Serveren lytter kun på 127.0.0.1 og afviser kald med fremmed Host/Origin.
-- Programmet kører kun læsende kommandoer (`netsh`, `system_profiler`, `ping`, `arp`) og kortvarige forbindelsesforsøg til få usikre porte (21, 23, 3389, 5900) på enheder i dit eget netværk. Det ændrer ingen indstillinger og gætter ingen adgangskoder.
-- Alt gemmes lokalt i `data/state.json`. Slet filen for at starte forfra.
+## Security and data
 
-## Filer
+- The server listens on 127.0.0.1 only and rejects requests with a foreign Host or Origin.
+- It runs read-only commands (`netsh`, `system_profiler`, `ping`, `arp`) and brief connection attempts to a few insecure ports (21, 23, 3389, 5900) on devices in your own network. It changes no settings and guesses no passwords.
+- **Where data is stored:** the executable stores projects in `%LOCALAPPDATA%\WifiSurvey` (Windows) or `~/Library/Application Support/WifiSurvey` (Mac), so they survive updates. Running from source stores them in `data/` next to the program. The `data/` folder is excluded from git.
 
-- `wifi_diagnose.py` server og API
-- `probes.py` målinger og parsere (Mac, Windows, Linux)
-- `diagnose.py` reglerne der finder årsagen
-- `dashboard.html` brugerfladen
-- `unifi.py` valgfri hentning af access points fra UniFi
-- `version.py` versionsnummer (sættes automatisk ved udgivelse)
-- `WifiSurvey.spec`, `.github/` bygning af exe og udgivelse (se GITHUB.md)
-- `tests/test_all.py` enhedstest: `python3 tests/test_all.py`
+## Languages (for maintainers)
+
+All interface text is written in Danish in the code. English is applied while the page is shown:
+
+- The translations live in the JSON block `<script type="application/json" id="i18n-en">` near the top of the script in `dashboard.html`, as `"Danish": "English"` pairs.
+- Use `{}` for numbers and names that change, e.g. `"{} rum klar": "{} rooms ready"`. Use `{0}`, `{1}` in the English text if the order must change.
+- Text that has no translation is simply shown in Danish, so a missing entry never breaks anything. To find missing text, switch to EN and look for Danish words.
+- Names the user types (projects, rooms, access points) are not translated, except common room names such as *Stue* and *Køkken*.
+- The findings from *Find fejlen* come from `diagnose.py`, where each text is written as `L("dansk", "english")`.
+- Default names created by the program (floors, rooms, access points) use the selected language.
+
+## Files
+
+- `wifi_diagnose.py` server and API
+- `probes.py` measurements and parsers (Mac, Windows, Linux)
+- `diagnose.py` the rules that find the cause
+- `projects.py` project storage, export and import
+- `unifi.py` optional UniFi import
+- `dashboard.html` the user interface
+- `version.py` version number (set automatically on release)
+- `WifiSurvey.spec`, `.github/` building and releasing the executable (see GITHUB.md)
+- `tests/test_all.py` unit tests: `python tests/test_all.py`

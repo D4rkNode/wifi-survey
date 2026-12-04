@@ -14,8 +14,14 @@ def latest_by_room(measurements):
     return out
 
 
-def classify(m, sub_down=None):
+def _L(lang):
+    """Vælger dansk eller engelsk tekst: L(dansk, engelsk)."""
+    return (lambda da, en: en) if lang == "en" else (lambda da, en: da)
+
+
+def classify(m, sub_down=None, lang="da"):
     """God / Middel / Dårlig for én måling, med begrundelser."""
+    L = _L(lang)
     rssi, down = m.get("rssi"), m.get("down")
     loss = m.get("loss") or 0
     if loss >= 100 and m.get("lat_net") is None and m.get("lat_gw") is None:
@@ -26,23 +32,23 @@ def classify(m, sub_down=None):
     bad, mid = [], []
     if rssi is not None:
         if rssi < -72:
-            bad.append("Svagt signal")
+            bad.append(L("Svagt signal", "Weak signal"))
         elif rssi < -62:
-            mid.append("Middel signal")
+            mid.append(L("Middel signal", "Medium signal"))
     if down is not None:
         if down < speed_bad:
-            bad.append("Meget lav hastighed")
+            bad.append(L("Meget lav hastighed", "Very low speed"))
         elif down < speed_ok:
-            mid.append("Hastigheden er under det forventede")
+            mid.append(L("Hastigheden er under det forventede", "Speed is below what is expected"))
     if loss >= 5:
-        bad.append("Pakketab")
+        bad.append(L("Pakketab", "Packet loss"))
     elif loss >= 1:
-        mid.append("Lidt pakketab")
+        mid.append(L("Lidt pakketab", "Some packet loss"))
     if lat is not None:
         if lat >= 100:
-            bad.append("Høj svartid")
+            bad.append(L("Høj svartid", "High latency"))
         elif lat >= 40:
-            mid.append("Svartid lidt høj")
+            mid.append(L("Svartid lidt høj", "Latency slightly high"))
     if bad:
         return {"level": "bad", "reasons": bad + mid}
     if mid:
@@ -54,8 +60,8 @@ def _rooms(state):
     return {r["id"]: r for r in state.get("rooms", [])}
 
 
-def _name(rooms, rid):
-    return rooms.get(rid, {}).get("name", "rummet")
+def _name(rooms, rid, lang="da"):
+    return rooms.get(rid, {}).get("name", "the room" if lang == "en" else "rummet")
 
 
 def _fmt(v):
@@ -92,7 +98,8 @@ def plan_room_measurements(state):
     return out
 
 
-def diagnose(state):
+def diagnose(state, lang="da"):
+    L = _L(lang)
     settings = state.get("settings", {})
     sub = settings.get("down") or None
     rooms = _rooms(state)
@@ -104,15 +111,17 @@ def diagnose(state):
         findings.append({"id": fid, "severity": sev, "title": title, "why": why,
                          "action": action, "rooms": room_ids or []})
 
-    room_status = {rid: {**classify(m, sub), "m": m} for rid, m in latest.items()}
+    room_status = {rid: {**classify(m, sub, lang), "m": m} for rid, m in latest.items()}
 
     if not latest:
-        add("start", "low", "Mål først et par rum",
-            "Der er ingen målinger endnu, så der er intet at drage konklusioner af.",
-            ["Gå til Hus, vælg et rum og tryk Mål her.",
-             "Start gerne i rummet hvor hovedpunktet står, og gå derefter videre til rummene med problemer."])
-        return {"overall": {"level": "mid", "title": "Ikke målt endnu",
-                            "text": "Mål mindst to rum for at få en vurdering."},
+        add("start", "low", L("Mål først et par rum", "Measure a few rooms first"),
+            L("Der er ingen målinger endnu, så der er intet at drage konklusioner af.",
+              "There are no measurements yet, so there is nothing to draw conclusions from."),
+            [L("Gå til Hus, vælg et rum og tryk Mål her.", "Go to House, choose a room and press Measure here."),
+             L("Start gerne i rummet hvor hovedpunktet står, og gå derefter videre til rummene med problemer.",
+               "Preferably start in the room where the main point is, then move on to the rooms with problems.")])
+        return {"overall": {"level": "mid", "title": L("Ikke målt endnu", "Not measured yet"),
+                            "text": L("Mål mindst to rum for at få en vurdering.", "Measure at least two rooms to get an assessment.")},
                 "findings": findings, "room_status": room_status}
 
     downs = [m["down"] for m in latest.values() if m.get("down") is not None]
@@ -127,30 +136,38 @@ def diagnose(state):
                 backhaul.add(rid)
                 nodes = [a for a in aps if a.get("room") == rid and a.get("role") == "mesh"]
                 wnodes = [a for a in aps if a.get("room") == rid and a.get("role") == "wired"]
+                title = L("{r}: fuldt signal, men kun {d} Mbit", "{r}: full signal, but only {d} Mbit").format(r=_name(rooms, rid, lang), d=_fmt(m["down"]))
                 if wnodes and not nodes:
-                    add("wiredslow_" + rid, "high",
-                        f"{_name(rooms, rid)}: fuldt signal, men kun {_fmt(m['down'])} Mbit",
-                        f"Signalet fra det kablede AP ({wnodes[0]['name']}) er stærkt ({_fmt(m['rssi'])} dBm), "
-                        f"men hastigheden er langt under det bedste rum ({_fmt(best)} Mbit). Når AP'et sidder på kabel, "
-                        "ligger problemet typisk i kablet, switch-porten eller AP'ets kanalbredde, ikke i Wi-Fi-signalet.",
-                        ["Tjek at kablet er Cat5e/Cat6 og uden knæk, og at porten kører 1 Gbit (ikke 100 Mbit).",
-                         "Prøv en anden port eller et andet kabel, og tjek PoE-budgettet på switchen.",
-                         "Tjek at AP'et ikke deler kanal med nabo-AP'et. Se Kanaloversigten."],
+                    add("wiredslow_" + rid, "high", title,
+                        L("Signalet fra det kablede AP ({ap}) er stærkt ({s} dBm), men hastigheden er langt under det bedste rum ({b} Mbit). "
+                          "Når AP'et sidder på kabel, ligger problemet typisk i kablet, switch-porten eller AP'ets kanalbredde, ikke i Wi-Fi-signalet.",
+                          "The signal from the wired AP ({ap}) is strong ({s} dBm), but the speed is far below the best room ({b} Mbit). "
+                          "When the AP is on a cable, the problem is usually the cable, the switch port or the AP's channel width, not the Wi-Fi signal.")
+                        .format(ap=wnodes[0]["name"], s=_fmt(m["rssi"]), b=_fmt(best)),
+                        [L("Tjek at kablet er Cat5e/Cat6 og uden knæk, og at porten kører 1 Gbit (ikke 100 Mbit).",
+                           "Check that the cable is Cat5e/Cat6 without kinks, and that the port runs at 1 Gbit (not 100 Mbit)."),
+                         L("Prøv en anden port eller et andet kabel, og tjek PoE-budgettet på switchen.",
+                           "Try another port or cable, and check the PoE budget on the switch."),
+                         L("Tjek at AP'et ikke deler kanal med nabo-AP'et. Se Kanaloversigten.",
+                           "Check that the AP does not share a channel with the neighbouring AP. See the channel overview.")],
                         [rid])
                     continue
-                who = f"mesh-punktet ({nodes[0]['name']})" if nodes else "punktet der dækker rummet"
-                add("backhaul_" + rid, "high",
-                    f"{_name(rooms, rid)}: fuldt signal, men kun {_fmt(m['down'])} Mbit",
-                    f"Signalet fra {who} er stærkt ({_fmt(m['rssi'])} dBm), så problemet ligger ikke "
-                    f"mellem din enhed og punktet. Det bedste rum når {_fmt(best)} Mbit. "
-                    "Forskellen passer med et svagt link tilbage til hovedpunktet, hvor punktet selv "
-                    "kun får en brøkdel af hastigheden.",
-                    ["Flyt mesh-punktet tættere på hovedpunktet. Et godt sted har -60 dBm eller bedre "
-                     "fra hovedpunktet. Brug Flyt-guiden og se tallet live.",
-                     "Kan hovedpunktet flyttes mere centralt, fx i kælderen på kabel, hjælper det ofte mere "
-                     "end ekstra punkter.",
-                     "Kan du trække netværkskabel til mesh-punktet, forsvinder problemet helt.",
-                     "Tjek at punktet ikke står bag metal, i skab eller bag et spejl."],
+                who = (L("mesh-punktet ({n})", "the mesh point ({n})").format(n=nodes[0]["name"]) if nodes
+                       else L("punktet der dækker rummet", "the point covering the room"))
+                add("backhaul_" + rid, "high", title,
+                    L("Signalet fra {w} er stærkt ({s} dBm), så problemet ligger ikke mellem din enhed og punktet. Det bedste rum når {b} Mbit. "
+                      "Forskellen passer med et svagt link tilbage til hovedpunktet, hvor punktet selv kun får en brøkdel af hastigheden.",
+                      "The signal from {w} is strong ({s} dBm), so the problem is not between your device and the point. The best room reaches {b} Mbit. "
+                      "The difference fits a weak link back to the main point, where the point itself only gets a fraction of the speed.")
+                    .format(w=who, s=_fmt(m["rssi"]), b=_fmt(best)),
+                    [L("Flyt mesh-punktet tættere på hovedpunktet. Et godt sted har -60 dBm eller bedre fra hovedpunktet. Brug Flyt-guiden og se tallet live.",
+                       "Move the mesh point closer to the main point. A good spot has -60 dBm or better from the main point. Use the Move guide and watch the number live."),
+                     L("Kan hovedpunktet flyttes mere centralt, fx i kælderen på kabel, hjælper det ofte mere end ekstra punkter.",
+                       "If the main point can be moved more centrally, e.g. in the basement on a cable, it often helps more than extra points."),
+                     L("Kan du trække netværkskabel til mesh-punktet, forsvinder problemet helt.",
+                       "If you can run a network cable to the mesh point, the problem goes away completely."),
+                     L("Tjek at punktet ikke står bag metal, i skab eller bag et spejl.",
+                       "Check that the point is not behind metal, in a cupboard or behind a mirror.")],
                     [rid])
 
     # 2) Dækningshul
@@ -159,22 +176,27 @@ def diagnose(state):
             continue
         sev = "high" if m["rssi"] < -75 else "med"
         add("coverage_" + rid, sev,
-            f"{_name(rooms, rid)}: svag dækning ({_fmt(m['rssi'])} dBm)",
-            "Signalet er for svagt til stabil hastighed. Væg, etageadskillelse eller afstand dæmper det.",
-            ["Placér et mesh-punkt mellem hovedpunktet og rummet, dér hvor det stadig får -60 dBm eller "
-             "bedre fra hovedpunktet. Ikke inde i rummet med dårligt signal.",
-             "Er der kælder, stue og 1. sal, giver ét punkt per etage tæt på trappen ofte bedst dækning.",
-             "Sidder hovedpunktet lavt eller i et hjørne, så prøv en mere central og højere placering."],
+            L("{r}: svag dækning ({s} dBm)", "{r}: weak coverage ({s} dBm)").format(r=_name(rooms, rid, lang), s=_fmt(m["rssi"])),
+            L("Signalet er for svagt til stabil hastighed. Væg, etageadskillelse eller afstand dæmper det.",
+              "The signal is too weak for stable speed. Walls, floors or distance attenuate it."),
+            [L("Placér et mesh-punkt mellem hovedpunktet og rummet, dér hvor det stadig får -60 dBm eller bedre fra hovedpunktet. Ikke inde i rummet med dårligt signal.",
+               "Place a mesh point between the main point and the room, where it still gets -60 dBm or better from the main point. Not inside the room with poor signal."),
+             L("Er der kælder, stue og 1. sal, giver ét punkt per etage tæt på trappen ofte bedst dækning.",
+               "With a basement, ground floor and 1st floor, one point per floor near the stairs often gives the best coverage."),
+             L("Sidder hovedpunktet lavt eller i et hjørne, så prøv en mere central og højere placering.",
+               "If the main point is low or in a corner, try a more central and higher position.")],
             [rid])
 
     # 3) Stærkt signal men 2,4 GHz
     for rid, m in latest.items():
         if m.get("band") == "2.4" and m.get("rssi") is not None and m["rssi"] >= -65 \
                 and m.get("down") is not None and m["down"] < (0.4 * sub if sub else 80):
-            add("band24_" + rid, "med", f"{_name(rooms, rid)}: din enhed sidder på 2,4 GHz",
-                "2,4 GHz er langsommere og mere belastet end 5 GHz, selv med stærkt signal.",
-                ["Giv 5 GHz-nettet et eget navn i routeren og forbind enheden til det.",
-                 "Slå 'band steering' til, hvis dit udstyr har det."], [rid])
+            add("band24_" + rid, "med", L("{r}: din enhed sidder på 2,4 GHz", "{r}: your device is on 2.4 GHz").format(r=_name(rooms, rid, lang)),
+                L("2,4 GHz er langsommere og mere belastet end 5 GHz, selv med stærkt signal.",
+                  "2.4 GHz is slower and more congested than 5 GHz, even with a strong signal."),
+                [L("Giv 5 GHz-nettet et eget navn i routeren og forbind enheden til det.",
+                   "Give the 5 GHz network its own name in the router and connect the device to it."),
+                 L("Slå 'band steering' til, hvis dit udstyr har det.", "Turn on 'band steering' if your equipment has it.")], [rid])
 
     # 4) Kanalbelastning (naboer)
     own = latest[max(latest, key=lambda r: latest[r].get("t", 0))]
@@ -191,72 +213,86 @@ def diagnose(state):
             if abs(n["channel"] - own_ch) <= span:
                 near.append(n)
         if len(near) >= 3:
-            add("channel", "med", f"{len(near)} nabonetværk deler kanal {own_ch}",
-                "Flere stærke netværk på samme kanal skal dele sendetiden, og det giver svingende hastighed.",
-                ["Skift kanal i routeren eller mesh-appen. På 2,4 GHz bruges kun 1, 6 eller 11.",
-                 "På 5 GHz er 36, 40, 44 og 48 ofte mindst belastet."])
+            add("channel", "med", L("{n} nabonetværk deler kanal {c}", "{n} neighbouring networks share channel {c}").format(n=len(near), c=own_ch),
+                L("Flere stærke netværk på samme kanal skal dele sendetiden, og det giver svingende hastighed.",
+                  "Several strong networks on the same channel have to share airtime, which gives fluctuating speed."),
+                [L("Skift kanal i routeren eller mesh-appen. På 2,4 GHz bruges kun 1, 6 eller 11.",
+                   "Change channel in the router or mesh app. On 2.4 GHz use only 1, 6 or 11."),
+                 L("På 5 GHz er 36, 40, 44 og 48 ofte mindst belastet.", "On 5 GHz, 36, 40, 44 and 48 are often the least congested.")])
 
     # 5) Svartid og pakketab
     shaky = [rid for rid, m in latest.items()
              if m.get("rssi") is not None and m["rssi"] >= -65
              and ((m.get("lat_gw") or 0) >= 20 or (m.get("loss") or 0) >= 2)]
     if shaky:
-        add("noise", "med", "Uro på Wi-Fi'et trods fint signal",
-            "Høj svartid til routeren eller pakketab ved godt signal tyder på interferens eller overbelastning.",
-            ["Skift kanal. Flyt punktet væk fra mikroovn, DECT-telefon og store metalflader.",
-             "Tjek om en enhed trækker meget (backup, streaming) mens du måler."], shaky)
+        add("noise", "med", L("Uro på Wi-Fi'et trods fint signal", "Unstable Wi-Fi despite a good signal"),
+            L("Høj svartid til routeren eller pakketab ved godt signal tyder på interferens eller overbelastning.",
+              "High latency to the router or packet loss with a good signal suggests interference or congestion."),
+            [L("Skift kanal. Flyt punktet væk fra mikroovn, DECT-telefon og store metalflader.",
+               "Change channel. Move the point away from microwave ovens, DECT phones and large metal surfaces."),
+             L("Tjek om en enhed trækker meget (backup, streaming) mens du måler.",
+               "Check whether a device is using a lot (backup, streaming) while you measure.")], shaky)
     slow_line = [rid for rid, m in latest.items()
                  if (m.get("lat_gw") is not None and m["lat_gw"] < 10) and (m.get("lat_net") or 0) >= 60]
     if slow_line:
-        add("line", "med", "Høj svartid til internettet selv tæt på routeren",
-            "Routeren svarer hurtigt, men turen ud på internettet er langsom. Det peger på linjen eller udbyderen.",
-            ["Genstart modem og router og mål igen.",
-             "Mål med kabel direkte i routeren for at udelukke Wi-Fi.",
-             "Kontakt udbyderen, hvis det fortsætter."], slow_line)
+        add("line", "med", L("Høj svartid til internettet selv tæt på routeren", "High latency to the internet even close to the router"),
+            L("Routeren svarer hurtigt, men turen ud på internettet er langsom. Det peger på linjen eller udbyderen.",
+              "The router responds quickly, but the trip out to the internet is slow. That points to the line or the provider."),
+            [L("Genstart modem og router og mål igen.", "Restart the modem and router and measure again."),
+             L("Mål med kabel direkte i routeren for at udelukke Wi-Fi.", "Measure with a cable directly in the router to rule out Wi-Fi."),
+             L("Kontakt udbyderen, hvis det fortsætter.", "Contact the provider if it continues.")], slow_line)
 
     # 6) Abonnement
     if sub and best is not None and best < 0.5 * sub:
         pct = round(100 * best / sub)
         add("subscription", "high" if pct < 30 else "med",
-            f"Selv det bedste rum når kun {pct} % af abonnementet",
-            f"Højeste måling er {_fmt(best)} Mbit mod {_fmt(sub)} Mbit i abonnementet. Det er ikke kun et "
-            "placeringsproblem.",
-            ["Mål med kabel direkte i routeren. Er hastigheden også lav dér, ligger fejlen i linje eller router.",
-             "Er routeren fra udbyderen gammel, så bed om en nyere (Wi-Fi 6 eller nyere).",
-             "Tjek om mesh-systemet har en 100 Mbit-port, der bremser."])
+            L("Selv det bedste rum når kun {p} % af abonnementet", "Even the best room only reaches {p} % of the subscription").format(p=pct),
+            L("Højeste måling er {b} Mbit mod {s} Mbit i abonnementet. Det er ikke kun et placeringsproblem.",
+              "The highest measurement is {b} Mbit against {s} Mbit in the subscription. It is not only a placement problem.").format(b=_fmt(best), s=_fmt(sub)),
+            [L("Mål med kabel direkte i routeren. Er hastigheden også lav dér, ligger fejlen i linje eller router.",
+               "Measure with a cable directly in the router. If the speed is also low there, the fault is in the line or router."),
+             L("Er routeren fra udbyderen gammel, så bed om en nyere (Wi-Fi 6 eller nyere).",
+               "If the provider's router is old, ask for a newer one (Wi-Fi 6 or newer)."),
+             L("Tjek om mesh-systemet har en 100 Mbit-port, der bremser.", "Check whether the mesh system has a 100 Mbit port that slows it down.")])
 
     # 7) Enheder
     flagged = [d for d in state.get("devices", []) if any(f.get("severity") == "warn" for f in d.get("flags", []))]
     if flagged:
         names = ", ".join((d.get("name") or d.get("host") or d.get("ip")) for d in flagged[:4])
-        add("devices", "low", f"{len(flagged)} enhed(er) med åbne, usikre porte",
-            f"Disse enheder svarer på usikre tjenester: {names}.",
-            ["Slå Telnet/FTP fra i enhedens indstillinger, eller opdatér dens software.",
-             "Kender du ikke enheden, så fjern den fra netværket og skift Wi-Fi-kodeord."])
+        add("devices", "low", L("{n} enhed(er) med åbne, usikre porte", "{n} device(s) with open, insecure ports").format(n=len(flagged)),
+            L("Disse enheder svarer på usikre tjenester: {x}.", "These devices respond on insecure services: {x}.").format(x=names),
+            [L("Slå Telnet/FTP fra i enhedens indstillinger, eller opdatér dens software.",
+               "Turn off Telnet/FTP in the device's settings, or update its software."),
+             L("Kender du ikke enheden, så fjern den fra netværket og skift Wi-Fi-kodeord.",
+               "If you do not recognise the device, remove it from the network and change the Wi-Fi password.")])
     if state.get("rooms") and not aps:
-        add("noaps", "low", "Marker hvor hovedpunkt, kablede AP'er og mesh-punkter står",
-            "Uden placering af punkterne kan anbefalingerne ikke pege på det rigtige punkt.",
-            ["Åbn Rum, vælg rummet og tryk 'Hovedpunkt står her', 'Kablet AP står her' eller 'Mesh-punkt står her'."])
+        add("noaps", "low", L("Marker hvor hovedpunkt, kablede AP'er og mesh-punkter står", "Mark where the main point, wired APs and mesh points are"),
+            L("Uden placering af punkterne kan anbefalingerne ikke pege på det rigtige punkt.",
+              "Without the points' positions, the recommendations cannot point to the right point."),
+            [L("Åbn Rum, vælg rummet og tryk 'Hovedpunkt står her', 'Kablet AP står her' eller 'Mesh-punkt står her'.",
+               "Open Rooms, choose the room and press 'Main point is here', 'Wired AP is here' or 'Mesh point is here'.")])
     unmeasured = [r["name"] for r in state.get("rooms", []) if r["id"] not in latest]
     if unmeasured and len(latest) >= 1:
-        add("unmeasured", "low", f"{len(unmeasured)} rum er ikke målt",
-            "Jo flere rum du måler, jo sikrere bliver konklusionen. Ikke målt: " + ", ".join(unmeasured[:5]) + ".",
-            ["Gå rundt og mål de resterende rum."])
+        add("unmeasured", "low", L("{n} rum er ikke målt", "{n} rooms are not measured").format(n=len(unmeasured)),
+            L("Jo flere rum du måler, jo sikrere bliver konklusionen. Ikke målt: ", "The more rooms you measure, the more reliable the conclusion. Not measured: ")
+            + ", ".join(unmeasured[:5]) + ".",
+            [L("Gå rundt og mål de resterende rum.", "Walk around and measure the remaining rooms.")])
 
     if not any(f["severity"] in ("high", "med") for f in findings):
-        add("all_good", "ok", "Ingen tydelige fejl i det du har målt",
-            "Signal, hastighed og svartid ser fornuftige ud i de målte rum.",
-            ["Oplever du problemer på bestemte tidspunkter, så mål igen dér og på det tidspunkt."])
+        add("all_good", "ok", L("Ingen tydelige fejl i det du har målt", "No clear faults in what you have measured"),
+            L("Signal, hastighed og svartid ser fornuftige ud i de målte rum.", "Signal, speed and latency look reasonable in the measured rooms."),
+            [L("Oplever du problemer på bestemte tidspunkter, så mål igen dér og på det tidspunkt.",
+               "If you have problems at certain times, measure again there and at that time.")])
 
     findings.sort(key=lambda f: SEV_ORDER[f["severity"]])
     highs = sum(f["severity"] == "high" for f in findings)
     meds = sum(f["severity"] == "med" for f in findings)
     if highs:
-        overall = {"level": "bad", "title": "Der er fundet fejl",
-                   "text": f"{highs} alvorlig(e) og {meds} mindre punkt(er). Start øverst."}
+        overall = {"level": "bad", "title": L("Der er fundet fejl", "Problems were found"),
+                   "text": L("{h} alvorlig(e) og {m} mindre punkt(er). Start øverst.", "{h} serious and {m} minor issue(s). Start at the top.").format(h=highs, m=meds)}
     elif meds:
-        overall = {"level": "mid", "title": "Kan forbedres",
-                   "text": f"{meds} punkt(er) kan gøre Wi-Fi'et bedre."}
+        overall = {"level": "mid", "title": L("Kan forbedres", "Can be improved"),
+                   "text": L("{m} punkt(er) kan gøre Wi-Fi'et bedre.", "{m} issue(s) can make the Wi-Fi better.").format(m=meds)}
     else:
-        overall = {"level": "good", "title": "Ser godt ud", "text": "Ingen tydelige fejl i de målte rum."}
+        overall = {"level": "good", "title": L("Ser godt ud", "Looks good"), "text": L("Ingen tydelige fejl i de målte rum.", "No clear faults in the measured rooms.")}
     return {"overall": overall, "findings": findings, "room_status": room_status}

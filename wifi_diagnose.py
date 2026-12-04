@@ -240,7 +240,7 @@ class Handler(BaseHTTPRequestHandler):
                     i = ex.submit(probes.internet_series, n)
                     return self._send({"gateway": g.result() if g else None, "internet": i.result(), "ip": gw})
             if u.path == "/api/diagnose":
-                return self._send(diagnose.diagnose(load_state()))
+                return self._send(diagnose.diagnose(load_state(), "en" if (parse_qs(u.query).get("lang") or [""])[0] == "en" else "da"))
             return self._send({"error": "ukendt"}, 404)
         except Exception as e:
             return self._send({"error": str(e)}, 500)
