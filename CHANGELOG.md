@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.6.2
+
+### Changed
+- UI/UX improvements in *Plan*: the key figures for the predicted coverage (average, share that meets the requirement, area and calibration) now sit as compact figures next to the title, instead of in a box below the map. Less scrolling.
+- The *Predicted signal (model)* label is readable in the dark theme.
+
 ## 1.6.1
 
 ### New
