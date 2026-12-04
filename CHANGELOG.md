@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.7.1
+
+- Heatmap in Ekahau style: softer colours on top of the floor plan, thin white lines for every 5 dBm, grey where the signal is too weak, and a brighter line at the chosen requirement.
+- Live signal now animates the coverage itself: it grows out when the map opens and glides smoothly when you place, move or change Wi-Fi points. The pulsing waves are gone.
+
 ## 1.7.0
 
 - Live signal: soft waves pulse out from each Wi-Fi point on the floor plan, and the heatmap fades smoothly when it changes. Turn it on or off under View.
