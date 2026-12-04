@@ -231,7 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/wifi":
                 return self._send(probes.get_wifi())
             if u.path == "/api/nearby":
-                return self._send({"nearby": probes.get_nearby()})
+                nb = probes.get_nearby(scan=True)
+                return self._send({"nearby": nb, "reason": probes.NEARBY_REASON["r"]})
             if u.path == "/api/ping":
                 n = max(3, min(20, int((q.get("n") or ["8"])[0])))
                 gw = probes.get_gateway()

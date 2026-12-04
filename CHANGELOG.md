@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.2.2
+
+### Fixed
+- **Scan now finds the neighbours' networks on Windows.** The scan asks Windows for a fresh scan and reads signal strength in dBm directly, instead of Windows' saved list, which is often empty while you are connected. If Windows does not allow the scan, a short notice says to turn on Location.
+- **The measurement shows a quiet spinner** next to the step it is working on. The spinner was invisible on white backgrounds.
+- The *Scan now* button shows a spinner while it scans.
+
 ## 1.2.1
 
 ### New

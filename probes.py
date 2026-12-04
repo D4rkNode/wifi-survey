@@ -339,11 +339,101 @@ def get_wifi():
     return d
 
 
-def get_nearby():
+def freq_to_channel(khz):
+    """Centerfrekvens i kHz til (kanal, bånd)."""
+    f = (khz or 0) / 1000
+    if 2400 <= f <= 2500:
+        return (14 if round(f) == 2484 else round((f - 2407) / 5)), "2.4"
+    if 5900 < f <= 7200:
+        return round((f - 5950) / 5), "6"
+    if 4900 <= f <= 5900:
+        return round((f - 5000) / 5), "5"
+    return None, None
+
+
+def _nearby_wlanapi(scan_wait=4.0):
+    """Beder Windows om en frisk scanning (WlanScan) og læser listen over access points (WlanGetNetworkBssList).
+    netsh viser kun Windows' gemte liste, som kan være gammel eller tom, mens man er forbundet."""
+    import ctypes
+    from ctypes import wintypes as W
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("d1", W.DWORD), ("d2", W.WORD), ("d3", W.WORD), ("d4", ctypes.c_ubyte * 8)]
+
+    class IFACE(ctypes.Structure):
+        _fields_ = [("guid", GUID), ("desc", ctypes.c_wchar * 256), ("state", ctypes.c_int)]
+
+    class IFLIST(ctypes.Structure):
+        _fields_ = [("n", W.DWORD), ("idx", W.DWORD), ("items", IFACE * 1)]
+
+    class SSID(ctypes.Structure):
+        _fields_ = [("len", W.ULONG), ("ssid", ctypes.c_ubyte * 32)]
+
+    class BSS(ctypes.Structure):
+        _fields_ = [("ssid", SSID), ("phy_id", W.ULONG), ("bssid", ctypes.c_ubyte * 6), ("bss_type", ctypes.c_int),
+                    ("phy_type", ctypes.c_int), ("rssi", W.LONG), ("quality", W.ULONG), ("in_reg", ctypes.c_ubyte),
+                    ("beacon", W.USHORT), ("ts", ctypes.c_ulonglong), ("host_ts", ctypes.c_ulonglong), ("cap", W.USHORT),
+                    ("freq", W.ULONG), ("rate_len", W.ULONG), ("rates", W.USHORT * 126), ("ie_off", W.ULONG), ("ie_size", W.ULONG)]
+
+    class BSSLIST(ctypes.Structure):
+        _fields_ = [("size", W.DWORD), ("n", W.DWORD), ("items", BSS * 1)]
+
+    api = ctypes.windll.wlanapi
+    h, ver = W.HANDLE(), W.DWORD()
+    if api.WlanOpenHandle(2, None, ctypes.byref(ver), ctypes.byref(h)) != 0:
+        raise OSError("WlanOpenHandle")
+    out = []
+    try:
+        ifl = ctypes.POINTER(IFLIST)()
+        if api.WlanEnumInterfaces(h, None, ctypes.byref(ifl)) != 0:
+            raise OSError("WlanEnumInterfaces")
+        n = ifl.contents.n
+        ifaces = ctypes.cast(ctypes.byref(ifl.contents.items), ctypes.POINTER(IFACE * n)).contents if n else []
+        guids = [GUID.from_buffer_copy(i.guid) for i in ifaces]
+        api.WlanFreeMemory(ifl)
+        if scan_wait:
+            for g in guids:
+                api.WlanScan(h, ctypes.byref(g), None, None, None)
+            if guids:
+                time.sleep(scan_wait)
+        for g in guids:
+            bl = ctypes.POINTER(BSSLIST)()
+            rc = api.WlanGetNetworkBssList(h, ctypes.byref(g), None, 3, False, None, ctypes.byref(bl))
+            if rc != 0:
+                if rc == 5:
+                    raise PermissionError("location")
+                continue
+            m = bl.contents.n
+            items = ctypes.cast(ctypes.byref(bl.contents.items), ctypes.POINTER(BSS * m)).contents if m else []
+            for b in items:
+                ch, band = freq_to_channel(b.freq)
+                out.append({"ssid": bytes(b.ssid.ssid[:min(32, b.ssid.len)]).decode("utf-8", "replace"),
+                            "bssid": ":".join("%02x" % x for x in b.bssid), "rssi": int(b.rssi), "channel": ch, "band": band})
+            api.WlanFreeMemory(bl)
+    finally:
+        api.WlanCloseHandle(h, None)
+    return out
+
+
+NEARBY_REASON = {"r": None}
+
+
+def get_nearby(scan=False):
+    """Access points i nærheden. scan=True beder først Windows om en frisk scanning (tager cirka 4 sekunder)."""
+    NEARBY_REASON["r"] = None
     if DEMO:
         return demo_nearby()
     try:
         if SYSTEM == "Windows":
+            try:
+                nets = _nearby_wlanapi(4.0 if scan else 0)
+                if nets:
+                    return nets
+            except PermissionError:
+                NEARBY_REASON["r"] = "location"
+                return []
+            except Exception:
+                pass
             return parse_netsh_networks(run(["netsh", "wlan", "show", "networks", "mode=bssid"], 12))
         if SYSTEM == "Darwin":
             return _wifi_mac()[1]
