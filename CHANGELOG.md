@@ -2,6 +2,14 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.5.3
+
+### Fixed
+- **Dragging an access point** now follows the mouse right away; the heatmap catches up while you drag.
+- **Deleting or removing an access point in Survey** now removes it from the map at once.
+- **The small toolbar above an access point** stays open long enough to reach it, also when the point has a direction arrow.
+- **Right-clicking an access point** opens only the access point menu, not the room menu as well, and the page no longer jumps.
+
 ## 1.5.2
 
 ### Changed

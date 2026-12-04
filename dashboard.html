@@ -330,6 +330,7 @@ body.mapfs .sidetog{display:none}
  body.side-min .sicon{width:40px;height:36px;padding:0}
  body.side-min .langbtn svg{display:none}body.side-min .langbtn b{font-size:12px}
 }
+.dragghost{position:fixed;z-index:150;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;background:#0b2240;box-shadow:0 0 0 3px rgba(47,124,246,.45),0 6px 16px rgba(0,0,0,.3);pointer-events:none}.dragghost.wired{background:#0f9d74}.dragghost.mesh{background:#2f7cf6}
 /* UI-finpudsning */
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"tnum" 0}
 .card{box-shadow:0 1px 2px var(--shadow)}
@@ -1433,7 +1434,7 @@ function ctxMenu(x, y, title, items) {
   document.body.appendChild(el); const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.min(x, innerWidth - w - 8) + "px"; el.style.top = Math.min(y, innerHeight - h - 8) + "px";
   el.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; closeCtx(); items[+b.dataset.i].fn(); });
-  el.querySelector("button")?.focus();
+  el.querySelector("button")?.focus({preventScroll: true});
 }
 function closeCtx() { document.querySelectorAll(".ctxm").forEach(e => e.remove()); }
 function roomCtx(id, e) {
@@ -1447,6 +1448,7 @@ function roomAtPlan(x, y) {
 document.addEventListener("contextmenu", e => {
   const b = e.target.closest("[data-act=house-room][data-id]"); if (b) return roomCtx(b.dataset.id, e);
   const cv = e.target.closest("#mapstage canvas");
+  if (cv && document.getElementById("apmenu")) return;
   if (cv && view === "map") { const r = cv.getBoundingClientRect(), rm = roomAtPlan((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (rm) return roomCtx(rm.id, e); }
 });
 document.addEventListener("pointerdown", e => { if (!e.target.closest(".ctxm")) closeCtx(); }, true);
@@ -1790,7 +1792,8 @@ async function drawMap() {
         const rh = hoverOk && !M.drag && !M.rot ? rotHandleAt(cv, e) : null, rid = rh ? rh.id : null, rch = rid !== M.hoverRot; M.hoverRot = rid;
         const h = hoverOk && !M.drag && !M.rot && !rh ? apAt(cv, e) : null, hid = h ? h.id : null, changed = hid !== M.hoverAp; M.hoverAp = hid;
         const hw = !h && !M.drag && !M.wdrag && ["wallsel", "wallerase"].includes(M.tool) ? wallAt(cv, e) : null, wid = hw ? hw.id : null, wch = wid !== M.hoverWall; M.hoverWall = wid;
-        if (M.drag || M.wdrag || M.rot || rh) hideBar(true);
+        if (M.drag || M.wdrag || M.rot) hideBar(true);
+        else if (rh) clearTimeout(barTimer);
         else if (changed) { if (h) showBar("ap", h.id, r.left + h.x * r.width, r.top + h.y * r.height - (apDirected(h) ? 40 : 24)); else hideBar(); }
         else if (wch) { if (hw && M.tool === "wallsel") showBar("wall", hw.id, e.clientX, e.clientY - 14); else hideBar(); }
         cv.style.cursor = M.drag || M.rot ? "grabbing" : rh ? "grab" : h ? "grab" : hw && M.tool === "wallsel" ? "pointer" : (M.tool === "pan" ? "grab" : M.tool === "erase" || M.tool === "wallerase" ? "not-allowed" : M.tool === "wallsel" ? "pointer" : "crosshair");
@@ -1873,7 +1876,14 @@ function snapWall(x, y, from, asp, shift, skip) {
 function endWall() { M.wallStart = null; if (view === "map") { setStatus(""); render(); } }
 function endActive() { if (M.active) { M.active = null; save(); } }
 let mapDrawing = false;
-function drawMapSoon() { if (mapDrawing || view !== "map") return; mapDrawing = true; drawMap().finally(() => { mapDrawing = false; }); }
+let mapAgain = false;
+function drawMapSoon() { if (view !== "map") return; if (mapDrawing) { mapAgain = true; return; } mapDrawing = true; mapAgain = false; drawMap().finally(() => { mapDrawing = false; if (mapAgain) requestAnimationFrame(drawMapSoon); }); }
+/* Punktet følger musen med det samme, mens heatmappet regnes om bagved. */
+function dragGhost(ap, x, y) {
+  let g = document.getElementById("dragghost"); if (!ap) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement("div"); g.id = "dragghost"; g.setAttribute("aria-hidden", "true"); document.body.appendChild(g); }
+  g.className = "dragghost " + (ap.role || "main"); g.style.left = x + "px"; g.style.top = y + "px";
+}
 function trackActive() {
   const a = M.active; if (!a) return; const l = lastL(), r = l?.wifi?.connected ? l.wifi.rssi : null; if (r == null) return;
   const sv = getSurvey(a.sv), pt = sv && sv.points.find(q => q.id === a.pid); if (!pt) { M.active = null; return; }
@@ -2219,7 +2229,7 @@ const IC = {
   trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>',
   brick: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg>'};
 let barTimer = null;
-function hideBar(now) { clearTimeout(barTimer); const go = () => { const b = document.getElementById("hovbar"); if (b) b.remove(); }; if (now) go(); else barTimer = setTimeout(go, 380); }
+function hideBar(now) { clearTimeout(barTimer); const go = () => { const b = document.getElementById("hovbar"); if (b) b.remove(); }; if (now) go(); else barTimer = setTimeout(go, 700); }
 function showBar(kind, id, x, y) {
   clearTimeout(barTimer); const old = document.getElementById("hovbar"); if (old) old.remove(); if (document.getElementById("apmenu")) return;
   const b = document.createElement("div"); b.id = "hovbar"; b.className = "hovbar"; b.dataset.kind = kind; b.dataset.id = id;
@@ -2450,8 +2460,8 @@ Object.assign(A, {
     else { const n = {id: "n" + uid(), x: +M.notePos.x.toFixed(4), y: +M.notePos.y.toFixed(4), text: t}; pl.notes.push(n); pushUndo("note", () => { pl.notes = pl.notes.filter(q => q.id !== n.id); }); }
     save(); modal(""); render(); },
   "note-del"() { const pl = S.plans[M.floor], i = pl.notes.findIndex(q => q.id === M.noteEdit); if (i < 0) return; const rm = pl.notes.splice(i, 1)[0]; pushUndo("slettet note", () => { pl.notes.splice(i, 0, rm); }); save(); modal(""); render(); },
-  "ap-unplace"() { const ap = apById(M.apPick); if (!ap || !ap.plan) return; const was = ap.plan; pushUndo("fjernet " + ap.name, () => { ap.plan = was; }); ap.plan = null; save(); render(); },
-  async "ap-del"() { const ap = apById(M.apPick); if (!ap || !await uiConfirm({title: `Slet ${ap.name}?`, text: "Punktet fjernes helt, også fra Rum.", ok: "Slet punkt", danger: true, tone: "danger"})) return; S.aps = S.aps.filter(a => a.id !== ap.id); M.apPick = null; save(); render(); },
+  "ap-unplace"() { const ap = apById(M.apPick); if (!ap || !ap.plan) return; const was = ap.plan; pushUndo("fjernet " + ap.name, () => { ap.plan = was; }); ap.plan = null; const sv = getSurvey(M.survey); if (sv && M.mode === "meas") sv.aps = apsSnap(); save(); render(); },
+  async "ap-del"() { const ap = apById(M.apPick); if (!ap || !await uiConfirm({title: `Slet ${ap.name}?`, text: "Punktet fjernes helt, også fra Rum.", ok: "Slet punkt", danger: true, tone: "danger"})) return; S.aps = S.aps.filter(a => a.id !== ap.id); M.apPick = null; const sv = getSurvey(M.survey); if (sv && M.mode === "meas") sv.aps = apsSnap(); save(); render(); },
   async "map-floor-add"() { const n = await uiPrompt({title: "Ny etage", label: "Navn på etagen", value: T(S.floors.length ? "1. sal" : "Grundplan"), ok: "Opret etage"}); if (!n || !n.trim()) return; const f = {id: "f" + uid(), name: n.trim()}; S.floors.unshift(f); endActive(); M.undo = []; M.floor = f.id; M.survey = null; M.cmp = null; save(); render(); },
   async "map-floor-ren"() { const f = S.floors.find(x => x.id === M.floor); if (!f) return; const n = await uiPrompt({title: "Omdøb etagen", label: "Nyt navn", value: f.name, ok: "Gem navn"}); if (!n || !n.trim()) return; f.name = n.trim(); save(); render(); },
   async "det-run"() {
@@ -2519,7 +2529,7 @@ document.addEventListener("pointermove", e => {
   const d = M.drag; if (!d || view !== "map") return; const cv = [...document.querySelectorAll("#mapstage canvas")].pop(), ap = apById(d.id); if (!cv || !ap) return;
   const r = cv.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
   if (!d.moved && Math.hypot(x - d.was.x, (y - d.was.y) * r.height / r.width) < zq(.01)) return;
-  d.moved = true; ap.plan = {floor: M.floor, x: +x.toFixed(4), y: +y.toFixed(4)}; drawMapSoon();
+  d.moved = true; ap.plan = {floor: M.floor, x: +x.toFixed(4), y: +y.toFixed(4)}; dragGhost(ap, r.left + x * r.width, r.top + y * r.height); drawMapSoon();
 });
 document.addEventListener("pointermove", e => {
   const d = M.wdrag; if (!d || view !== "map") return; const cv = [...document.querySelectorAll("#mapstage canvas")].pop(); if (!cv) return;
@@ -2535,7 +2545,7 @@ document.addEventListener("pointermove", e => {
 const endPointer = () => {
   const rd = M.rot; if (rd) { M.rot = null; const ap = apById(rd.id); if (ap && rd.moved) { const was = rd.was; pushUndo("retning af " + ap.name, () => { ap.dir = was; }); save(); setStatus((ap.name || "Punktet") + " vender mod " + (ap.dir || 0) + "°."); render(); } return; }
   const wd = M.wdrag; if (wd) { M.wdrag = null; if (wd.moved) { const orig = wd.orig; pushUndo("ændring af væg", () => { orig.forEach(g => { g.w.x1 = g.x1; g.w.y1 = g.y1; g.w.x2 = g.x2; g.w.y2 = g.y2; }); }); save(); setStatus(""); render(); } return; }
-  const d = M.drag; if (!d) return; M.drag = null; if (!d.moved) return; const ap = apById(d.id); if (!ap) return;
+  const d = M.drag; if (!d) return; M.drag = null; dragGhost(null); if (!d.moved) return; const ap = apById(d.id); if (!ap) return;
   if (Math.hypot(d.was.x - ap.plan.x, d.was.y - ap.plan.y) > .03) S.log.push({t: Date.now() / 1000, text: `${ap.name} flyttet på ${S.floors.find(f => f.id === M.floor).name}.`});
   const was = d.was; pushUndo("flytning af " + ap.name, () => { ap.plan = was; });
   const sv = getSurvey(M.survey); if (sv && M.mode === "meas") sv.aps = apsSnap(); save(); setStatus(""); drawMap();
