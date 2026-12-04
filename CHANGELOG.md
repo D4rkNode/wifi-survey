@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.6.1
+
+### New
+- **Floor alignment points** (tool *Floor alignment*, shortcut J, shown when the project has more than one floor). Set 2–4 numbered points at spots found on every floor, such as corners of the outer wall or a staircase. The floors are then stacked precisely, also when the floor plans have different scale, crop or rotation. Without alignment points, the floors are stacked using the boundary or the outer walls as before.
+
 ## 1.6.0
 
 ### New
