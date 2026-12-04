@@ -1,7 +1,3 @@
-# Kører testene ved hver ændring.
-# Ny version: ret VERSION i version.py (og CHANGELOG.md) og push til main. Findes tagget v<VERSION> ikke,
-# bygges WifiSurvey.exe og WifiSurvey-mac, og der oprettes en udgivelse med noterne fra CHANGELOG.md.
-# Et tag lavet i hånden (v1.2.3 eller V1.2.3) bygger stadig exe-filerne til den udgivelse.
 name: Test og udgivelse
 
 on:
