@@ -26,6 +26,14 @@ The first time:
 - A black console window opens, then your browser. The console window is the program itself; close it to stop.
 - **Mac:** the Mac build runs on Apple silicon (M1 and later). The first time, right-click and choose *Open*.
 
+**If the executable will not start.** On managed PCs, Microsoft Defender or a company policy may block `WifiSurvey.exe` because it is new and not signed (for example the attack surface reduction rule *Block executable files from running unless they meet a prevalence, age, or trusted list criterion*). The program is the same when run from source, so use that instead:
+
+1. On the release page, download **Source code (zip)** under *Assets*.
+2. Unzip it, for example to *Documents*.
+3. Double-click `Start-Windows.bat` (Mac: `Start-Mac.command`). See *Running from source* below.
+
+The source version keeps its projects in the `data/` folder next to the program, not in the same place as the executable. To move a project between them, use *Export* and *Import* under *All projects* (*Alle projekter*).
+
 ### Running from source
 
 Requires Python 3.8+ and nothing else (no packages to install).
