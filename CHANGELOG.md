@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.7.0
+
+- Live signal: soft waves pulse out from each Wi-Fi point on the floor plan, and the heatmap fades smoothly when it changes. Turn it on or off under View.
+- 3D view: the 3D button in the zoom bar raises the walls (2.5 m, coloured by material, glass see-through) on top of the heatmap and shows the Wi-Fi points at ceiling height. Drag to rotate, scroll to zoom.
+
 ## 1.6.2
 
 ### Changed
