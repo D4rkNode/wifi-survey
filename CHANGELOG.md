@@ -2,6 +2,15 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.3.0
+
+### New
+- **Collapsible menu.** The arrow at the edge of the left menu folds it down to icons, so the floor plan gets more room. Hover over an icon to see its name. The choice is remembered.
+- **Right-click a room** on the floor plan or in the room overview to rename or delete it. Deleting asks first and can be undone with Ctrl+Z.
+
+### Changed
+- Deleting a room no longer deletes the access points placed in it; they stay on the floor plan.
+
 ## 1.2.2
 
 ### Fixed
