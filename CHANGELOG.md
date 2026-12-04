@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.1.7
+
+### Fixed
+- UniFi import showed "1 clients". It now says "1 client" (and "1 klient" in Danish).
+
 ## 1.1.6
 
 ### New
