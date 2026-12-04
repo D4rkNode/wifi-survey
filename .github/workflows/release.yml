@@ -1,0 +1,75 @@
+# Kører testene ved hver ændring. Når der laves et tag som v1.2.0, bygges WifiSurvey.exe (Windows)
+# og WifiSurvey-mac, og de lægges på en ny udgivelse under Releases.
+name: Test og udgivelse
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tests/test_all.py
+
+  build:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: WifiSurvey.exe
+            out: WifiSurvey.exe
+          - os: macos-latest
+            file: WifiSurvey
+            out: WifiSurvey-mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sæt versionsnummer ud fra tagget
+        shell: python
+        run: |
+          import os, re
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          s = open("version.py", encoding="utf-8").read()
+          s = re.sub(r'VERSION = ".*"', f'VERSION = "{tag}"', s)
+          s = re.sub(r'REPO = ".*"', f'REPO = "{repo}"', s)
+          open("version.py", "w", encoding="utf-8").write(s)
+      - run: pip install pyinstaller
+      - run: pyinstaller --noconfirm WifiSurvey.spec
+      - name: Omdøb
+        shell: bash
+        run: |
+          if [ "${{ matrix.file }}" != "${{ matrix.out }}" ]; then mv "dist/${{ matrix.file }}" "dist/${{ matrix.out }}"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: dist/${{ matrix.out }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
