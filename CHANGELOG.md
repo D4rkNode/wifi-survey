@@ -7,11 +7,6 @@ New versions are released automatically: change `VERSION` in `version.py`, add a
 ### Fixed
 - UniFi import showed "1 clients". It now says "1 client" (and "1 klient" in Danish).
 
-## 1.1.7
-
-### Fixed
-- The UniFi import said "1 clients". It now says "1 client".
-
 ### Documentation
 - The README explains what to do if the executable is blocked by Microsoft Defender or a company policy: download *Source code (zip)* from the release and start `Start-Windows.bat` (Mac: `Start-Mac.command`).
 - New screenshots in the README, including the setup guide.
