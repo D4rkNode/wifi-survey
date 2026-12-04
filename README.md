@@ -129,6 +129,16 @@ Servers are tried in order with fallback. Cloudflare measures both download and 
 - It runs read-only commands (`netsh`, `system_profiler`, `ping`, `arp`) and brief connection attempts to a few insecure ports (21, 23, 3389, 5900) on devices in your own network. It changes no settings and guesses no passwords.
 - **Where data is stored:** the executable stores projects in `%LOCALAPPDATA%\WifiSurvey` (Windows) or `~/Library/Application Support/WifiSurvey` (Mac), so they survive updates. Running from source stores them in `data/` next to the program. The `data/` folder is excluded from git.
 
+## Releasing a new version (for maintainers)
+
+1. Change `VERSION` in `version.py`, for example to `"1.2.0"`.
+2. Add a section with the same number at the top of `CHANGELOG.md`, for example `## 1.2.0`, with what is new. That text becomes the release notes.
+3. Commit and push to `main`.
+
+GitHub Actions runs the tests, creates the tag `v1.2.0`, builds `WifiSurvey.exe` and `WifiSurvey-mac` and publishes the release. It takes about five minutes. A push that does not change `VERSION` only runs the tests. If a run fails, open it under *Actions* to see the step that stopped; the tests run before the build, so broken code never reaches a release.
+
+Use `1.2.1` for fixes, `1.3.0` for new features and `2.0.0` for big changes. To publish wider in an organisation, sign the executable (for example with Azure Trusted Signing) and deploy it as a Win32 app with Intune.
+
 ## Languages (for maintainers)
 
 All interface text is written in Danish in the code. English is applied while the page is shown:
@@ -148,7 +158,7 @@ All interface text is written in Danish in the code. English is applied while th
 - `projects.py` project storage, export and import
 - `unifi.py` optional UniFi import
 - `dashboard.html` the user interface
-- `version.py` version number: change it and push to `main` to release a new version (see GITHUB.md)
+- `version.py` version number: change it and push to `main` to release a new version
 - `CHANGELOG.md` what is new in each version; becomes the release notes
-- `WifiSurvey.spec`, `.github/` building and releasing the executable (see GITHUB.md)
+- `WifiSurvey.spec`, `.github/` building and releasing the executable (see *Releasing a new version*)
 - `tests/test_all.py` unit tests: `python tests/test_all.py`
