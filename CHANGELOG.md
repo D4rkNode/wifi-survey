@@ -2,6 +2,15 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.4.0
+
+### New
+- **Channel recommendation** under *Neighbours' Wi-Fi and channels*. The app rates each channel as free, some use or busy from the neighbours' signal strength, recommends a quieter channel when yours is shared, and shows the quietest channels on 2.4 GHz, 5 GHz and 5 GHz DFS. The quietest channels are marked in green in the chart. When your channel is fine, it says so.
+
+### Changed
+- **More of the floor plan without scrolling.** The live signal now sits as a compact field at the end of the toolbar row in *Survey*, instead of its own row.
+- The *Survey / Plan / Room overview* switch has the same height as the *Full screen* button.
+
 ## 1.3.0
 
 ### New
