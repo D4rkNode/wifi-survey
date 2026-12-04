@@ -11,7 +11,9 @@ import base64
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -336,11 +338,45 @@ def free_port(start):
     return start
 
 
+def app_browsers():
+    """Edge/Chrome der kan åbne programmet i sit eget vindue (--app): uden faner og adresselinje, så tegningen får mere plads."""
+    if sys.platform.startswith("win"):
+        c = []
+        for base in (os.environ.get("PROGRAMFILES(X86)"), os.environ.get("PROGRAMFILES"), os.environ.get("LOCALAPPDATA")):
+            if base:
+                c += [os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
+                      os.path.join(base, "Google", "Chrome", "Application", "chrome.exe")]
+        return [x for x in c if os.path.isfile(x)]
+    if sys.platform == "darwin":
+        c = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+        return [x for x in c if os.path.isfile(x)]
+    return [w for w in (shutil.which(n) for n in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge")) if w]
+
+
+def open_ui(url, app=True):
+    """Åbner brugerfladen som app-vindue, hvis Edge eller Chrome findes. Ellers i den almindelige browser."""
+    if app:
+        flags = {}
+        if sys.platform.startswith("win"):
+            flags["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        for exe in app_browsers():
+            try:
+                subprocess.Popen([exe, "--app=" + url, "--start-maximized"], stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **flags)
+                return "app"
+            except OSError:
+                continue
+    webbrowser.open(url)
+    return "tab"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Wi-Fi-diagnose")
     ap.add_argument("--demo", action="store_true", help="vis eksempeldata, mål ikke noget")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--browser-tab", action="store_true", help="åbn i en almindelig browserfane i stedet for et app-vindue")
     a = ap.parse_args()
     if a.demo:
         probes.DEMO = True
@@ -363,7 +399,7 @@ def main():
     if probes.DEMO:
         print("Demo-tilstand: alle tal er eksempler.")
     if not a.no_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: open_ui(url, app=not a.browser_tab)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

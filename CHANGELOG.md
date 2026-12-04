@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.0
+
+- More room for the floor plan: the drawing now fills the whole workspace, and key figures, tool options and view settings float on top of it, as in Ekahau. The tool panel on the right can be closed, and the less used view settings are gathered in a *Visning* menu.
+- The program opens in its own window (Edge or Chrome in app mode) without tabs and address bar. Falls back to the normal browser if neither is installed. Use `--browser-tab` for an ordinary tab.
+- *Fuldskærm* (or the F key) now uses real full screen, so the taskbar and window bars disappear too. Esc goes back.
+- On screens narrower than 1500 px the tool bar starts as icons only.
+
 ## 1.7.3
 
 - Smoother, sharper contour lines on the heatmap: they are now drawn as smooth vector lines, so they stay crisp at any zoom level and no longer look grainy while the live signal moves.

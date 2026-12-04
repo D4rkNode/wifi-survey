@@ -468,5 +468,20 @@ class Unifi(unittest.TestCase):
             FakeUnifi.SITES = [{"id": "s1", "name": "Default"}]
 
 
+class AppWindow(unittest.TestCase):
+    def test_open_ui_falls_back_to_tab(self):
+        import wifi_diagnose
+        from unittest import mock
+        with mock.patch.object(wifi_diagnose, "app_browsers", return_value=[]), mock.patch.object(wifi_diagnose.webbrowser, "open") as wo:
+            self.assertEqual(wifi_diagnose.open_ui("http://127.0.0.1:1/"), "tab"); wo.assert_called_once()
+
+    def test_open_ui_uses_app_mode(self):
+        import wifi_diagnose
+        from unittest import mock
+        with mock.patch.object(wifi_diagnose, "app_browsers", return_value=["/x/msedge"]), mock.patch.object(wifi_diagnose.subprocess, "Popen") as po:
+            self.assertEqual(wifi_diagnose.open_ui("http://127.0.0.1:1/"), "app")
+            self.assertIn("--app=http://127.0.0.1:1/", po.call_args[0][0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -34,7 +34,7 @@ The first time:
 
 - **Windows SmartScreen** warns because the file is not signed. Click *More info* (*Flere oplysninger*), then *Run anyway* (*Kør alligevel*).
 - **Location must be on** (Windows 11 24H2 and later): *Settings > Privacy & security > Location*, turn on location services and *Let desktop apps access your location*. Otherwise Windows does not let the program read the Wi-Fi signal. The program then shows a quiet notice with *Show me how* (*Sådan*), which opens the right setting.
-- A black console window opens, then your browser. The console window is the program itself; close it to stop.
+- A black console window opens, then the program in its own window (Microsoft Edge or Google Chrome in app mode: no tabs or address bar, so the floor plan gets more room). Without Edge or Chrome it opens in your normal browser. The console window is the program itself; close it to stop.
 - **Mac:** the Mac build runs on Apple silicon (M1 and later). The first time, right-click and choose *Open*.
 
 **If the executable will not start.** On managed PCs, Microsoft Defender or a company policy may block `WifiSurvey.exe` because it is new and not signed (for example the attack surface reduction rule *Block executable files from running unless they meet a prevalence, age, or trusted list criterion*). The program is the same when run from source, so use that instead:
@@ -54,7 +54,7 @@ Requires Python 3.8+ and nothing else (no packages to install).
 - **Command line:** `python wifi_diagnose.py` on Windows (or `py wifi_diagnose.py`), `python3 wifi_diagnose.py` on Mac.
 - **Demo without measuring:** add `--demo` for example data and simulated measurements.
 
-The browser opens at `http://127.0.0.1:8765`. Close the console window or press Ctrl+C to stop.
+The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-tab` to use an ordinary browser tab instead). Close the console window or press Ctrl+C to stop.
 
 ## Typical workflow
 
@@ -72,8 +72,10 @@ The *Overblik* page shows the setup in six steps with progress, so a colleague c
 ## The floor plan workspace
 
 - **One mode switch** at the top: *Opmål* (measure), *Planlæg* (plan) and *Rumoversigt* (room overview).
-- **Tools float on the drawing** with their names shown. Press « at the bottom of the bar for icons only; hover an icon to see its name and shortcut. If you start drawing walls or naming rooms by hand, a tip points to the automatic version.
-- **Shortcuts:** V draw wall, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
+- **The drawing fills the workspace.** Everything else floats on top of it, as in Ekahau: key figures and *Heatmap* download at the top, the options for the current tool in a panel on the right (close it with × to get more room), and the colour scale, layers, requirement and the *Visning* (view) menu at the bottom. *Visning* holds calibration, colour options, live signal, names, walls, boundary and *Skift plantegning* (change floor plan).
+- **Full screen** (*Fuldskærm*, or press F): hides the menu and puts the browser in real full screen, so the taskbar and window bars disappear too. Esc goes back.
+- **Tools float on the drawing** with their names shown (on screens narrower than 1500 px they start as icons only). Press « at the bottom of the bar for icons only; hover an icon to see its name and shortcut. If you start drawing walls or naming rooms by hand, a tip points to the automatic version.
+- **Shortcuts:** V draw wall, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, F full screen, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
 - **Zoom and pan:** the mouse wheel zooms where the pointer is. Pan by holding the space bar and dragging, with the middle mouse button, or with the hand tool. Trackpad: pinch to zoom, two fingers to pan. Tablet: pinch with two fingers.
 - **Access points:** names are hidden on the drawing and appear when you point at or select a point; tick *Vis navne på Wi-Fi-punkter* (show names) under *Visning* to show them all the time. The report always shows names. Hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
 - **Walls:** select a wall to drag its ends or move it; connected walls follow at the corners. Right-click a wall to change material or delete it.
