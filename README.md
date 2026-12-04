@@ -17,7 +17,7 @@ Everything runs on your own computer. The interface is available in **English an
 
 ## Getting started
 
-**Testers and colleagues:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
+**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
 
 The first time:
 
