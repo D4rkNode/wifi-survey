@@ -43,6 +43,7 @@ The browser opens at `http://127.0.0.1:8765`. Close the console window or press 
 
 1. **Project:** one project per customer or address (*Alle projekter*). Projects can be duplicated, exported and imported as a single file including floor plans.
 2. **Floor plan:** import an image (JPG, PNG, WebP or SVG; save a PDF page as an image first). The program asks for the scale straight away: click both ends of a known length and type it in metres.
+   After the import, a **setup guide** walks you through scale, walls, rooms and access points. Each step can be done automatically, by hand, or skipped, and you can continue the guide later from the bar above the drawing.
 3. **Walls:** use *Find vægge automatisk* (magic wand) or draw them yourself. Pick materials so the prediction and the heatmap respect the walls.
 4. **Plan:** place access points, choose UniFi models, and check predicted coverage, roaming and channel overlap before anything is moved.
 5. **Measure:** walk around and click where you stand (*Mål punkt*), or walk a route (*Gå rute*). The heatmap shows real signal, speed or latency.
@@ -54,7 +55,7 @@ The *Overblik* page shows the setup in six steps with progress, so a colleague c
 ## The floor plan workspace
 
 - **One mode switch** at the top: *Opmål* (measure), *Planlæg* (plan) and *Rumoversigt* (room overview).
-- **Tools float on the drawing** as a narrow icon bar. Hover an icon to see its name and shortcut.
+- **Tools float on the drawing** with their names shown. Press « at the bottom of the bar for icons only; hover an icon to see its name and shortcut. If you start drawing walls or naming rooms by hand, a tip points to the automatic version.
 - **Shortcuts:** V draw wall, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
 - **Zoom and pan:** the mouse wheel zooms where the pointer is. Pan by holding the space bar and dragging, with the middle mouse button, or with the hand tool. Trackpad: pinch to zoom, two fingers to pan. Tablet: pinch with two fingers.
 - **Access points:** hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
