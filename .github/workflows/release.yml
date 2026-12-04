@@ -1,11 +1,13 @@
-# Kører testene ved hver ændring. Når der laves et tag som v1.2.0, bygges WifiSurvey.exe (Windows)
-# og WifiSurvey-mac, og de lægges på en ny udgivelse under Releases.
+# Kører testene ved hver ændring.
+# Ny version: ret VERSION i version.py (og CHANGELOG.md) og push til main. Findes tagget v<VERSION> ikke,
+# bygges WifiSurvey.exe og WifiSurvey-mac, og der oprettes en udgivelse med noterne fra CHANGELOG.md.
+# Et tag lavet i hånden (v1.2.3 eller V1.2.3) bygger stadig exe-filerne til den udgivelse.
 name: Test og udgivelse
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v*", "V*"]
   pull_request:
   workflow_dispatch:
 
@@ -22,9 +24,33 @@ jobs:
           python-version: "3.12"
       - run: python tests/test_all.py
 
-  build:
-    if: startsWith(github.ref, 'refs/tags/v')
+  version:
     needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      ver: ${{ steps.v.outputs.ver }}
+      release: ${{ steps.v.outputs.release }}
+      auto: ${{ steps.v.outputs.auto }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"; ver="${tag#[vV]}"; release=true; auto=false
+          else
+            ver=$(python3 -c "import version; print(version.VERSION)"); tag="v$ver"; auto=true
+            if [ "$ver" = "dev" ] || git ls-remote --exit-code --tags origin "refs/tags/v$ver" "refs/tags/V$ver" >/dev/null; then release=false; else release=true; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"; echo "auto=$auto" >> "$GITHUB_OUTPUT"
+          echo "Version $ver, tag $tag, ny udgivelse: $release"
+
+  build:
+    needs: version
+    if: needs.version.outputs.release == 'true'
     strategy:
       matrix:
         include:
@@ -40,15 +66,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Sæt versionsnummer ud fra tagget
+      - name: Sæt versionsnummer
         shell: python
+        env:
+          VER: ${{ needs.version.outputs.ver }}
         run: |
           import os, re
-          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
-          repo = os.environ["GITHUB_REPOSITORY"]
           s = open("version.py", encoding="utf-8").read()
-          s = re.sub(r'VERSION = ".*"', f'VERSION = "{tag}"', s)
-          s = re.sub(r'REPO = ".*"', f'REPO = "{repo}"', s)
+          s = re.sub(r'VERSION = ".*"', 'VERSION = "%s"' % os.environ["VER"], s)
+          s = re.sub(r'REPO = ".*"', 'REPO = "%s"' % os.environ["GITHUB_REPOSITORY"], s)
           open("version.py", "w", encoding="utf-8").write(s)
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm WifiSurvey.spec
@@ -62,14 +88,41 @@ jobs:
           path: dist/${{ matrix.out }}
 
   release:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+      - name: Udgivelsesnoter fra CHANGELOG.md
+        shell: python
+        env:
+          VER: ${{ needs.version.outputs.ver }}
+        run: |
+          import os, re
+          ver = os.environ["VER"]
+          s = open("CHANGELOG.md", encoding="utf-8").read() if os.path.exists("CHANGELOG.md") else ""
+          m = re.search(r"^## \[?%s\]?[^\n]*\n(.*?)(?=^## |\Z)" % re.escape(ver), s, re.M | re.S)
+          body = (m.group(1).strip() + "\n\n") if m else ""
+          body += ("### Download\n- **Windows:** `WifiSurvey.exe`\n- **Mac (Apple silicon, M1 and later):** `WifiSurvey-mac`\n\n"
+                   "Your projects are kept when you replace the old version.\n\n"
+                   "### First run\n- **Windows SmartScreen:** the file is not signed. Click *More info* → *Run anyway*.\n"
+                   "- **Location must be on** (Windows 11 24H2 and later): *Settings → Privacy & security → Location*.\n"
+                   "- A console window opens first, then the browser. Close the console window to stop the app.\n")
+          open("notes.md", "w", encoding="utf-8").write(body)
+      - name: Ny udgivelse (fra version.py)
+        if: needs.version.outputs.auto == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ needs.version.outputs.ver }}
+          body_path: notes.md
+          files: dist/*
+      - name: Filer til udgivelse lavet i hånden
+        if: needs.version.outputs.auto != 'true'
+        uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
