@@ -4,8 +4,6 @@ A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau.
 
 Everything runs on your own computer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English. Danish names of buttons are shown in *italics* where it helps colleagues using the Danish interface.
 
-Inspired by the article "Internetproblemer og mesh-punkter" on ai-savvy.dk, but built as a standalone program that runs without AI.
-
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
 ## Screenshots
