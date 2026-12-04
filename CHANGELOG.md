@@ -2,6 +2,15 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.5.0
+
+### New
+- **Dark theme.** Switch between light and dark with the sun/moon button at the bottom of the menu. The first time, the app follows the computer's setting.
+- **Download heatmap** as a PNG from the floor plan, both in *Plan* (coverage, roaming or channels) and in *Survey*. The image has the project, floor, date, colour scale and key figures, ready for the customer report.
+
+### Changed
+- UI/UX improvements.
+
 ## 1.4.0
 
 ### New
