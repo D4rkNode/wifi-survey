@@ -299,12 +299,26 @@ def _wifi_mac():
         return wifi, nearby
 
 
+def wifi_reason(text, d):
+    """Hvorfor Wi-Fi-signalet ikke kan læses: "location", "noadapter", "off" eller None."""
+    if d.get("rssi") is not None:
+        return None
+    t = (text or "").lower()
+    if "location" in t or "placering" in t or "privacy-location" in t or d.get("restricted"):
+        return "location"
+    if "no wireless interface" in t or "ingen trådløs" in t or "wlansvc" in t:
+        return "noadapter"
+    return "off"
+
+
 def get_wifi():
     if DEMO:
         return demo_wifi()
+    raw = ""
     try:
         if SYSTEM == "Windows":
-            d = parse_netsh_interfaces(run(["netsh", "wlan", "show", "interfaces"], 8))
+            raw = run(["netsh", "wlan", "show", "interfaces"], 8)
+            d = parse_netsh_interfaces(raw)
         elif SYSTEM == "Darwin":
             d = _wifi_mac()[0]
         else:
@@ -317,6 +331,9 @@ def get_wifi():
         return {"connected": False, "error": str(e), "system": SYSTEM}
     d = d or {}
     d.setdefault("connected", False)
+    r = wifi_reason(raw, d)
+    if r:
+        d["reason"] = r
     d["system"] = SYSTEM
     d["t"] = time.time()
     return d

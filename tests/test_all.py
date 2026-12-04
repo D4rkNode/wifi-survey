@@ -94,6 +94,14 @@ IW = """Connected to aa:bb:cc:00:00:01 (on wlan0)
 
 
 class Parsers(unittest.TestCase):
+    def test_wifi_reason(self):
+        loc = "Network shell commands need location permission to access WLAN information. Turn on Location services on the Location page in Privacy & security settings."
+        self.assertEqual(probes.wifi_reason(loc, probes.parse_netsh_interfaces(loc)), "location")
+        self.assertEqual(probes.wifi_reason("There is no wireless interface on the system.", {}), "noadapter")
+        self.assertEqual(probes.wifi_reason("Der er ingen trådløs grænseflade på systemet.", {}), "noadapter")
+        self.assertEqual(probes.wifi_reason("    State                  : disconnected", {"connected": False}), "off")
+        self.assertIsNone(probes.wifi_reason(NETSH_EN, probes.parse_netsh_interfaces(NETSH_EN)))
+
     def test_netsh_en(self):
         d = probes.parse_netsh_interfaces(NETSH_EN)
         self.assertEqual(d["ssid"], "Hjemmenet")

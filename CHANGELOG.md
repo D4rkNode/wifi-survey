@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.1.6
+
+### New
+- **New project goes straight to the floor plan.** You can pick the floor plan already when creating the project, and the setup guide starts right away. A first floor ("Ground floor") is created automatically.
+- **Calm notice when the Wi-Fi signal can't be read**, with the reason: Location is turned off, the computer has no Wi-Fi, or it isn't connected to Wi-Fi. For Location, *Show me how* explains the fix and opens the right Windows setting.
+
 ## 1.1.5
 
 ### New
