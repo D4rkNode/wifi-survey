@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.7.3
+
+- Smoother, sharper contour lines on the heatmap: they are now drawn as smooth vector lines, so they stay crisp at any zoom level and no longer look grainy while the live signal moves.
+
 ## 1.7.2
 
 - Live signal now moves gently all the time: the colour edges and contour lines drift slowly, most at the edge of coverage. It pauses while you drag, draw or measure.

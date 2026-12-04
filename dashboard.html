@@ -1730,17 +1730,28 @@ function paintHeat(ctx, W, H, k, HM, VA, AA, def, opt, B, fast) {
   o.putImageData(im, 0, 0);
   /* konturlinjer for hver 5 dBm i Ekahau-stil; linjen ved kravet står tydeligst */
   let ln = null;
-  if (rssi) { const sl = Math.max(2, Math.min(6, Math.round(Math.min(1100, W / (1.4 * k)) / gw))), SV = new Float32Array(VA.length);
-    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let t = 0, n = 0; for (let yy = Math.max(0, y - 1); yy <= Math.min(gh - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(gw - 1, x + 1); xx++) { const w = yy === y && xx === x ? 2 : 1; t += VA[yy * gw + xx] * w; n += w; } SV[y * gw + x] = t / n; }
-    const L = up(sl, SV), sm = L.VH, HW = L.HW, HH = L.HH;
-    ln = document.createElement("canvas"); ln.width = HW; ln.height = HH; const lc = ln.getContext("2d"), lim = lc.createImageData(HW, HH), ld = lim.data, band = v => v < CUT ? -99 : Math.floor(v / 5);
-    for (let y = 0; y < HH - 1; y++) for (let x = 0; x < HW - 1; x++) { const j = y * HW + x, a = L.AH[j]; if (a < .45) continue; const v = sm[j], vr = sm[j + 1], vd = sm[j + HW], b0 = band(v);
-      if (b0 !== band(vr) || b0 !== band(vd)) { const lo = Math.min(v, vr, vd), hi = Math.max(v, vr, vd), req = lo < def.good && hi >= def.good, i = 4 * j;
-        ld[i] = ld[i + 1] = ld[i + 2] = 255; ld[i + 3] = (req ? 245 : 100) * Math.min(1, (a - .45) * 3); } }
-    lc.putImageData(lim, 0, 0); }
+  if (rssi) {
+    /* Konturlinjer som vektorer (marching squares) på et udglattet felt: skarpe og glatte i alle zoomniveauer, også når de bevæger sig. */
+    const sm3 = (src, w, h) => { const out = new Float32Array(src.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let t = 0, n = 0; for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) { const q = yy === y && xx === x ? 4 : (yy === y || xx === x) ? 2 : 1; t += src[yy * w + xx] * q; n += q; } out[y * w + x] = t / n; } return out; };
+    const U = up(2, sm3(VA, gw, gh)), gw2 = U.HW, gh2 = U.HH, SV = sm3(sm3(U.VH, gw2, gh2), gw2, gh2), SA = U.AH;
+    ln = {minor: [], req: []}; const sx = W / gw2, sy = H / gh2, ox = sx / 2, oy = sy / 2, req = def.good;
+    for (let y = 0; y < gh2 - 1; y++) for (let x = 0; x < gw2 - 1; x++) {
+      const i0 = y * gw2 + x, i1 = i0 + 1, i2 = i0 + gw2 + 1, i3 = i0 + gw2;
+      if (Math.min(SA[i0], SA[i1], SA[i2], SA[i3]) < .45) continue;
+      const v0 = SV[i0], v1 = SV[i1], v2 = SV[i2], v3 = SV[i3], lo = Math.min(v0, v1, v2, v3), hi = Math.max(v0, v1, v2, v3);
+      let L = Math.ceil(Math.max(lo, CUT) / 5) * 5; if (L > hi) continue;
+      const X = x * sx + ox, Y = y * sy + oy;
+      for (; L <= hi; L += 5) {
+        const pts = [], e = (va, vb, ax, ay, bx, by) => { if ((va < L) !== (vb < L)) { const t = (L - va) / (vb - va); pts.push(X + (ax + (bx - ax) * t) * sx, Y + (ay + (by - ay) * t) * sy); } };
+        e(v0, v1, 0, 0, 1, 0); e(v1, v2, 1, 0, 1, 1); e(v2, v3, 1, 1, 0, 1); e(v3, v0, 0, 1, 0, 0);
+        const dst = Math.abs(L - req) < 2.5 ? ln.req : ln.minor;
+        if (pts.length >= 4) dst.push(pts[0], pts[1], pts[2], pts[3]); if (pts.length === 8) dst.push(pts[4], pts[5], pts[6], pts[7]);
+      } } }
   const draw = (al, lines) => { ctx.save(); ctx.globalAlpha = al; ctx.globalCompositeOperation = "multiply"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     if ((LC || opt.bin) && "filter" in ctx) ctx.filter = `blur(${Math.max(.8 * k, (LC || opt.bin ? .45 * W / gw : .3 * W / F.HW))}px)`; ctx.drawImage(off, 0, 0, W, H); ctx.filter = "none";
-    if (lines && ln) { ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = Math.min(1, al * 1.2); ctx.drawImage(ln, 0, 0, W, H); }
+    if (lines && ln) { ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#fff";
+      const seg = (arr, w, a) => { if (!arr.length) return; ctx.globalAlpha = Math.min(1, a); ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i < arr.length; i += 4) { ctx.moveTo(arr[i], arr[i + 1]); ctx.lineTo(arr[i + 2], arr[i + 3]); } ctx.stroke(); };
+      seg(ln.minor, 1.1 * k, al * .62); seg(ln.req, 2.2 * k, al * 1.1); }
     ctx.restore(); };
   if (B) { if (opt.leak) draw(opt.opacity * .28, false);
     ctx.save(); ctx.beginPath(); B.forEach((q, i) => i ? ctx.lineTo(q[0] * W, q[1] * H) : ctx.moveTo(q[0] * W, q[1] * H)); ctx.closePath(); ctx.clip(); draw(opt.opacity, true); ctx.restore(); }
