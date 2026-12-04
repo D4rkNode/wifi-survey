@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.7.2
+
+- Live signal now moves gently all the time: the colour edges and contour lines drift slowly, most at the edge of coverage. It pauses while you drag, draw or measure.
+- Wi-Fi point names are hidden on the map by default and appear when you point at or select a point. Turn them on with "Show Wi-Fi point names" under View.
+
 ## 1.7.1
 
 - Heatmap in Ekahau style: softer colours on top of the floor plan, thin white lines for every 5 dBm, grey where the signal is too weak, and a brighter line at the chosen requirement.
