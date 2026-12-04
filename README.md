@@ -8,7 +8,7 @@ Inspired by the article "Internetproblemer og mesh-punkter" on ai-savvy.dk, but 
 
 ## Getting started
 
-**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
+**Testers and colleagues:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
 
 The first time:
 
