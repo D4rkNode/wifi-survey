@@ -2,7 +2,7 @@
 
 A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a before/after report for the customer.
 
-Everything runs on your own computer. There is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English. Danish names of buttons are shown in *italics* where it helps colleagues using the Danish interface.
+Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English. Danish names of buttons are shown in *italics* where it helps colleagues using the Danish interface.
 
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
@@ -24,6 +24,7 @@ More details under [Getting started](#getting-started).
 | ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
 | ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
+| ![3D view](docs/screenshots/view-3d.png) **3D view:** walls raised on top of the heatmap, access points at ceiling height | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
 
 ## Getting started
 
@@ -74,8 +75,11 @@ The *Overblik* page shows the setup in six steps with progress, so a colleague c
 - **Tools float on the drawing** with their names shown. Press « at the bottom of the bar for icons only; hover an icon to see its name and shortcut. If you start drawing walls or naming rooms by hand, a tip points to the automatic version.
 - **Shortcuts:** V draw wall, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
 - **Zoom and pan:** the mouse wheel zooms where the pointer is. Pan by holding the space bar and dragging, with the middle mouse button, or with the hand tool. Trackpad: pinch to zoom, two fingers to pan. Tablet: pinch with two fingers.
-- **Access points:** hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
+- **Access points:** names are hidden on the drawing and appear when you point at or select a point; tick *Vis navne på Wi-Fi-punkter* (show names) under *Visning* to show them all the time. The report always shows names. Hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
 - **Walls:** select a wall to drag its ends or move it; connected walls follow at the corners. Right-click a wall to change material or delete it.
+- **Heatmap style:** colours lie softly over the drawing, thin white lines mark every 5 dBm, areas below about -86 dBm are grey, and the line at the chosen requirement is drawn brighter.
+- **Live signal** (*Levende signal* under *Visning*): the coverage grows out when the map opens, glides smoothly when you place, move or change access points, and drifts gently (a visual effect of a few dB; figures and report use the calculated values). It pauses while you drag or draw. Turn it off on slow computers.
+- **3D view:** the *3D* button in the zoom bar raises the walls (2.5 m, coloured by material, glass see-through) on top of the heatmap and shows access points at ceiling height. Drag to rotate, scroll to zoom, *2D* to go back. View only, one floor at a time.
 - **Boundary:** click around the outer wall to close the shape. The heatmap is clipped to it.
 - **Measure tools:** *Mål skala* and *Mål afstand* show a live line and length. Hold Shift for a straight line.
 - **Notes** on the drawing appear in the report.
