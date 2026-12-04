@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.2
+
+- UI/UX improvements: the power field on an access point is now labelled *Effekt (dBm)* so it lines up with the other fields, the requirement menu at the bottom is wider, and the zoom box has the same height as the bar next to it.
+
 ## 1.8.1
 
 - UI/UX improvements: the top and bottom bars on the floor plan now span the full width, the view controls stay on one line, and the layer legends are shorter.
