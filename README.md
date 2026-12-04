@@ -8,7 +8,7 @@ Everything runs on your own computer. The interface is available in **English an
 
 ## Download
 
-Get the program from the [latest release](../../releases/latest):
+Get the program from the [latest release](https://github.com/D4rkNode/wifi-survey/releases/latest):
 
 - **Windows:** `WifiSurvey.exe`. Double-click it. No installation and no Python needed.
 - **Mac (Apple silicon):** `WifiSurvey-mac`.
