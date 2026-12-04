@@ -354,15 +354,35 @@ def app_browsers():
     return [w for w in (shutil.which(n) for n in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge")) if w]
 
 
+def work_area():
+    """Skærmens arbejdsområde (uden proceslinjen) på Windows, så app-vinduet kan åbne i fuld størrelse."""
+    if not sys.platform.startswith("win"):
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        if ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0):  # SPI_GETWORKAREA
+            return (r.left, r.top, r.right, r.bottom)
+    except Exception:
+        pass
+    return None
+
+
 def open_ui(url, app=True):
     """Åbner brugerfladen som app-vindue, hvis Edge eller Chrome findes. Ellers i den almindelige browser."""
     if app:
         flags = {}
         if sys.platform.startswith("win"):
             flags["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        size = []
+        wa = work_area()
+        if wa:
+            size = ["--window-position=%d,%d" % (wa[0], wa[1]), "--window-size=%d,%d" % (wa[2] - wa[0], wa[3] - wa[1])]
+        app_url = url + ("&" if "?" in url else "?") + "app=1"
         for exe in app_browsers():
             try:
-                subprocess.Popen([exe, "--app=" + url, "--start-maximized"], stdin=subprocess.DEVNULL,
+                subprocess.Popen([exe, "--app=" + app_url, "--start-maximized"] + size, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **flags)
                 return "app"
             except OSError:

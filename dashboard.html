@@ -716,6 +716,10 @@ function setTheme(dark, save) {
   document.body.classList.toggle("dark", !!dark); if (save) try { localStorage.setItem("wd_theme", dark ? "dark" : "light"); } catch (e) {}
   const b = $("#themebtn"); if (b) { const l = T(dark ? "Lyst tema" : "Mørkt tema"); b.innerHTML = dark ? SUN : MOON; b.dataset.stip = l; b.dataset.tip = l; b.setAttribute("aria-label", l); }
 }
+/* App-vindue (Edge/Chrome --app): fyld skærmen, hvis browseren åbner vinduet mindre end skærmen. */
+(() => { try { if (!/[?&]app=1/.test(location.search)) return; history.replaceState(null, "", location.pathname + location.hash);
+  const fit = () => { const W = screen.availWidth, H = screen.availHeight; if (outerWidth < W * .96 || outerHeight < H * .96) { moveTo(screen.availLeft || 0, screen.availTop || 0); resizeTo(W, H); } };
+  fit(); setTimeout(fit, 250); setTimeout(fit, 900); } catch (e) {} })();
 (() => { let t = null; try { t = localStorage.getItem("wd_theme"); } catch (e) {} setTheme(t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches); })();
 function renderNav() {
   const issues = D ? D.findings.filter(f => f.severity === "high" || f.severity === "med").length : 0;

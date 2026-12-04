@@ -480,7 +480,7 @@ class AppWindow(unittest.TestCase):
         from unittest import mock
         with mock.patch.object(wifi_diagnose, "app_browsers", return_value=["/x/msedge"]), mock.patch.object(wifi_diagnose.subprocess, "Popen") as po:
             self.assertEqual(wifi_diagnose.open_ui("http://127.0.0.1:1/"), "app")
-            self.assertIn("--app=http://127.0.0.1:1/", po.call_args[0][0])
+            self.assertIn("--app=http://127.0.0.1:1/?app=1", po.call_args[0][0])
 
 
 if __name__ == "__main__":
