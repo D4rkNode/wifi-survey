@@ -6,6 +6,16 @@ Everything runs on your own computer. The interface is available in **English an
 
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
+## Download
+
+Get the program from the [latest release](../../releases/latest):
+
+- **Windows:** `WifiSurvey.exe`. Double-click it. No installation and no Python needed.
+- **Mac (Apple silicon):** `WifiSurvey-mac`.
+- **If the exe is blocked** by Microsoft Defender or a company policy: download **Source code (zip)** from the same release, unzip it and double-click `Start-Windows.bat` (Mac: `Start-Mac.command`). It is the same program; it installs Python the first time if it is missing.
+
+More details under [Getting started](#getting-started).
+
 ## Screenshots
 
 | | |
@@ -17,7 +27,7 @@ Everything runs on your own computer. The interface is available in **English an
 
 ## Getting started
 
-**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. How the executable is built and released is described in [GITHUB.md](GITHUB.md).
+**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. If the exe is blocked, use **Source code (zip)** and `Start-Windows.bat` instead (see below). How the executable is built and released is described in [GITHUB.md](GITHUB.md).
 
 The first time:
 
