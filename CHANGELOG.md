@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.2.0
+
+### New
+- **Fortinet FortiAP models** with antenna patterns for planning: 221E, 222E, 223E, 224E, 321E, 421E, 423E, 431F, 433F, C24JE, the S-series and the U-series, on 2.4 and 5 GHz. Choose them under *Model* on an access point; the model list is grouped by vendor.
+
 ## 1.1.7
 
 ### Fixed

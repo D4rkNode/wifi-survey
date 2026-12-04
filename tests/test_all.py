@@ -385,6 +385,22 @@ class Speed(unittest.TestCase):
             self.assertTrue(u["errors"])
 
 
+class AntennaPatterns(unittest.TestCase):
+    def test_patterns_are_complete(self):
+        import re
+        html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dashboard.html"), encoding="utf-8").read()
+        ant = json.loads(re.search(r"const ANT = (\{.*?\});\n", html, re.S).group(1))
+        keys = re.findall(r'\{k: "([a-z0-9]+)", n: "', html)
+        self.assertIn("fap431f", keys)
+        for k in keys:
+            if not k.startswith("fap") and k not in ant:
+                continue   # UniFi-modeller uden målt mønster bruger et forenklet mønster
+            self.assertIn(k, ant, k)
+            for arr in ("a5", "e5", "a24", "e24"):
+                self.assertEqual(len(ant[k][arr]), 72, k + arr)
+                self.assertAlmostEqual(max(ant[k][arr]), 0, places=3, msg=k + arr)
+
+
 class FakeUnifi(BaseHTTPRequestHandler):
     """Efterligner UniFi Network Integration API v1 (kun de kald programmet bruger)."""
     SITES = [{"id": "s1", "name": "Default"}]
