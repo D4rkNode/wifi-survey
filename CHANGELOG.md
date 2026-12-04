@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.5.2
+
+### Changed
+- UI/UX improvements in the channel recommendation: a clear *now → recommended* comparison, a load bar for every channel, and the how-to folded into *How to change the channel*.
+- More space above the channel charts, so the numbers no longer touch the band headings.
+
 ## 1.5.1
 
 ### Changed
