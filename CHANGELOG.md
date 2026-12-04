@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.1
+
+- UI/UX improvements: the top and bottom bars on the floor plan now span the full width, the view controls stay on one line, and the layer legends are shorter.
+
 ## 1.8.0
 
 - More room for the floor plan: the drawing now fills the whole workspace, and key figures, tool options and view settings float on top of it, as in Ekahau. The tool panel on the right can be closed, and the less used view settings are gathered in a *Visning* menu.
