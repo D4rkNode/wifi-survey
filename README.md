@@ -27,7 +27,7 @@ More details under [Getting started](#getting-started).
 
 ## Getting started
 
-**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. If the exe is blocked, use **Source code (zip)** and `Start-Windows.bat` instead (see below). How the executable is built and released is described in [GITHUB.md](GITHUB.md).
+**Testers:** download `WifiSurvey.exe` (Windows) or `WifiSurvey-mac` from the latest release and double-click it. No Python needed. If the exe is blocked, use **Source code (zip)** and `Start-Windows.bat` instead (see below).
 
 The first time:
 
