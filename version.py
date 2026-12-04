@@ -1,7 +1,8 @@
 """Versionsnummer og hvor nye versioner hentes.
 
-VERSION sættes automatisk af GitHub Actions ud fra tagget (fx v1.2.0 -> 1.2.0), når en ny version bygges.
-REPO er GitHub-repoet som "ejer/navn". Ret det én gang, når repoet er oprettet.
+Ny version: ret VERSION herunder, skriv hvad der er nyt i CHANGELOG.md, og push til main.
+GitHub Actions laver så selv tagget (v + VERSION), bygger exe-filerne og opretter udgivelsen.
+REPO er GitHub-repoet som "ejer/navn"; det sættes også automatisk, når exe-filerne bygges.
 """
-VERSION = "dev"
-REPO = "netip/wifi-survey"
+VERSION = "1.1.5"
+REPO = "D4rkNode/wifi-survey"

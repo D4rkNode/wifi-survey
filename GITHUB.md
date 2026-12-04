@@ -1,6 +1,6 @@
 # Wi-Fi Survey på GitHub: sådan vedligeholder og udgiver du
 
-Kort fortalt: koden ligger i et privat GitHub-repo. Hver gang du laver et nyt versionsnummer (et "tag" som `v1.0.1`), bygger GitHub selv `WifiSurvey.exe` og lægger den under **Releases**. Testerne henter bare exe-filen og dobbeltklikker. De skal ikke have Python.
+Kort fortalt: versionsnummeret står ét sted, i `version.py`. Når du hæver det og pusher til main, laver GitHub selv tagget, bygger `WifiSurvey.exe` og `WifiSurvey-mac` og opretter udgivelsen under **Releases** med teksten fra `CHANGELOG.md`. Testerne henter bare exe-filen og dobbeltklikker. De skal ikke have Python.
 
 ## 1. Opret repoet (én gang)
 
@@ -31,12 +31,16 @@ Tjek bagefter på github.com, at mappen `.github` er kommet med (den er skjult i
 
 Mappen `data/` kommer aldrig med (står i `.gitignore`), så kundedata og plantegninger bliver på din egen computer.
 
-## 3. Lav den første udgivelse
+## 3. Udgiv en version
 
-1. På github.com, i repoet: **Releases > Draft a new release**.
-2. **Choose a tag**: skriv `v1.0.0`, og vælg **Create new tag**.
-3. Titel: `1.0.0`. Tryk **Publish release**.
-4. Gå til fanen **Actions**. Efter cirka 5 minutter er bygningen færdig (grønt flueben), og udgivelsen har fået filerne `WifiSurvey.exe` (Windows) og `WifiSurvey-mac`.
+1. Ret `VERSION` i `version.py`, fx til `"1.1.6"`.
+2. Skriv øverst i `CHANGELOG.md` et afsnit med samme nummer, fx `## 1.1.6`, og punkterne under. Den tekst bliver til udgivelsesnoterne.
+3. Commit og push til main (eller upload de to filer på github.com).
+4. Gå til fanen **Actions**. Efter cirka 5 minutter er der et grønt flueben, og udgivelsen `v1.1.6` ligger under **Releases** med `WifiSurvey.exe` og `WifiSurvey-mac`.
+
+Pusher du uden at ændre `VERSION`, kører kun testene; der kommer ingen ny udgivelse. Programmet viser altid tallet fra `version.py` nederst i menuen, også når det køres fra kildekoden med .bat-filen.
+
+Laver du hellere udgivelsen i hånden under **Releases > Draft a new release**, så brug et tag med lille v, fx `v1.1.6`, og husk at rette `version.py` til samme tal. Store V virker også nu, men lille v er standarden.
 
 Bliver noget rødt under Actions, så tryk på det for at se, hvor det stoppede. Testene kører før bygningen, så en fejl i koden når aldrig ud til testerne.
 
@@ -60,14 +64,14 @@ Et privat repo kan ikke tjekke for nye versioner automatisk. Programmet viser ve
 ## 6. Ny version (hver gang du har rettet noget)
 
 1. Ret filerne i mappen.
-2. GitHub Desktop: skriv en kort beskrivelse nederst til venstre, tryk **Commit to main** og derefter **Push origin**. (Eller `git add .`, `git commit -m "..."`, `git push`.) Testene kører automatisk under Actions.
-3. Lav en ny udgivelse som i trin 3 med et nyt tag:
-   - `v1.0.1` for rettelser,
-   - `v1.1.0` for nye funktioner,
-   - `v2.0.0` for store ændringer.
+2. Hæv `VERSION` i `version.py` og skriv et afsnit i `CHANGELOG.md`:
+   - `1.1.6` for rettelser,
+   - `1.2.0` for nye funktioner,
+   - `2.0.0` for store ændringer.
+3. Commit og push (eller upload filerne på github.com). Resten sker af sig selv, som i trin 3.
 4. Læg den nye exe i Teams-mappen, eller sig til testerne, at den er klar.
 
-Vil du prøve en bygning uden at udgive, kan du under **Actions > Test og udgivelse > Run workflow** køre testene manuelt.
+Vil du kun køre testene, kan du under **Actions > Test og udgivelse > Run workflow** starte dem manuelt.
 
 ## 7. Senere, når det skal bredt ud i netIP
 
@@ -78,8 +82,9 @@ Vil du prøve en bygning uden at udgive, kan du under **Actions > Test og udgive
 
 | Fil | Hvad den gør |
 |---|---|
-| `.github/workflows/release.yml` | Kører testene og bygger exe-filerne ved et nyt tag |
+| `.github/workflows/release.yml` | Kører testene; bygger exe-filerne og udgiver, når `version.py` får et nyt nummer |
 | `.github/ISSUE_TEMPLATE/fejl-eller-ide.md` | Skabelon til fejlmeldinger under Issues |
 | `WifiSurvey.spec` | Opskriften på exe-filen (PyInstaller) |
-| `version.py` | Versionsnummer; sættes automatisk ud fra tagget |
+| `version.py` | Versionsnummeret. Ret det her, så følger resten med |
+| `CHANGELOG.md` | Hvad der er nyt i hver version; bliver til udgivelsesnoterne |
 | `.gitignore` | Sørger for, at `data/` og byggefiler aldrig kommer op |

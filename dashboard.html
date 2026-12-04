@@ -2440,7 +2440,7 @@ document.addEventListener("click", e => { if (PM.open && !e.target.closest("#pro
 /* ---------- start ---------- */
 /* Version og (hvis repoet er offentligt) besked om en nyere udgave. */
 async function checkVersion() {
-  try { const v = await api("/api/version"), box = $("#verbox"); if (!box) return; const cur = v.version || "dev", lt = v.latest, tag = lt && lt.tag ? lt.tag.replace(/^v/, "") : null;
+  try { const v = await api("/api/version"), box = $("#verbox"); if (!box) return; const cur = v.version || "dev", lt = v.latest, tag = lt && lt.tag ? lt.tag.replace(/^[vV]/, "") : null;
     const newer = tag && cur !== "dev" && tag.split(".").map(Number).some((n, i, a) => { const c = cur.split(".").map(Number); for (let j = 0; j < a.length; j++) { if ((a[j] || 0) !== (c[j] || 0)) return (a[j] || 0) > (c[j] || 0); } return false; });
     const rel = lt && lt.url ? lt.url : v.repo ? `https://github.com/${v.repo}/releases/latest` : null;
     box.innerHTML = `Version ${esc(cur)}${newer ? ` · <a href="${esc(rel)}" target="_blank" rel="noopener" style="color:#7ee2b8;font-weight:700">Ny version ${esc(tag)}</a>` : rel && cur !== "dev" ? ` · <a href="${esc(rel)}" target="_blank" rel="noopener" style="color:#9fb3cf">Nyeste</a>` : ""}`;
