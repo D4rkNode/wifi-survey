@@ -1,90 +1,79 @@
-# Wi-Fi Survey på GitHub: sådan vedligeholder og udgiver du
+# Maintaining and releasing Wi-Fi Survey on GitHub
 
-Kort fortalt: versionsnummeret står ét sted, i `version.py`. Når du hæver det og pusher til main, laver GitHub selv tagget, bygger `WifiSurvey.exe` og `WifiSurvey-mac` og opretter udgivelsen under **Releases** med teksten fra `CHANGELOG.md`. Testerne henter bare exe-filen og dobbeltklikker. De skal ikke have Python.
+In short: the version number lives in one place, `version.py`. When you raise it and push to `main`, GitHub creates the tag, builds `WifiSurvey.exe` and `WifiSurvey-mac`, and publishes the release under **Releases** with the text from `CHANGELOG.md`. Testers download the executable and double-click it. They do not need Python.
 
-## 1. Opret repoet (én gang)
+## 1. Release a new version
 
-1. Gå til github.com, og log ind. Brug netIP's organisation, hvis I har en, ellers din egen konto.
-2. Tryk **New repository**. Navn: `wifi-survey`. Vælg **Private**. Sæt *ikke* hak i README, .gitignore eller licens (de findes allerede i mappen).
-3. Tryk **Create repository**.
+1. Change `VERSION` in `version.py`, for example to `"1.1.8"`.
+2. At the top of `CHANGELOG.md`, add a section with the same number, for example `## 1.1.8`, with the changes below it. That text becomes the release notes.
+3. Commit and push to `main` (or upload the files on github.com).
+4. Open the **Actions** tab. After about 5 minutes there is a green check mark, and the release `v1.1.8` is under **Releases** with `WifiSurvey.exe` and `WifiSurvey-mac`.
 
-## 2. Læg koden op (én gang)
+Version numbers:
 
-Det nemmeste er **GitHub Desktop** (desktop.github.com):
+- `1.1.8` for fixes,
+- `1.2.0` for new features,
+- `2.0.0` for big changes.
 
-1. Pak zip-filen ud, fx til `Dokumenter\wifi-survey`.
-2. I GitHub Desktop: **File > Add local repository**, og vælg mappen. Den siger, at mappen ikke er et repository endnu; tryk **create a repository** og derefter **Create repository**.
-3. Tryk **Publish repository**, vælg den rigtige konto/organisation, behold **Keep this code private**, og tryk **Publish**.
+If you push without changing `VERSION`, only the tests run and no release is made. The app always shows the number from `version.py` at the bottom of the menu, also when it is run from source with the .bat file.
 
-Med kommandolinjen i stedet (PowerShell i mappen):
+If you prefer to create the release by hand under **Releases > Draft a new release**, use a tag with a lowercase v, for example `v1.1.8`, and set `version.py` to the same number.
+
+If something turns red under **Actions**, click it to see where it stopped. The tests run before the build, so a bug in the code never reaches the testers.
+
+**Good to know:** GitHub does not let the workflow create a tag on a commit that changes `.github/workflows/release.yml` itself. If you change the workflow, do it in a separate commit, and raise the version in the next one.
+
+## 2. Give the program to testers
+
+The repository is public, so testers do not need a GitHub account:
+
+- Send them the link to the [latest release](https://github.com/D4rkNode/wifi-survey/releases/latest), or put `WifiSurvey.exe` in a Teams or SharePoint folder.
+- Bugs and ideas can be reported under **Issues** (there is a ready-made template), or in a Teams channel.
+- The app checks for new versions itself and shows **New version** at the bottom of the menu when one is available.
+
+## 3. What testers need to know the first time
+
+- **Windows SmartScreen:** the executable is not signed, so Windows says "Windows protected your PC". Click **More info > Run anyway**. This only happens once per version.
+- **Blocked by Defender or a company policy:** on managed PCs the attack surface reduction rule *Block executable files from running unless they meet a prevalence, age, or trusted list criterion* can block the new, unsigned file. Then download **Source code (zip)** from the release, unzip it and double-click `Start-Windows.bat`. It installs Python the first time if it is missing.
+- **Location must be on** (Windows 11 24H2 and later): **Settings > Privacy & security > Location**, turn on *Location services* and *Let desktop apps access your location*. Otherwise the program cannot read the Wi-Fi signal. The app shows a quiet notice with *Show me how* if it is off.
+- **A black console window opens**, then the browser. The console window is the program itself; close it when you are done.
+- **Data** is stored in `%LOCALAPPDATA%\WifiSurvey` and survives updates. The source version stores it in `data/` next to the program. Use *Export* and *Import* under *All projects* to move a project between them.
+- **Mac:** `WifiSurvey-mac` is built for Macs with Apple silicon (M1 and later). The first time: right-click > Open. If it is still blocked, run `xattr -d com.apple.quarantine WifiSurvey-mac` in Terminal.
+
+## 4. Setting up from scratch (already done)
+
+Only needed if the repository is ever moved, for example to a netIP organisation.
+
+1. On github.com: **New repository**, name `wifi-survey`. Do *not* add a README, .gitignore or licence (they already exist).
+2. Easiest with **GitHub Desktop** (desktop.github.com): **File > Add local repository**, choose the folder, then **Publish repository**.
+3. Or from PowerShell in the folder:
 
 ```powershell
 git init
 git add .
-git commit -m "Første version"
+git commit -m "First version"
 git branch -M main
-git remote add origin https://github.com/DIN-ORG/wifi-survey.git
+git remote add origin https://github.com/YOUR-ORG/wifi-survey.git
 git push -u origin main
 ```
 
-Tjek bagefter på github.com, at mappen `.github` er kommet med (den er skjult i Stifinder). Den indeholder opskriften, der bygger exe-filen.
+4. Check on github.com that the `.github` folder was included (it is hidden in Explorer). It contains the workflow that builds the executables.
+5. Set `REPO` in `version.py` to the new `owner/name`.
 
-Mappen `data/` kommer aldrig med (står i `.gitignore`), så kundedata og plantegninger bliver på din egen computer.
+The `data/` folder is never uploaded (it is in `.gitignore`), so customer data and floor plans stay on your own computer.
 
-## 3. Udgiv en version
+## 5. Later, for a wider roll-out in netIP
 
-1. Ret `VERSION` i `version.py`, fx til `"1.1.6"`.
-2. Skriv øverst i `CHANGELOG.md` et afsnit med samme nummer, fx `## 1.1.6`, og punkterne under. Den tekst bliver til udgivelsesnoterne.
-3. Commit og push til main (eller upload de to filer på github.com).
-4. Gå til fanen **Actions**. Efter cirka 5 minutter er der et grønt flueben, og udgivelsen `v1.1.6` ligger under **Releases** med `WifiSurvey.exe` og `WifiSurvey-mac`.
+- **Code signing** removes the SmartScreen warning and most Defender blocks. Azure Trusted Signing is the cheapest route, but netIP has to be validated as a company first.
+- **Intune:** package the executable as a Win32 app, so everyone gets it from Company Portal and always has the same version. If the ASR rule above is active, add a per-rule exclusion for the install path.
 
-Pusher du uden at ændre `VERSION`, kører kun testene; der kommer ingen ny udgivelse. Programmet viser altid tallet fra `version.py` nederst i menuen, også når det køres fra kildekoden med .bat-filen.
+## Files that belong to the setup
 
-Laver du hellere udgivelsen i hånden under **Releases > Draft a new release**, så brug et tag med lille v, fx `v1.1.6`, og husk at rette `version.py` til samme tal. Store V virker også nu, men lille v er standarden.
-
-Bliver noget rødt under Actions, så tryk på det for at se, hvor det stoppede. Testene kører før bygningen, så en fejl i koden når aldrig ud til testerne.
-
-## 4. Giv testerne programmet
-
-Der er to måder:
-
-- **Uden GitHub-konto (anbefalet til testere):** hent `WifiSurvey.exe` fra udgivelsen, og læg den i en Teams- eller SharePoint-mappe, fx "Wi-Fi Survey". Testerne henter den derfra, og feedback kommer i en Teams-kanal.
-- **Med GitHub-konto:** under **Settings > Collaborators** inviterer du testerne med rollen *Read*. De kan så hente exe-filen under Releases og skrive fejl og ideer under **Issues** (der er en færdig skabelon).
-
-Et privat repo kan ikke tjekke for nye versioner automatisk. Programmet viser versionsnummeret nederst i menuen, så testerne kan se, om de har den nyeste. Bliver repoet en dag offentligt, viser programmet selv "Ny version", når der er en.
-
-## 5. Det skal testerne vide første gang
-
-- **Windows SmartScreen:** exe-filen er ikke signeret, så Windows siger "Windows beskyttede din pc". Tryk **Flere oplysninger > Kør alligevel**. Det sker kun første gang pr. version.
-- **Placering skal være slået til** (Windows 11 24H2 og nyere): **Indstillinger > Privatliv og sikkerhed > Placering**, slå *Placeringstjenester* og *Lad skrivebordsapps få adgang til din placering* til. Ellers må programmet ikke læse Wi-Fi-signalet.
-- **Der åbner et sort vindue** og derefter browseren. Det sorte vindue er selve programmet; luk det, når du er færdig.
-- **Data** gemmes i `%LOCALAPPDATA%\WifiSurvey` og overlever, når man skifter til en ny version.
-- **Mac:** `WifiSurvey-mac` er bygget til Mac med Apple-chip (M1 og nyere). Første gang: højreklik > Åbn. Er den blokeret, kør `xattr -d com.apple.quarantine WifiSurvey-mac` i Terminal.
-
-## 6. Ny version (hver gang du har rettet noget)
-
-1. Ret filerne i mappen.
-2. Hæv `VERSION` i `version.py` og skriv et afsnit i `CHANGELOG.md`:
-   - `1.1.6` for rettelser,
-   - `1.2.0` for nye funktioner,
-   - `2.0.0` for store ændringer.
-3. Commit og push (eller upload filerne på github.com). Resten sker af sig selv, som i trin 3.
-4. Læg den nye exe i Teams-mappen, eller sig til testerne, at den er klar.
-
-Vil du kun køre testene, kan du under **Actions > Test og udgivelse > Run workflow** starte dem manuelt.
-
-## 7. Senere, når det skal bredt ud i netIP
-
-- **Signering** fjerner SmartScreen-advarslen og falske alarmer fra antivirus. Azure Trusted Signing er den billigste vej, men kræver at netIP bliver valideret som virksomhed.
-- **Intune:** pak exe-filen som Win32-app, så alle får den i Firmaportal og altid har samme version.
-
-## Filer, der hører til opsætningen
-
-| Fil | Hvad den gør |
+| File | What it does |
 |---|---|
-| `.github/workflows/release.yml` | Kører testene; bygger exe-filerne og udgiver, når `version.py` får et nyt nummer |
-| `.github/ISSUE_TEMPLATE/fejl-eller-ide.md` | Skabelon til fejlmeldinger under Issues |
-| `WifiSurvey.spec` | Opskriften på exe-filen (PyInstaller) |
-| `version.py` | Versionsnummeret. Ret det her, så følger resten med |
-| `CHANGELOG.md` | Hvad der er nyt i hver version; bliver til udgivelsesnoterne |
-| `.gitignore` | Sørger for, at `data/` og byggefiler aldrig kommer op |
+| `.github/workflows/release.yml` | Runs the tests; builds the executables and publishes a release when `version.py` gets a new number |
+| `.github/ISSUE_TEMPLATE/bug-or-idea.md` | Template for bug reports and ideas under Issues |
+| `WifiSurvey.spec` | Build recipe for the executable (PyInstaller) |
+| `version.py` | The version number. Change it here and the rest follows |
+| `CHANGELOG.md` | What is new in each version; becomes the release notes |
+| `.gitignore` | Makes sure `data/` and build files are never uploaded |

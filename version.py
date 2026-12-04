@@ -1,8 +1,8 @@
-"""Versionsnummer og hvor nye versioner hentes.
+"""Version number and where new versions are published.
 
-Ny version: ret VERSION herunder, skriv hvad der er nyt i CHANGELOG.md, og push til main.
-GitHub Actions laver så selv tagget (v + VERSION), bygger exe-filerne og opretter udgivelsen.
-REPO er GitHub-repoet som "ejer/navn"; det sættes også automatisk, når exe-filerne bygges.
+New version: change VERSION below, describe what is new in CHANGELOG.md, and push to main.
+GitHub Actions then creates the tag (v + VERSION), builds the executables and publishes the release.
+REPO is the GitHub repository as "owner/name"; it is also set automatically when the executables are built.
 """
 VERSION = "1.1.7"
 REPO = "D4rkNode/wifi-survey"

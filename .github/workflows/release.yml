@@ -1,4 +1,4 @@
-name: Test og udgivelse
+name: Test and release
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "ver=$ver" >> "$GITHUB_OUTPUT"
           echo "release=$release" >> "$GITHUB_OUTPUT"; echo "auto=$auto" >> "$GITHUB_OUTPUT"
-          echo "Version $ver, tag $tag, ny udgivelse: $release"
+          echo "Version $ver, tag $tag, new release: $release"
 
   build:
     needs: version
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Sæt versionsnummer
+      - name: Set version number
         shell: python
         env:
           VER: ${{ needs.version.outputs.ver }}
@@ -74,7 +74,7 @@ jobs:
           open("version.py", "w", encoding="utf-8").write(s)
       - run: pip install pyinstaller
       - run: pyinstaller --noconfirm WifiSurvey.spec
-      - name: Omdøb
+      - name: Rename
         shell: bash
         run: |
           if [ "${{ matrix.file }}" != "${{ matrix.out }}" ]; then mv "dist/${{ matrix.file }}" "dist/${{ matrix.out }}"; fi
@@ -92,7 +92,7 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Udgivelsesnoter fra CHANGELOG.md
+      - name: Release notes from CHANGELOG.md
         shell: python
         env:
           VER: ${{ needs.version.outputs.ver }}
@@ -105,10 +105,11 @@ jobs:
           body += ("### Download\n- **Windows:** `WifiSurvey.exe`\n- **Mac (Apple silicon, M1 and later):** `WifiSurvey-mac`\n\n"
                    "Your projects are kept when you replace the old version.\n\n"
                    "### First run\n- **Windows SmartScreen:** the file is not signed. Click *More info* → *Run anyway*.\n"
+                   "- **If the exe is blocked** by Microsoft Defender or a company policy: download *Source code (zip)* below, unzip it and double-click `Start-Windows.bat` (Mac: `Start-Mac.command`).\n"
                    "- **Location must be on** (Windows 11 24H2 and later): *Settings → Privacy & security → Location*.\n"
                    "- A console window opens first, then the browser. Close the console window to stop the app.\n")
           open("notes.md", "w", encoding="utf-8").write(body)
-      - name: Ny udgivelse (fra version.py)
+      - name: New release (from version.py)
         if: needs.version.outputs.auto == 'true'
         uses: softprops/action-gh-release@v2
         with:
@@ -117,7 +118,7 @@ jobs:
           name: ${{ needs.version.outputs.ver }}
           body_path: notes.md
           files: dist/*
-      - name: Filer til udgivelse lavet i hånden
+      - name: Files for a release made by hand
         if: needs.version.outputs.auto != 'true'
         uses: softprops/action-gh-release@v2
         with:
