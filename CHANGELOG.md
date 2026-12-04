@@ -2,6 +2,14 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.6.0
+
+### New
+- **Signal through floors.** The predicted coverage now includes access points on the floor above and below, reduced by the floor between them. Choose *Timber joists (typical home)*, *Concrete slab* or *Don't include (basement, concrete or industrial)* under *Signal from other floors* in *Plan*. Access points from other floors are shown as faded, dashed points with the floor name. Floors are stacked using the boundary or the outer walls, in the order of the floor list from the bottom.
+
+### Changed
+- The floor plan in *Room overview* now fits the screen height, so there is much less scrolling.
+
 ## 1.5.3
 
 ### Fixed
