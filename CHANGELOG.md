@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.9.1
+
+- Your own logo, accent colour and company details on the report (*Indstillinger* → *Rapportens udseende*). The colour is suggested from the logo and darkened automatically if it is too light to read on paper. Heatmap colours are never changed. Applies to all projects on the computer.
+- Report layout: logo on the same line as the title, *Udarbejdet af* on its own line, company name in the page footer, table headings repeat on new pages, and fewer forced page breaks.
+
 ## 1.9.0
 
 - New report: instead of a before/after form, *Rapport* now shows a live preview of a report on the Wi-Fi as it is now. It contains a summary with key figures, heatmaps per floor (survey and predicted coverage, optionally roaming and channel interference), room by room, access points, channels and neighbours, findings and recommendations, and method and limitations.

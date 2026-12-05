@@ -483,5 +483,21 @@ class AppWindow(unittest.TestCase):
             self.assertIn("--app=http://127.0.0.1:1/?app=1", po.call_args[0][0])
 
 
+class Brand(unittest.TestCase):
+    def test_brand_roundtrip_and_validation(self):
+        import tempfile, wifi_diagnose, probes
+        old = probes.DATA_DIR
+        with tempfile.TemporaryDirectory() as d:
+            probes.DATA_DIR = d
+            try:
+                b = wifi_diagnose.save_brand({"logo": "data:image/png;base64,AAA", "color": "#0f766e", "name": " Firma ", "bad": "x", "footer": False})
+                self.assertEqual(b, {"logo": "data:image/png;base64,AAA", "color": "#0f766e", "name": "Firma", "footer": False})
+                self.assertEqual(wifi_diagnose.load_brand(), b)
+                b = wifi_diagnose.save_brand({"logo": "javascript:alert(1)", "color": "red"})
+                self.assertNotIn("logo", b); self.assertNotIn("color", b)
+            finally:
+                probes.DATA_DIR = old
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -230,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/version":
                 return self._send({"version": version.VERSION, "repo": version.REPO, "frozen": bool(getattr(sys, "frozen", False)),
                                    "data_dir": probes.DATA_DIR, "latest": latest_release()})
+            if u.path == "/api/brand":
+                return self._send({"brand": load_brand()})
             if u.path == "/api/state":
                 return self._send({"state": load_state(), "meta": {"demo": probes.DEMO, "system": probes.SYSTEM}})
             if u.path == "/api/projects":
@@ -276,6 +278,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not pid:
                     return self._send({"error": "projektet findes ikke"}, 404)
                 return self._send({"ok": True, "pid": pid})
+            if u.path == "/api/brand":
+                return self._send({"ok": True, "brand": save_brand(body.get("brand"))})
             if u.path == "/api/project/new":
                 pid = projects.create(empty_state(), body.get("name") or body.get("address") or body.get("customer"),
                                       body.get("customer"), body.get("address"), body.get("note"))
@@ -403,6 +407,43 @@ def open_ui(url, app=True):
                 continue
     webbrowser.open(url)
     return "tab"
+
+
+BRAND_KEYS = {"logo": 3_000_000, "color": 20, "name": 120, "contact": 200, "address": 200}
+
+
+def brand_path():
+    return os.path.join(probes.DATA_DIR, "brand.json")
+
+
+def load_brand():
+    """Logo, farve og firmaoplysninger til rapporten. Fælles for alle projekter på computeren."""
+    try:
+        with open(brand_path(), encoding="utf-8") as f:
+            b = json.load(f)
+        return b if isinstance(b, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_brand(b):
+    b = b if isinstance(b, dict) else {}
+    clean = {}
+    for k, n in BRAND_KEYS.items():
+        v = b.get(k)
+        if isinstance(v, str) and v.strip() and len(v) <= n:
+            clean[k] = v.strip()
+    if "logo" in clean and not clean["logo"].startswith("data:image/"):
+        clean.pop("logo")
+    if "color" in clean and not re.fullmatch(r"#[0-9a-fA-F]{6}", clean["color"]):
+        clean.pop("color")
+    clean["footer"] = bool(b.get("footer", True))
+    os.makedirs(probes.DATA_DIR, exist_ok=True)
+    tmp = brand_path() + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(clean, f)
+    os.replace(tmp, brand_path())
+    return clean
 
 
 def main():
