@@ -242,13 +242,13 @@ def diagnose(state, lang="da"):
              L("Mål med kabel direkte i routeren for at udelukke Wi-Fi.", "Measure with a cable directly in the router to rule out Wi-Fi."),
              L("Kontakt udbyderen, hvis det fortsætter.", "Contact the provider if it continues.")], slow_line)
 
-    # 6) Abonnement
+    # 6) Internetforbindelsen (den hastighed, kunden betaler for)
     if sub and best is not None and best < 0.5 * sub:
         pct = round(100 * best / sub)
         add("subscription", "high" if pct < 30 else "med",
-            L("Selv det bedste rum når kun {p} % af abonnementet", "Even the best room only reaches {p} % of the subscription").format(p=pct),
-            L("Højeste måling er {b} Mbit mod {s} Mbit i abonnementet. Det er ikke kun et placeringsproblem.",
-              "The highest measurement is {b} Mbit against {s} Mbit in the subscription. It is not only a placement problem.").format(b=_fmt(best), s=_fmt(sub)),
+            L("Selv det bedste rum når kun {p} % af internethastigheden", "Even the best room only reaches {p} % of the internet speed").format(p=pct),
+            L("Højeste måling er {b} Mbit, men internetforbindelsen er på {s} Mbit. Det er ikke kun et placeringsproblem.",
+              "The highest measurement is {b} Mbit, but the internet connection is {s} Mbit. It is not only a placement problem.").format(b=_fmt(best), s=_fmt(sub)),
             [L("Mål med kabel direkte i routeren. Er hastigheden også lav dér, ligger fejlen i linje eller router.",
                "Measure with a cable directly in the router. If the speed is also low there, the fault is in the line or router."),
              L("Er routeren fra udbyderen gammel, så bed om en nyere (Wi-Fi 6 eller nyere).",

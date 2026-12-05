@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.5
+
+- The internet speed you pay for is now the first step in the setup guide on the overview, with quick choices (100/20, 300/50, 500/100, 1000/1000 Mbit) and a *Ved ikke* (don't know) option. It can still be changed under Settings.
+- Wording: "subscription" is now "internet connection" / "internet speed" throughout, e.g. "Even the best room only reaches 42 % of the internet speed".
+- Wider survey menu on the floor plan, so the survey name is not cut off.
+
 ## 1.8.4
 
 - New app icon in high resolution for the window, taskbar and `WifiSurvey.exe` (instead of the generic globe).
