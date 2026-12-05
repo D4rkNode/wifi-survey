@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.10.0
+
+- New *Placér automatisk* (place automatically) button in the Wi-Fi points panel. Choose a model (UniFi U7 Lite by default), a maximum number of points and a coverage goal, and the program finds the fewest ceiling positions that cover the floor, based on walls, floors, antenna pattern and calibration. Channels are spread automatically, existing points can be kept, and Ctrl+Z undoes it.
+- Calibration now compares the measurements with the access points as they stood when the survey was made, so moving or adding points no longer skews the prediction.
+
 ## 1.9.2
 
 - Logo upload handles unsuitable images better: the preview always stays inside its box at the size used in the report, empty white or transparent borders are trimmed automatically, and a short hint appears if the logo is almost square or has a dark, filled background.
