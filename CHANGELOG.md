@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.11.0
+
+- New 3D view: the house is shown as a model (cut to the boundary) with solid, shaded walls coloured by material on top, the heatmap as a sharp floor and access points as glowing ceiling units with names that always face you.
+- 3D toolbar: angled, top and front view, no / low / full walls, heatmap and names on or off. The choices are remembered.
+
 ## 1.10.2
 
 - English: the remaining Danish texts are translated (6 GHz band option, View panel groups, layer chips, survey actions, device names, error messages).
