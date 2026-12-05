@@ -162,7 +162,7 @@ jobs:
                    "- **If the exe is blocked** by Microsoft Defender or a company policy: download *Source code (zip)* below, unzip it and double-click `Start-Windows.bat` (Mac: `Start-Mac.command`).\n"
                    "- **Location must be on** (Windows 11 24H2 and later): *Settings → Privacy & security → Location*.\n"
                    "- A console window opens first, then the browser. Close the console window to stop the app.\n\n"
-                   "[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING.md) · MIT License\n" % os.environ.get("GITHUB_REPOSITORY", "D4rkNode/wifi-survey"))
+                   "[Code signing policy](https://github.com/%s/blob/main/CODE_SIGNING.md): free code signing provided by SignPath.io, certificate by SignPath Foundation. MIT License.\n" % os.environ.get("GITHUB_REPOSITORY", "D4rkNode/wifi-survey"))
           open("notes.md", "w", encoding="utf-8").write(body)
       - name: New release (from version.py)
         if: needs.version.outputs.auto == 'true'

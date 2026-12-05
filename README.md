@@ -16,7 +16,7 @@ Get the program from the [latest release](https://github.com/D4rkNode/wifi-surve
 
 More details under [Getting started](#getting-started).
 
-**[Code signing policy](CODE_SIGNING.md)** (also describes what the program sends over the network) · Licensed under the [MIT License](LICENSE).
+**[Code signing policy](CODE_SIGNING.md)**: Windows releases are signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The policy also describes what the program sends over the network. Licensed under the [MIT License](LICENSE).
 
 ## Screenshots
 
