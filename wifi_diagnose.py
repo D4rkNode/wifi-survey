@@ -30,8 +30,8 @@ import projects
 import unifi
 import version
 
-ASSETS = ("/assets/icon.svg", "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon.ico")
-ASSET_TYPES = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon"}
+ASSETS = ("/assets/icon.svg", "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon.ico", "/assets/inter.woff2")
+ASSET_TYPES = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon", "woff2": "font/woff2"}
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))   # i en exe ligger dashboard.html i den udpakkede mappe
 GOOD_HOSTS = ("127.0.0.1", "localhost")
 PLAN_RE = re.compile(r"[A-Za-z0-9_-]{1,60}\.(jpg|png|svg|webp)")

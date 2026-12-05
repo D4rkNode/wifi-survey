@@ -2,6 +2,16 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.12.0
+
+- Automatic placement only places access points inside the house walls, even when the boundary includes a terrace or garden. It never puts a point on the border between two rooms, prefers the hallway, and in large living rooms and kitchens places the point along a wall rather than in the middle of the ceiling.
+- One button system: one blue main button per screen, white secondary buttons and text buttons, with the same heights, a clear hover, a small press and a visible keyboard focus ring.
+- The setup on the overview is shown as one step line with the next step and its button underneath. Each step can be clicked.
+- Room names on the floor plan and in the room overview no longer overlap or get cut. Small rooms show only the signal, and the full name appears on hover.
+- Calmer device list: no "OK" badge on every line, new devices are marked with a small dot, and the room is chosen with a compact button.
+- The Inter font is included in the program (works offline), and figures use fixed-width digits.
+- Pages fade in softly, toasts slide in, and the report shows a skeleton while it is being made. Reduced motion is respected.
+
 ## 1.11.2
 
 - 3D: inner walls stop at the face of the wall they meet, so they no longer show on the outside of the outer walls. Corners still close neatly.
