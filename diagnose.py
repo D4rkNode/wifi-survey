@@ -258,7 +258,10 @@ def diagnose(state, lang="da"):
     # 7) Enheder
     flagged = [d for d in state.get("devices", []) if any(f.get("severity") == "warn" for f in d.get("flags", []))]
     if flagged:
-        names = ", ".join((d.get("name") or d.get("host") or d.get("ip")) for d in flagged[:4])
+        def _nm(d):
+            n = d.get("name") or d.get("host") or d.get("ip")
+            return L("Ukendt enhed", "Unknown device") if n == "Ukendt enhed" else n
+        names = ", ".join(_nm(d) for d in flagged[:4])
         add("devices", "low", L("{n} enhed(er) med åbne, usikre porte", "{n} device(s) with open, insecure ports").format(n=len(flagged)),
             L("Disse enheder svarer på usikre tjenester: {x}.", "These devices respond on insecure services: {x}.").format(x=names),
             [L("Slå Telnet/FTP fra i enhedens indstillinger, eller opdatér dens software.",

@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.10.2
+
+- English: the remaining Danish texts are translated (6 GHz band option, View panel groups, layer chips, survey actions, device names, error messages).
+
 ## 1.10.1
 
 - Automatic placement now prefers spots in the hallway in front of two or more rooms, favours covering whole rooms, and no longer places points in bathrooms, utility rooms or very small rooms.
