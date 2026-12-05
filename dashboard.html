@@ -3219,22 +3219,38 @@ async function autoPlace(o) {
   const area = cells * (mw / gw) * (mh / gh), step = Math.max(.8, Math.sqrt(area / 260)), cands = [];
   for (let y = step / 2; y < mh; y += step) for (let x = step / 2; x < mw; x += step) { const nx = x / mw, ny = y / mh; if (inside(nx, ny) && dW(nx, ny) >= .6) cands.push({x: nx, y: ny}); }
   if (!cands.length) throw new Error(T("Der er ingen plads til et loftpunkt inden for bygningen."));
+  /* Erfaring fra rigtige huse: et punkt i gangen ud for to (eller flere) værelser dækker dem begge gennem dørene og er nemt at trække kabel til.
+     Kandidater, der ligger tæt på flere rum uden at stå inde i et lille lukket rum (bad, bryggers), får en bonus. */
+  const RR = S.rooms.filter(r => r.plan && r.plan.floor === M.floor && r.plan.w).map(r => ({r, x0: r.plan.x, y0: r.plan.y, x1: r.plan.x + r.plan.w, y1: r.plan.y + r.plan.h, m2: r.plan.w * mw * r.plan.h * mh}));
+  const wet = /bad|bath|toilet|wc|bryggers|utility|depot|storage|skab|closet/i, open = /gang|hall|entr|stue|living|køkken|kitchen|alrum|opholds|reol|trappe|stair|landing|repos/i;
+  for (const c of cands) { const px = c.x * mw, py = c.y * mh, own = RR.filter(q => c.x >= q.x0 && c.x <= q.x1 && c.y >= q.y0 && c.y <= q.y1).sort((a, b) => a.m2 - b.m2)[0];
+    const dR = q => Math.hypot(Math.max(q.x0 * mw - px, 0, px - q.x1 * mw), Math.max(q.y0 * mh - py, 0, py - q.y1 * mh));
+    const near = RR.filter(q => q !== own && dR(q) <= 1.6).length;
+    const closed = own && !open.test(own.r.name) ? 1 : 0;   /* inde i et værelse frem for i gangen eller stuen */
+    c.skip = !!own && (own.m2 < 6 || wet.test(own.r.name));   /* aldrig i bad, bryggers, skabe og meget små rum */
+    c.bonus = (Math.min(near, 3) - closed) * cells * .015; }
+  if (cands.some(c => !c.skip)) for (let i = cands.length - 1; i >= 0; i--) if (cands[i].skip) cands.splice(i, 1);
+  /* rum der er dækket helt tæller ekstra, så et punkt hellere dækker to hele værelser end halvdelen af tre */
+  const roomCells = RR.map(q => { const ix = []; for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const x = (gx + .5) / gw, y = (gy + .5) / gh; if (x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1 && mask[gy * gw + gx]) ix.push(gy * gw + gx); } return ix; }).filter(ix => ix.length > 3);
+  const roomsOk = cur => { let n = 0; for (const ix of roomCells) { let c = 0; for (const i of ix) if (cur[i] >= req) c++; if (c >= ix.length * .9) n++; } return n; };
   const sig = [];
   for (let i = 0; i < cands.length; i++) { sig.push(predictGrid(plan, [{...proto, x: cands[i].x, y: cands[i].y}], W2, wsig, gw, gh, asp, off)); if (i % 12 === 11) { o.prog(i / cands.length * .8); await new Promise(r => setTimeout(r, 0)); } }
-  const T0 = req + margin, score = cur => { let c = 0, s = 0; for (let i = 0; i < N; i++) if (mask[i]) { if (cur[i] >= T0) c++; s += Math.max(-25, Math.min(0, cur[i] - T0)); } return c + s * .002; };
+  const T0 = req + margin, RW = cells * .02, score = (cur, idx) => { let c = 0, s = 0; for (let i = 0; i < N; i++) if (mask[i]) { if (cur[i] >= T0) c++; s += Math.max(-25, Math.min(0, cur[i] - T0)); } return c + s * .002 + roomsOk(cur) * RW + (idx ? idx.reduce((a, k) => a + cands[k].bonus, 0) : 0); };
   const covOf = cur => { let c = 0; for (let i = 0; i < N; i++) if (mask[i] && cur[i] >= req) c++; return c / cells; };
   const comb = idx => { const cur = Float32Array.from(base); for (const k of idx) { const g = sig[k]; for (let i = 0; i < N; i++) if (g[i] > cur[i]) cur[i] = g[i]; } return cur; };
   const pick = [], maxN = o.max || 12, goal = o.goal / 100; let cur = Float32Array.from(base);
   while (pick.length < maxN && covOf(cur) < goal) {
-    let best = -1, bs = -1e9; const s0 = score(cur);
-    for (let k = 0; k < sig.length; k++) { if (pick.includes(k)) continue; const g = sig[k]; let c = 0, s = 0; for (let i = 0; i < N; i++) if (mask[i]) { const v = g[i] > cur[i] ? g[i] : cur[i]; if (v >= T0) c++; s += Math.max(-25, Math.min(0, v - T0)); } const sc = c + s * .002; if (sc > bs) { bs = sc; best = k; } }
-    if (best < 0 || bs - s0 < cells * .004) break; pick.push(best); cur = comb(pick);
+    let best = -1, bs = -1e9, bGain = 0; const s0 = score(cur);
+    const tmp = new Float32Array(N);
+    for (let k = 0; k < sig.length; k++) { if (pick.includes(k)) continue; const g = sig[k]; let c = 0, s = 0; for (let i = 0; i < N; i++) { const v = g[i] > cur[i] ? g[i] : cur[i]; tmp[i] = v; if (mask[i]) { if (v >= T0) c++; s += Math.max(-25, Math.min(0, v - T0)); } }
+      const base0 = c + s * .002, sc = base0 + roomsOk(tmp) * RW + cands[k].bonus; if (sc > bs) { bs = sc; best = k; bGain = base0 - (s0 - roomsOk(cur) * RW); } }
+    if (best < 0 || bGain < cells * .004) break; pick.push(best); cur = comb(pick);
   }
   o.prog(.85); await new Promise(r => setTimeout(r, 0));
   /* finjustering: flyt hvert punkt til en nabo-kandidat, hvis det samlet giver bedre dækning */
   for (let pass = 0; pass < 2; pass++) for (let j = 0; j < pick.length; j++) {
-    const me = cands[pick[j]]; let bestK = pick[j], bestS = score(comb(pick));
-    for (let k = 0; k < cands.length; k++) { if (pick.includes(k) || Math.hypot((cands[k].x - me.x) * mw, (cands[k].y - me.y) * mh) > 3.5) continue; const tr = pick.slice(); tr[j] = k; const sc = score(comb(tr)); if (sc > bestS + .5) { bestS = sc; bestK = k; } }
+    const me = cands[pick[j]]; let bestK = pick[j], bestS = score(comb(pick), pick);
+    for (let k = 0; k < cands.length; k++) { if (pick.includes(k) || Math.hypot((cands[k].x - me.x) * mw, (cands[k].y - me.y) * mh) > 3.5) continue; const tr = pick.slice(); tr[j] = k; const sc = score(comb(tr), tr); if (sc > bestS + .5) { bestS = sc; bestK = k; } }
     pick[j] = bestK; }
   cur = comb(pick);
   return {pts: pick.map(k => cands[k]), cov: covOf(cur), before: covOf(base), proto, cal};

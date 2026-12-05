@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.10.1
+
+- Automatic placement now prefers spots in the hallway in front of two or more rooms, favours covering whole rooms, and no longer places points in bathrooms, utility rooms or very small rooms.
+
 ## 1.10.0
 
 - New *Placér automatisk* (place automatically) button in the Wi-Fi points panel. Choose a model (UniFi U7 Lite by default), a maximum number of points and a coverage goal, and the program finds the fewest ceiling positions that cover the floor, based on walls, floors, antenna pattern and calibration. Channels are spread automatically, existing points can be kept, and Ctrl+Z undoes it.
