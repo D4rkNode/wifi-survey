@@ -1,6 +1,6 @@
 # Wi-Fi Survey
 
-A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a before/after report for the customer.
+A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a report for the customer.
 
 Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
 
@@ -15,6 +15,8 @@ Get the program from the [latest release](https://github.com/D4rkNode/wifi-surve
 - **If the exe is blocked** by Microsoft Defender or a company policy: download **Source code (zip)** from the same release, unzip it and double-click `Start-Windows.bat` (Mac: `Start-Mac.command`). It is the same program; it installs Python the first time if it is missing.
 
 More details under [Getting started](#getting-started).
+
+**[Code signing policy](CODE_SIGNING.md)** (also describes what the program sends over the network) · Licensed under the [MIT License](LICENSE).
 
 ## Screenshots
 
@@ -147,7 +149,9 @@ Servers are tried in order with fallback. Cloudflare measures both download and 
 
 GitHub Actions runs the tests, creates the tag `v1.2.0`, builds `WifiSurvey.exe` and `WifiSurvey-mac` and publishes the release. It takes about five minutes. A push that does not change `VERSION` only runs the tests. If a run fails, open it under *Actions* to see the step that stopped; the tests run before the build, so broken code never reaches a release.
 
-Use `1.2.1` for fixes, `1.3.0` for new features and `2.0.0` for big changes. To publish wider in an organisation, sign the executable (for example with Azure Trusted Signing) and deploy it as a Win32 app with Intune.
+Use `1.2.1` for fixes, `1.3.0` for new features and `2.0.0` for big changes.
+
+**Signing:** when the repository variable `SIGNPATH_ORGANIZATION_ID` and the secret `SIGNPATH_API_TOKEN` are set, the Windows build is sent to SignPath and the release waits until the signing request is approved in SignPath. Without them the exe is published unsigned. See [CODE_SIGNING.md](CODE_SIGNING.md) and `.signpath/`.
 
 ## Languages (for maintainers)
 

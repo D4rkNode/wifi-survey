@@ -229,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
                                   200, "application/manifest+json")
             if u.path == "/api/version":
                 return self._send({"version": version.VERSION, "repo": version.REPO, "frozen": bool(getattr(sys, "frozen", False)),
-                                   "data_dir": probes.DATA_DIR, "latest": latest_release()})
+                                   "data_dir": probes.DATA_DIR, "latest": None if q.get("check") == ["0"] else latest_release()})
             if u.path == "/api/brand":
                 return self._send({"brand": load_brand()})
             if u.path == "/api/state":

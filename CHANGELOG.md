@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.13.0
+
+- Wi-Fi Survey is now open source under the MIT License.
+- Prepared for code signing of the Windows exe through SignPath: code signing policy (CODE_SIGNING.md), product name and version in the exe's file details, and a signing step in the release build that is used once SignPath is set up.
+- Settings: the check for new versions on GitHub can be turned off. The settings now list exactly what the program contacts over the network.
+
 ## 1.12.0
 
 - Automatic placement only places access points inside the house walls, even when the boundary includes a terrace or garden. It never puts a point on the border between two rooms, prefers the hallway, and in large living rooms and kitchens places the point along a wall rather than in the middle of the ceiling.
