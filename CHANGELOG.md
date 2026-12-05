@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.6
+
+- Floors are shown from the bottom up (*Grundplan*, *1. sal*, ...). A new floor is placed on top, and a floor named *Kælder* (basement) at the bottom.
+- Choose what the floor between two storeys is made of under *Etagepunkter*: open/mezzanine, timber joists, light floor, concrete or heavy concrete. The prediction uses the chosen value for each storey.
+- Clearer explanation of floor points and why signal from other floors matters.
+- Fixed: access points on the floor above were marked as being below.
+
 ## 1.8.5
 
 - The internet speed you pay for is now the first step in the setup guide on the overview, with quick choices (100/20, 300/50, 500/100, 1000/1000 Mbit) and a *Ved ikke* (don't know) option. It can still be changed under Settings.
