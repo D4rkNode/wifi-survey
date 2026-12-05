@@ -342,7 +342,7 @@ body.dark .vpnote{background:rgba(18,28,46,.82);color:#b9cbe4;border:1px solid v
 /* Levende signal og 3D */
 #mapstage figure{position:relative}
 .zbar .z3d{font-size:12.5px;font-weight:800;letter-spacing:.02em;min-width:40px}
-.v3d{position:absolute;inset:0;z-index:6;background:radial-gradient(120% 90% at 50% 15%,#26344a 0%,#141c29 55%,#0b1019 100%);overflow:hidden;cursor:grab;perspective:2400px;touch-action:none;border-radius:inherit}
+.v3d{position:absolute;inset:0;z-index:6;user-select:none;-webkit-user-select:none;background:radial-gradient(120% 90% at 50% 15%,#26344a 0%,#141c29 55%,#0b1019 100%);overflow:hidden;cursor:grab;perspective:2400px;touch-action:none;border-radius:inherit}
 .v3d:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.42) 100%)}
 .v3d.drag{cursor:grabbing}
 .v3d-cam{position:absolute;left:50%;top:47%;transform-style:preserve-3d}
@@ -353,11 +353,14 @@ body.dark .vpnote{background:rgba(18,28,46,.82);color:#b9cbe4;border:1px solid v
 .v3d canvas.v3-floorimg{display:block;width:100%!important;height:100%!important;max-width:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important}
 .v3-edge{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(180deg,#dfe4eb,#8f99a8)}
 .v3-w{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d}
-.v3-w>i{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
-.v3-w .s{background:linear-gradient(0deg,rgba(0,0,0,.10),rgba(0,0,0,0) 35%),hsl(214 16% var(--l))}
-.v3-w .c{background:color-mix(in srgb,var(--c) 80%,#fff);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.v3-w.glass .s{background:linear-gradient(180deg,rgba(186,230,253,.55),rgba(125,211,252,.22));border-top:1px solid rgba(255,255,255,.7)}
-.v3-w.glass .c{background:rgba(56,189,248,.85)}
+.v3-w>i{position:absolute;left:0;top:0;transform-origin:0 0;display:block;outline:1px solid transparent;backface-visibility:visible}
+.v3-w .s{background:linear-gradient(0deg,rgba(15,23,42,.16),rgba(15,23,42,0) 40%),linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 18%),hsl(215 18% var(--l))}
+.v3-w .s.e{background:hsl(215 14% 70%)}
+.v3-w .c{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.06)),color-mix(in srgb,var(--c) 78%,#fff)}
+.v3-w .s.fr{background:hsl(210 25% 86%)}.v3-w .c.fr{background:#e2ecf5}
+.v3-w .g{background:linear-gradient(105deg,rgba(255,255,255,.0) 20%,rgba(255,255,255,.38) 32%,rgba(255,255,255,0) 44%,rgba(255,255,255,.18) 62%,rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(186,230,253,.42),rgba(125,211,252,.18));border-left:2px solid rgba(226,236,245,.9);border-right:2px solid rgba(226,236,245,.9);box-sizing:border-box}
+.v3-w.glass .c:not(.fr){background:color-mix(in srgb,var(--c) 30%,#e2ecf5)}
+.v3-w.door .c{background:color-mix(in srgb,var(--c) 70%,#fff)}
 .v3-beam{position:absolute;left:0;top:0;transform-origin:0 0;width:2px;margin-left:-1px;background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--led) 70%,#fff))}
 .v3-pool{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 35%,rgba(255,255,255,.6)),transparent)}
 .v3-halo{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 70%,transparent) 0%,color-mix(in srgb,var(--led) 30%,transparent) 40%,transparent 72%)}
@@ -369,8 +372,8 @@ body.dark .vpnote{background:rgba(18,28,46,.82);color:#b9cbe4;border:1px solid v
 .v3-lbl{margin-top:-18px;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(11,18,32,.8);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .v3-lbl b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--led);margin-right:7px;box-shadow:0 0 6px var(--led)}
 .v3-rlbl{font:600 11.5px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.9);color:#0b2240;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.v3-leg{position:absolute;z-index:10;left:16px;top:16px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(0,0,0,.3);color:#0b2240;max-width:300px;cursor:default}
-.v3-leg .row{flex-wrap:nowrap;font-size:12px}
+.v3-leg{position:absolute;z-index:10;left:16px;top:16px;padding:10px 14px;border-radius:12px;background:rgba(15,23,38,.8);border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(12px);max-width:320px;cursor:default}
+.v3-leg,.v3-leg :not(.pill){color:#e5ecf5!important}.v3-leg .row{flex-wrap:nowrap;font-size:12px;gap:8px}
 .v3-bar{position:absolute;z-index:10;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px;border-radius:14px;background:rgba(15,23,38,.78);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(12px);cursor:default;width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}
 .v3-bar button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 12px;border-radius:9px;color:#dbe4f0;font:500 13px/1 Inter,system-ui,sans-serif}
 .v3-bar button:hover{background:rgba(255,255,255,.08)}.v3-bar button:focus-visible{outline:2px solid #60a5fa}
@@ -2285,11 +2288,21 @@ async function build3D(reuse) {
   const edges = ctr.map((p, i) => { const q = ctr[(i + 1) % ctr.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 1) return "";
     return `<div class="v3-edge" style="width:${f(len)}px;height:${f(SLAB)}px;transform:translate3d(${f(p[0])}px,${f(p[1])}px,0) rotateZ(${(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI).toFixed(2)}deg) rotateX(-90deg)"></div>`; }).join("");
   const LD = [.55, .83];   /* lyset kommer oppe fra venstre */
-  const walls = WH < 1 ? "" : ws.map(w => { const ax = X(w.x1), ay = Y(w.y1), bx = X(w.x2), by = Y(w.y2), len = Math.hypot(bx - ax, by - ay); if (len < 2) return "";
-    const m = MATS[w.mat] || MATS.mursten, glass = w.mat === "glas" || w.mat === "energiglas", hh = w.mat === "dor" ? Math.min(WH, 2.1 * pxm) : WH;
-    const ang = Math.atan2(by - ay, bx - ax), dl = -Math.sin(ang) * LD[0] + Math.cos(ang) * LD[1], t = glass ? T * .5 : T;
+  /* Væggen som en lukket kasse (to sider, top og ender), forlænget en halv tykkelse i hver ende, så hjørnerne lukker tæt.
+     Vinduer får brystning (0,9 m) med glas ovenover. */
+  const box = (len, t, z0, h, la, lb, cls) => h <= .5 ? "" : `<i class="s ${cls}" style="--l:${la}%;width:${f(len)}px;height:${f(h)}px;transform:translate3d(0,${f(-t / 2)}px,${f(z0)}px) rotateX(90deg)"></i><i class="s ${cls}" style="--l:${lb}%;width:${f(len)}px;height:${f(h)}px;transform:translate3d(0,${f(t / 2)}px,${f(z0)}px) rotateX(90deg)"></i>`
+    + `<i class="s e ${cls}" style="width:${f(t)}px;height:${f(h)}px;transform:translate3d(0,${f(-t / 2)}px,${f(z0)}px) rotateZ(90deg) rotateX(90deg)"></i><i class="s e ${cls}" style="width:${f(t)}px;height:${f(h)}px;transform:translate3d(${f(len)}px,${f(-t / 2)}px,${f(z0)}px) rotateZ(90deg) rotateX(90deg)"></i>`
+    + `<i class="c ${cls}" style="width:${f(len)}px;height:${f(t)}px;transform:translate3d(0,${f(-t / 2)}px,${f(z0 + h)}px)"></i>`;
+  const walls = WH < 1 ? "" : ws.map(w => { const ax0 = X(w.x1), ay0 = Y(w.y1), bx0 = X(w.x2), by0 = Y(w.y2), len0 = Math.hypot(bx0 - ax0, by0 - ay0); if (len0 < 2) return "";
+    const m = MATS[w.mat] || MATS.mursten, glass = w.mat === "glas" || w.mat === "energiglas", door = w.mat === "dor", hh = door ? Math.min(WH, 2.1 * pxm) : WH;
+    const ang = Math.atan2(by0 - ay0, bx0 - ax0), ux = Math.cos(ang), uy = Math.sin(ang), t = T, ext = glass || door ? 0 : t / 2;
+    const ax = ax0 - ux * ext, ay = ay0 - uy * ext, len = len0 + 2 * ext, dl = -uy * LD[0] + ux * LD[1];
     const la = (80 + 16 * Math.max(-dl, 0)).toFixed(0), lb = (80 + 16 * Math.max(dl, 0)).toFixed(0);
-    return `<div class="v3-w${glass ? " glass" : ""}" style="--c:${m.col};transform:translate3d(${f(ax)}px,${f(ay)}px,0) rotateZ(${(ang * 180 / Math.PI).toFixed(2)}deg)"><i class="s" style="--l:${la}%;width:${f(len)}px;height:${f(hh)}px;transform:translateY(${f(-t / 2)}px) rotateX(90deg)"></i><i class="s" style="--l:${lb}%;width:${f(len)}px;height:${f(hh)}px;transform:translateY(${f(t / 2)}px) rotateX(90deg)"></i><i class="c" style="width:${f(len)}px;height:${f(t)}px;transform:translate3d(0,${f(-t / 2)}px,${f(hh)}px)"></i></div>`; }).join("");
+    let body;
+    if (glass) { const sill = Math.min(hh, .9 * pxm), gt = Math.max(2, t * .35);
+      body = box(len, t, 0, sill, la, lb, "") + (hh - sill > .5 ? `<i class="g" style="width:${f(len)}px;height:${f(hh - sill)}px;transform:translate3d(0,0,${f(sill)}px) rotateX(90deg)"></i>` + box(len, gt, hh - Math.max(2, .05 * pxm), Math.max(2, .05 * pxm), la, lb, "fr") : ""); }
+    else body = box(len, t, 0, hh, la, lb, "");
+    return `<div class="v3-w${glass ? " glass" : ""}${door ? " door" : ""}" style="--c:${m.col};transform:translate3d(${f(ax)}px,${f(ay)}px,0) rotateZ(${(ang * 180 / Math.PI).toFixed(2)}deg)">${body}</div>`; }).join("");
   const aps = M.mode === "pred" ? apsOnFloor(M.floor) : ((getSurvey(M.survey) || {}).aps || apsOnFloor(M.floor));
   const apH = (M.v3walls > 2 ? 2.35 : Math.max(2.1, M.v3walls + .7)) * pxm, D = Math.max(30, Math.min(48, .6 * pxm));
   const led = a => a.role === "wired" ? "#22c55e" : a.role === "mesh" ? "#38bdf8" : "#3b82f6";
@@ -2319,7 +2332,7 @@ function apply3D() { const sc = document.querySelector("#v3d .v3d-scene"); if (!
   document.querySelectorAll("#v3d [data-act=v3-view]").forEach(b => { const v = V3VIEWS[b.dataset.v]; b.classList.toggle("on", v[0] === V3.rot && v[1] === V3.tilt); }); }
 function init3D(host) {
   let d = null;
-  host.addEventListener("pointerdown", e => { if (e.target.closest("button,.v3-leg")) return; d = {x: e.clientX, y: e.clientY, r: V3.rot, t: V3.tilt}; host.setPointerCapture(e.pointerId); host.classList.add("drag"); e.stopPropagation(); }, true);
+  host.addEventListener("pointerdown", e => { if (e.target.closest("button,.v3-leg")) return; e.preventDefault(); getSelection()?.removeAllRanges(); d = {x: e.clientX, y: e.clientY, r: V3.rot, t: V3.tilt}; host.setPointerCapture(e.pointerId); host.classList.add("drag"); e.stopPropagation(); }, true);
   host.addEventListener("pointermove", e => { if (!d) return; V3.rot = Math.round((d.r + (e.clientX - d.x) * .35) * 10) / 10; V3.tilt = Math.round(Math.max(0, Math.min(80, d.t - (e.clientY - d.y) * .3)) * 10) / 10; apply3D(); });
   const up = () => { d = null; host.classList.remove("drag"); }; host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
   host.addEventListener("wheel", e => { e.preventDefault(); e.stopPropagation(); V3.zoom = Math.max(.4, Math.min(3, V3.zoom * Math.exp(-e.deltaY * .0015))); apply3D(); }, {passive: false});

@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.11.1
+
+- 3D: dragging to rotate no longer selects text on the page.
+- 3D: walls are closed boxes with end faces and overlapping corners, so you can no longer see through them. Windows have a sill with a glass pane and frame on top.
+- 3D: the signal legend is easier to read.
+
 ## 1.11.0
 
 - New 3D view: the house is shown as a model (cut to the boundary) with solid, shaded walls coloured by material on top, the heatmap as a sharp floor and access points as glowing ceiling units with names that always face you.
