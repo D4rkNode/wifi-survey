@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.9.0
+
+- New report: instead of a before/after form, *Rapport* now shows a live preview of a report on the Wi-Fi as it is now. It contains a summary with key figures, heatmaps per floor (survey and predicted coverage, optionally roaming and channel interference), room by room, access points, channels and neighbours, findings and recommendations, and method and limitations.
+- Choose which sections to include and which survey to use per floor. Before and after is an optional section when a floor has two surveys.
+- *Download PDF* gives an A4 report with page numbers and a footer; it can also be saved as an HTML file. Neutral design without branding, in Danish or English.
+
 ## 1.8.7
 
 - New option *Vis etagepunkter* (show floor points) under *Visning*, to hide the purple floor points while still using them in the calculation.

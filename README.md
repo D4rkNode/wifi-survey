@@ -25,6 +25,7 @@ More details under [Getting started](#getting-started).
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
 | ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
 | ![3D view](docs/screenshots/view-3d.png) **3D view:** walls raised on top of the heatmap, access points at ceiling height | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
+| ![Report](docs/screenshots/report.png) **Report:** live preview of the current state, ready as PDF | |
 
 ## Getting started
 
@@ -65,7 +66,7 @@ The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-t
 4. **Plan:** place access points, choose UniFi models, and check predicted coverage, roaming and channel overlap before anything is moved.
 5. **Measure:** walk around and click where you stand (*Mål punkt*), or walk a route (*Gå rute*). The heatmap shows real signal, speed or latency.
 6. **Find the problem:** *Find fejlen* gives a prioritised list of causes with concrete steps, and *Flyt-guide* follows the signal live while you move a mesh point.
-7. **Report:** *Rapport* produces a before/after report with heatmaps, key figures and a room table. Print it or save it as PDF.
+7. **Report:** *Rapport* shows a live preview of a report on the Wi-Fi as it is now: summary and key figures, heatmaps per floor (survey and/or predicted coverage, optionally roaming and channel interference), room by room, access points, channels and neighbours, findings with recommendations, and method. A before/after comparison is an optional section when a floor has two surveys. Tick the sections you want, then *Download PDF* (A4 with page numbers) or save it as an HTML file. The report follows the selected language.
 
 The *Overblik* page shows the setup in six steps with progress, so a colleague can see what is missing.
 
