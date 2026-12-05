@@ -24,7 +24,7 @@ More details under [Getting started](#getting-started).
 | ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
 | ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
-| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house as a model with solid walls, the heatmap as floor and access points under the ceiling | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
+| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house as a model with solid walls, the heatmap as floor and access points marked on it | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
 | ![Report](docs/screenshots/report.png) **Report:** live preview of the current state, ready as PDF | |
 
 ## Getting started
@@ -82,7 +82,7 @@ The *Overblik* page shows the setup in six steps with progress, so a colleague c
 - **Walls:** select a wall to drag its ends or move it; connected walls follow at the corners. Right-click a wall to change material or delete it.
 - **Heatmap style:** colours lie softly over the drawing, thin white lines mark every 5 dBm, areas below about -86 dBm are grey, and the line at the chosen requirement is drawn brighter.
 - **Live signal** (*Levende signal* under *Visning*): the coverage grows out when the map opens, glides smoothly when you place, move or change access points, and drifts gently (a visual effect of a few dB; figures and report use the calculated values). It pauses while you drag or draw. Turn it off on slow computers.
-- **3D view:** the *3D* button in the zoom bar shows the house as a model: only the area inside the boundary, solid walls with the top coloured by material (glass see-through), the heatmap as floor and access points as glowing ceiling units with their names. The bar at the bottom switches between angled, top and front view, no / low (1.3 m) / full (2.5 m) walls, and heatmap and names on or off. Drag to rotate, scroll to zoom, *2D* to go back. View only, one floor at a time.
+- **3D view:** the *3D* button in the zoom bar shows the house as a model: only the area inside the boundary, solid walls with the top coloured by material (glass see-through), the heatmap as floor and access points as glowing markers on the floor with their names above. The bar at the bottom switches between angled, top and front view, no / low (1.3 m) / full (2.5 m) walls, and heatmap and names on or off. Drag to rotate, scroll to zoom, *2D* to go back. View only, one floor at a time.
 - **Boundary:** click around the outer wall to close the shape. The heatmap is clipped to it.
 - **Measure tools:** *Mål skala* and *Mål afstand* show a live line and length. Hold Shift for a straight line.
 - **Notes** on the drawing appear in the report.

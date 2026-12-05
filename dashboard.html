@@ -361,15 +361,13 @@ body.dark .vpnote{background:rgba(18,28,46,.82);color:#b9cbe4;border:1px solid v
 .v3-w .g{background:linear-gradient(105deg,rgba(255,255,255,.0) 20%,rgba(255,255,255,.38) 32%,rgba(255,255,255,0) 44%,rgba(255,255,255,.18) 62%,rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(186,230,253,.42),rgba(125,211,252,.18));border-left:2px solid rgba(226,236,245,.9);border-right:2px solid rgba(226,236,245,.9);box-sizing:border-box}
 .v3-w.glass .c:not(.fr){background:color-mix(in srgb,var(--c) 30%,#e2ecf5)}
 .v3-w.door .c{background:color-mix(in srgb,var(--c) 70%,#fff)}
-.v3-beam{position:absolute;left:0;top:0;transform-origin:0 0;width:2px;margin-left:-1px;background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--led) 70%,#fff))}
-.v3-pool{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 35%,rgba(255,255,255,.6)),transparent)}
-.v3-halo{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 70%,transparent) 0%,color-mix(in srgb,var(--led) 30%,transparent) 40%,transparent 72%)}
-.v3-puck{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,#f1f4f8 50%,#cfd7e2 100%);border:3px solid var(--led);box-sizing:border-box;box-shadow:0 0 0 1px rgba(255,255,255,.8),0 0 22px 8px color-mix(in srgb,var(--led) 55%,transparent),0 0 60px 18px color-mix(in srgb,var(--led) 22%,transparent)}
-.v3-puck.rim{background:#7d8899;border:0;box-shadow:none}
-.v3-puck b{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--led) 30% 100%);box-shadow:0 0 8px var(--led)}
+.v3-beam{position:absolute;left:0;top:0;transform-origin:0 0;width:2px;margin-left:-1px;background:linear-gradient(0deg,color-mix(in srgb,var(--led) 85%,#fff),color-mix(in srgb,var(--led) 30%,transparent))}
+.v3-glow{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 42%,rgba(255,255,255,.35)) 0%,color-mix(in srgb,var(--led) 16%,transparent) 55%,transparent 100%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--led) 45%,transparent)}
+.v3-mk{position:absolute;left:0;top:0;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;color:var(--led);background:radial-gradient(circle at 50% 40%,#fff 0%,#f3f6fa 70%,#dfe6ee 100%);border:2.5px solid var(--led);box-shadow:0 0 0 4px color-mix(in srgb,var(--led) 22%,transparent),0 0 18px 4px color-mix(in srgb,var(--led) 45%,transparent)}
+.v3-mk svg{width:58%;height:58%;transform:translateY(1px)}
 .v3-bb{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .v3-bb>span{position:absolute;left:0;top:0;white-space:nowrap;transform:rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translate(-50%,-100%);pointer-events:none}
-.v3-lbl{margin-top:-18px;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(11,18,32,.8);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.v3-lbl{margin-top:-6px;font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(11,18,32,.8);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .v3-lbl b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--led);margin-right:7px;box-shadow:0 0 6px var(--led)}
 .v3-rlbl{font:600 11.5px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.9);color:#0b2240;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .v3-leg{position:absolute;z-index:10;left:16px;top:16px;padding:10px 14px;border-radius:12px;background:rgba(15,23,38,.8);border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(12px);max-width:320px;cursor:default}
@@ -1886,9 +1884,9 @@ function renderMap(cv, floor, img, survey, opt) {
       for (const [ex, ey] of [[w.x1, w.y1], [w.x2, w.y2]]) { ctx.beginPath(); ctx.arc(ex * W, ey * H, 7 * k, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.6 * k; ctx.strokeStyle = "#2f7cf6"; ctx.stroke(); } ctx.restore(); } }
     if (opt.notes !== false) drawNotes(ctx, k, plan);
     if (opt.rooms) drawRoomLabels(ctx, k, floor);
-    if (opt.pred) for (const a of predAps.filter(q => q.other)) { ctx.save(); ctx.globalAlpha = .5; drawAp(ctx, k, {...a, dir: a.dir, name: a.name + " · " + T(a.other), noLabel: opt.hideNames}, false);
+    if (opt.pred && !opt.noAps) for (const a of predAps.filter(q => q.other)) { ctx.save(); ctx.globalAlpha = .5; drawAp(ctx, k, {...a, dir: a.dir, name: a.name + " · " + T(a.other), noLabel: opt.hideNames}, false);
       ctx.globalAlpha = .9; ctx.strokeStyle = a.up ? "#7a5af8" : "#2f7cf6"; ctx.lineWidth = 1.6 * k; ctx.setLineDash([4 * k, 3 * k]); ctx.beginPath(); ctx.arc(a.x * W, a.y * H, 17 * k, 0, 7); ctx.stroke(); ctx.restore(); }
-    for (const a of (survey ? survey.aps : apsOnFloor(floor)) || []) drawAp(ctx, k, {...a, name: apLbl(a, opt.pred), noLabel: opt.hideNames && opt.selAp !== a.id}, opt.selAp === a.id);
+    if (!opt.noAps) for (const a of (survey ? survey.aps : apsOnFloor(floor)) || []) drawAp(ctx, k, {...a, name: apLbl(a, opt.pred), noLabel: opt.hideNames && opt.selAp !== a.id}, opt.selAp === a.id);
     if (plan.m_per_w) { const px = 5 / plan.m_per_w * W; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(10 * k, H - 30 * k, px + 20 * k, 22 * k); ctx.fillStyle = "#0b2240"; ctx.fillRect(20 * k, H - 16 * k, px, 3 * k); ctx.font = `600 ${11 * k}px system-ui`; ctx.fillText("5 m", 20 * k, H - 19 * k); }
     if (opt.after) opt.after(ctx);
   };
@@ -2260,8 +2258,22 @@ async function v3Floor(reuse) {
   const img = await planImg(M.floor), c = document.createElement("canvas"); c.width = 2800; c.height = Math.round(2800 * pl.h / pl.w);
   if (!M.v3heat) { const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); if (img) g.drawImage(img, 0, 0, c.width, c.height); }
   else renderMap(c, M.floor, img, pred ? null : sv || null, {metric: pred ? "rssi" : M.metric, bssid: M.bssid, opacity: Math.max(.85, M.opacity), cssW: 1400, useWalls: M.useWalls, clip: M.clip, leak: M.leak,
-    layer: pred ? M.layer : "sig", pred, calibSv: pred && M.calib ? sv : null, bin: M.bin, contour: M.contour, rooms: M.v3names && M.showRooms !== false, walls: false, notes: false, hideNames: true, anim: false, live: false});
+    layer: pred ? M.layer : "sig", pred, calibSv: pred && M.calib ? sv : null, bin: M.bin, contour: M.contour, rooms: M.v3names && M.showRooms !== false, walls: false, notes: false, noAps: true, hideNames: true, anim: false, live: false});
   V3FLOOR = {key, c}; return c;
+}
+/* Hvordan en vægende skal tegnes: hjørne med en anden væg = forlæng en halv tykkelse (lukket hjørne),
+   ende mod siden af en anden væg (T-samling) = stop ved den anden vægs flade, så den ikke stikker ud på ydersiden. */
+function wallJoin(w, ex, ey, ws, X, Y, t) {
+  const px = X(ex), py = Y(ey), tol = Math.max(4, t * 1.2), a1 = Math.atan2(Y(w.y2) - Y(w.y1), X(w.x2) - X(w.x1));
+  let res = 0;
+  for (const o of ws) { if (o === w) continue;
+    const ox1 = X(o.x1), oy1 = Y(o.y1), ox2 = X(o.x2), oy2 = Y(o.y2), dx = ox2 - ox1, dy = oy2 - oy1, L2 = dx * dx + dy * dy; if (L2 < 4) continue;
+    const u = Math.max(0, Math.min(1, ((px - ox1) * dx + (py - oy1) * dy) / L2)), d = Math.hypot(ox1 + u * dx - px, oy1 + u * dy - py); if (d > tol) continue;
+    let da = Math.abs(((Math.atan2(dy, dx) - a1) * 180 / Math.PI) % 180); if (da > 90) da = 180 - da; if (da < 15) continue;   /* i forlængelse: stødsamling */
+    const atEnd = Math.min(Math.hypot(ox1 - px, oy1 - py), Math.hypot(ox2 - px, oy2 - py)) <= tol;
+    if (atEnd) res = Math.max(res, t / 2); else return -(t / 2) + d;   /* T-samling: stop ved fladen */
+  }
+  return res;
 }
 async function build3D(reuse) {
   const vp = $("#mapvp"), pl = S.plans[M.floor]; if (!vp || !pl || !M.v3d) return;
@@ -2295,8 +2307,9 @@ async function build3D(reuse) {
     + `<i class="c ${cls}" style="width:${f(len)}px;height:${f(t)}px;transform:translate3d(0,${f(-t / 2)}px,${f(z0 + h)}px)"></i>`;
   const walls = WH < 1 ? "" : ws.map(w => { const ax0 = X(w.x1), ay0 = Y(w.y1), bx0 = X(w.x2), by0 = Y(w.y2), len0 = Math.hypot(bx0 - ax0, by0 - ay0); if (len0 < 2) return "";
     const m = MATS[w.mat] || MATS.mursten, glass = w.mat === "glas" || w.mat === "energiglas", door = w.mat === "dor", hh = door ? Math.min(WH, 2.1 * pxm) : WH;
-    const ang = Math.atan2(by0 - ay0, bx0 - ax0), ux = Math.cos(ang), uy = Math.sin(ang), t = T, ext = glass || door ? 0 : t / 2;
-    const ax = ax0 - ux * ext, ay = ay0 - uy * ext, len = len0 + 2 * ext, dl = -uy * LD[0] + ux * LD[1];
+    const ang = Math.atan2(by0 - ay0, bx0 - ax0), ux = Math.cos(ang), uy = Math.sin(ang), t = T;
+    const e1 = glass || door ? 0 : wallJoin(w, w.x1, w.y1, ws, X, Y, t), e2 = glass || door ? 0 : wallJoin(w, w.x2, w.y2, ws, X, Y, t);
+    const ax = ax0 - ux * e1, ay = ay0 - uy * e1, len = len0 + e1 + e2, dl = -uy * LD[0] + ux * LD[1];
     const la = (80 + 16 * Math.max(-dl, 0)).toFixed(0), lb = (80 + 16 * Math.max(dl, 0)).toFixed(0);
     let body;
     if (glass) { const sill = Math.min(hh, .9 * pxm), gt = Math.max(2, t * .35);
@@ -2304,14 +2317,15 @@ async function build3D(reuse) {
     else body = box(len, t, 0, hh, la, lb, "");
     return `<div class="v3-w${glass ? " glass" : ""}${door ? " door" : ""}" style="--c:${m.col};transform:translate3d(${f(ax)}px,${f(ay)}px,0) rotateZ(${(ang * 180 / Math.PI).toFixed(2)}deg)">${body}</div>`; }).join("");
   const aps = M.mode === "pred" ? apsOnFloor(M.floor) : ((getSurvey(M.survey) || {}).aps || apsOnFloor(M.floor));
-  const apH = (M.v3walls > 2 ? 2.35 : Math.max(2.1, M.v3walls + .7)) * pxm, D = Math.max(30, Math.min(48, .6 * pxm));
   const led = a => a.role === "wired" ? "#22c55e" : a.role === "mesh" ? "#38bdf8" : "#3b82f6";
-  /* Wi-Fi-punktet: en vandret skive under loftet (som et rigtigt loft-AP) med lysring, glorie, lysstråle og lyspøl på gulvet */
+  /* Wi-Fi-punktet ligger som et mærke på gulvet, hvor signalet udspringer: blød glød, tynd ring og en hvid skive med Wi-Fi-tegn.
+     Med navne slået til rejser en tynd lysstreg sig fra mærket op til navneskiltet over væggene. */
+  const D = Math.max(30, Math.min(50, .7 * pxm)), R = Math.max(D * 2.6, 1.8 * pxm), lblH = (M.v3walls > 2 ? 2.75 : Math.max(1.9, M.v3walls + .6)) * pxm;
+  const wifi = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.1a6 6 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor" stroke="none"/></svg>`;
   const apEl = aps.filter(a => a.x != null).map(a => { const x = X(a.x), y = Y(a.y), L = led(a), at = (dx, dy, z) => `translate3d(${f(x + dx)}px,${f(y + dy)}px,${f(z)}px)`;
-    return `<div class="v3-pool" style="--led:${L};width:${f(3.2 * pxm)}px;height:${f(3.2 * pxm)}px;transform:${at(-1.6 * pxm, -1.6 * pxm, 1)}"></div>
-     <div class="v3-beam" style="--led:${L};height:${f(apH)}px;transform:${at(0, 0, 0)} rotateX(90deg)"></div>
-     <div class="v3-puck" style="--led:${L};width:${f(D)}px;height:${f(D)}px;transform:${at(-D / 2, -D / 2, apH)}"><b></b></div>
-     ${M.v3names ? `<div class="v3-bb" style="transform:${at(0, 0, apH)}"><span class="v3-lbl" style="--led:${L}"><b></b>${esc(a.name)}</span></div>` : ""}`; }).join("");
+    return `<div class="v3-glow" style="--led:${L};width:${f(R * 2)}px;height:${f(R * 2)}px;transform:${at(-R, -R, 1)}"></div>
+     <div class="v3-mk" style="--led:${L};width:${f(D)}px;height:${f(D)}px;transform:${at(-D / 2, -D / 2, 2)}">${wifi}</div>
+     ${M.v3names ? `<div class="v3-beam" style="--led:${L};height:${f(lblH)}px;transform:${at(0, 0, 2)} rotateX(90deg)"></div><div class="v3-bb" style="transform:${at(0, 0, lblH)}"><span class="v3-lbl" style="--led:${L}"><b></b>${esc(a.name)}</span></div>` : ""}`; }).join("");
   const rooms = "";
   const G = Math.max(BW, BH) * 3, seg = (act, cur, opts) => `<div class="v3-seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const vw = Object.entries(V3VIEWS).find(([, v]) => v[0] === V3.rot && v[1] === V3.tilt), leg = $("#maplegend");

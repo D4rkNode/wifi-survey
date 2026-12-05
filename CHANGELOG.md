@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.11.2
+
+- 3D: inner walls stop at the face of the wall they meet, so they no longer show on the outside of the outer walls. Corners still close neatly.
+- 3D: access points are shown as a single marker on the floor (glow, ring and Wi-Fi symbol) with a thin line up to the name, instead of a floating disc plus an icon on the floor.
+
 ## 1.11.1
 
 - 3D: dragging to rotate no longer selects text on the page.
