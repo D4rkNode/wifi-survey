@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.8.7
+
+- New option *Vis etagepunkter* (show floor points) under *Visning*, to hide the purple floor points while still using them in the calculation.
+- The *Visning* menu now opens upwards and to the left, so it always stays on screen, and long choices are no longer cut off.
+
 ## 1.8.6
 
 - Floors are shown from the bottom up (*Grundplan*, *1. sal*, ...). A new floor is placed on top, and a floor named *Kælder* (basement) at the bottom.
