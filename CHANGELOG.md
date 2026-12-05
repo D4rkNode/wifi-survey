@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.9.2
+
+- Logo upload handles unsuitable images better: the preview always stays inside its box at the size used in the report, empty white or transparent borders are trimmed automatically, and a short hint appears if the logo is almost square or has a dark, filled background.
+
 ## 1.9.1
 
 - Your own logo, accent colour and company details on the report (*Indstillinger* → *Rapportens udseende*). The colour is suggested from the logo and darkened automatically if it is too light to read on paper. Heatmap colours are never changed. Applies to all projects on the computer.
