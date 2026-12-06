@@ -2,9 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
-## 1.21.0
+## 1.21.1
 
-Thanks to Micpet on Nordic-T for the feedback.
+- Release notes cleaned up.
+
+## 1.21.0
 
 - **Shift draws straight lines:** holding Shift locks a wall to horizontal, vertical or 45°, as in drawing programs. Without Shift nearly straight lines are still straightened. Alt draws completely freely. The locked angle is shown next to the cursor.
 - **Clearer snapping between walls:** a wall now snaps onto another wall (T-junction), not only to its corners, and lines up with the corners of other walls horizontally and vertically with a dashed guide. A small marker shows what it snaps to: circle for a corner, square for a wall, cross for a guide. The same snapping is used when dragging the end of a wall.
