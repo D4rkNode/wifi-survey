@@ -59,6 +59,13 @@ Requires Python 3.8+ and nothing else (no packages to install).
 
 The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-tab` to use an ordinary browser tab instead). Close the console window or press Ctrl+C to stop.
 
+## Two ways to use it
+
+When you create a project, the overview asks what you want to do. You can switch at any time on the overview, and nothing is lost.
+
+- **Plan a new setup:** no access points are up yet. Add the floor plan and walls, place the access points yourself or with *Place automatically*, and see the calculated coverage. *Check the plan* (in place of *Find the problems*) lists floors and rooms that do not meet the requirement, points on the same channel and missing scale or walls. The report becomes an **installation plan**: drawing, room, mounting, model, channel and distance to the nearest walls for each point, plus a shopping list. When the points are up, a *verification walk* measures the real coverage.
+- **Fix the current Wi-Fi:** the points are already up. Mark them on the floor plan, walk around and measure, find the problems and make the report (the workflow below).
+
 ## Typical workflow
 
 1. **Project:** one project per customer or address (*Alle projekter*). You can pick the floor plan already when creating the project, and the app goes straight to it. Projects can be duplicated, exported and imported as a single file including floor plans.

@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.14.0
+
+- Two ways to use the program: **Plan a new setup** or **Fix the current Wi-Fi**. A new project asks which one, and you can switch on the overview at any time.
+- Planning: the setup steps are floor plan, walls and rooms, place access points, check the plan, installation plan and a verification walk once the points are up. The overview shows the planned coverage, the area that meets the requirement and the models.
+- Check the plan: coverage per floor, rooms that do not meet the requirement, points on the same channel, little overlap for roaming, and missing scale or walls, with buttons to show it on the map or place points automatically.
+- Installation plan: the report shows the room, mounting, model, band and channel and the distance to the nearest walls for each access point, plus a shopping list with cable and PoE.
+
 ## 1.13.0
 
 - Wi-Fi Survey is now open source under the MIT License.
