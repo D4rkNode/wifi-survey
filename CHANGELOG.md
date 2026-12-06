@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.14.1
+
+- Neutral wording for everyone who uses the program, not only for customer visits: the report is called a PDF report, and texts no longer assume a customer.
+- The planning track clearly ends in a PDF installation plan.
+
 ## 1.14.0
 
 - Two ways to use the program: **Plan a new setup** or **Fix the current Wi-Fi**. A new project asks which one, and you can switch on the overview at any time.

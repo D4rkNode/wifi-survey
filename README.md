@@ -1,8 +1,8 @@
 # Wi-Fi Survey
 
-A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a report for the customer.
+A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a PDF report.
 
-Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG for the customer. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
+Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
 
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
@@ -64,11 +64,11 @@ The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-t
 When you create a project, the overview asks what you want to do. You can switch at any time on the overview, and nothing is lost.
 
 - **Plan a new setup:** no access points are up yet. Add the floor plan and walls, place the access points yourself or with *Place automatically*, and see the calculated coverage. *Check the plan* (in place of *Find the problems*) lists floors and rooms that do not meet the requirement, points on the same channel and missing scale or walls. The report becomes an **installation plan**: drawing, room, mounting, model, channel and distance to the nearest walls for each point, plus a shopping list. When the points are up, a *verification walk* measures the real coverage.
-- **Fix the current Wi-Fi:** the points are already up. Mark them on the floor plan, walk around and measure, find the problems and make the report (the workflow below).
+- **Fix the current Wi-Fi:** the points are already up. Mark them on the floor plan, walk around and measure, find the problems and make the PDF report (the workflow below).
 
 ## Typical workflow
 
-1. **Project:** one project per customer or address (*Alle projekter*). You can pick the floor plan already when creating the project, and the app goes straight to it. Projects can be duplicated, exported and imported as a single file including floor plans.
+1. **Project:** one project per house or address (*Alle projekter*). You can pick the floor plan already when creating the project, and the app goes straight to it. Projects can be duplicated, exported and imported as a single file including floor plans.
 2. **Floor plan:** import an image (JPG, PNG, WebP or SVG; save a PDF page as an image first). The program asks for the scale straight away: click both ends of a known length and type it in metres.
    After the import, a **setup guide** walks you through scale, walls, rooms and access points. Each step can be done automatically, by hand, or skipped, and you can continue the guide later from the bar above the drawing.
 3. **Walls:** use *Find vægge automatisk* (magic wand) or draw them yourself. Pick materials so the prediction and the heatmap respect the walls.
@@ -119,7 +119,7 @@ The prediction is a simple model (free-space loss plus wall attenuation), not Ek
 
 Under *Wi-Fi-punkter*, *Hent fra UniFi* reads access points, models, channels and client counts from a UniFi controller using UniFi's official API and an API key (UniFi Network > Settings > Integrations). Nothing is changed on the controller. New access points are added as "not placed", and you put them on the drawing.
 
-- Requires UniFi Network 9 or later and a computer on the customer's network.
+- Requires UniFi Network 9 or later and a computer on the same network.
 - The key is stored in the browser only if you tick the box, and it is never included in project files.
 - Transmit power is taken from the datasheet, because the API does not report it.
 - The program works fully without this feature. It has been tested against a simulated controller, not a real one.
@@ -132,7 +132,7 @@ When a floor has a plan, rooms are shown directly on the drawing, coloured by me
 
 ## Speed test
 
-Servers are tried in order with fallback. Cloudflare measures both download and upload (usually via Copenhagen). If it cannot be reached, the Danish mirrors at Aalborg University (dotsrc.org) and one.com are used, and finally OVH in France. The last three measure download only. Choose the server under settings (*Indstillinger*), where you can also enter the customer's subscription so speed is judged correctly.
+Servers are tried in order with fallback. Cloudflare measures both download and upload (usually via Copenhagen). If it cannot be reached, the Danish mirrors at Aalborg University (dotsrc.org) and one.com are used, and finally OVH in France. The last three measure download only. Choose the server under settings (*Indstillinger*), where you can also enter the internet subscription so speed is judged correctly.
 
 ## Limitations
 
