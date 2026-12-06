@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.17.0
+
+- **Place automatically thinks like an installer:** it finds the doors between rooms and prefers the hallway outside the doors to several rooms, and in large living rooms and kitchens a spot along the wall towards the bedrooms. Bedrooms and offices only get a point when it cannot be avoided; bathrooms, utility rooms, garages, sheds and carports never do. Garages and sheds count less towards the coverage goal. After placing, each point is moved around locally and a point is removed if the others reach the goal without it.
+- **Terrace through the glass:** a new option also covers the terrace and garden inside the boundary (with lower weight than indoors), and prefers spots near glass walls and glass doors.
+- **Name the rooms first:** if most rooms are still called "Rum 1", "Rum 2" ..., the dialog says so and has a button to name them. Room names now come with suggestions (Living room, Hallway, Bedroom, Bathroom, Garage ...).
+- **Wall detection on architect drawings:** walls drawn as two lines with hatching in between are now found too. Small images are scaled up on import so walls, windows and rooms can be found.
+
 ## 1.16.0
 
 - **Search and do anything (Ctrl+K):** one search for rooms, access points, floors, projects, pages and actions such as *Place automatically*, *New survey* and *Make PDF report*. Also under *Search* at the top of the menu.
