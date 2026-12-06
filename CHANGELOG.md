@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.15.0
+
+- New messages (toasts): they slide in from the side at the bottom right, above the zoom bar on the floor plan, and push older messages softly up. Each has a coloured icon, a short title with details underneath and a time bar that pauses while the mouse is over it. They can be swiped away.
+- Work that takes time (finding walls and rooms, placing automatically, scanning, importing, making the report) shows a spinner that turns into the result in the same message.
+- Undo (for example after deleting a floor) is a button in the message.
+
 ## 1.14.2
 
 - Delete a floor right from the floor plan: *Delete floor* next to *Rename* (or right-click the floor tab). The dialog says what is deleted, access points on the floor are kept in the list, and the deletion can be undone from the message afterwards.
