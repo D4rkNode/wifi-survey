@@ -2,6 +2,17 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.19.0
+
+- **Better wall and window detection:**
+  - Windows that continue along an outer wall (long glass sections, windows next to a door) are found, and the dark piers between panes become wall in the outer wall material.
+  - Slanted glass walls and bay windows at about 45° are found.
+  - Outer and inner walls are now told apart by where they are (a wall facing the outside is an outer wall), not only by line thickness.
+  - Walls drawn with two lines are kept as one wall, so the loss is not counted twice.
+  - Dimension lines, sinks, cabinets and other loose bits are no longer turned into walls.
+  - Door openings between inner walls are left open instead of becoming windows.
+- Finding rooms uses the new walls, so rooms behind windows and glass walls are found more often.
+
 ## 1.18.0
 
 - **Room names are read from the drawing:** *Find rooms automatically* now reads the text on the floor plan (Stue, Køkken/alrum, Værelse, Bad, Gang, Garage ...) and fills in the names. Each name found also becomes its own room, so rooms that used to be merged are split correctly. Terrace and covered areas are left unticked. Rooms that already exist can get their names with *Read the names on the drawing* in the *Place automatically* dialog. Everything runs locally in the browser with Danish language data that comes with the program; nothing is sent anywhere. It works best on clean drawings with horizontal text; very small or underlined text may not be read.

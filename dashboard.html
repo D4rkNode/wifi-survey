@@ -2943,7 +2943,7 @@ async function detectWalls(floor) {
         if (x > 0 && m[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack.push(p - 1); } if (x < W - 1 && m[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack.push(p + 1); }
         if (y > 0 && m[p - W] && !seen[p - W]) { seen[p - W] = 1; stack.push(p - W); } if (y < H - 1 && m[p + W] && !seen[p + W]) { seen[p + W] = 1; stack.push(p + W); } }
       const len = horiz ? x1 - x0 + 1 : y1 - y0 + 1, t = horiz ? y1 - y0 + 1 : x1 - x0 + 1;
-      if (len >= L && t <= maxT && n >= .7 * len * t && (!DK || edged(horiz, x0, x1, y0, y1))) out.push({o: horiz ? "H" : "V", a: horiz ? x0 : y0, b: horiz ? x1 : y1, c: horiz ? (y0 + y1) / 2 : (x0 + x1) / 2, t}); }
+      if (len >= L && t <= maxT && n >= .7 * len * t && (!DK || (t >= Math.max(5, minT * 1.8) && edged(horiz, x0, x1, y0, y1)))) out.push({o: horiz ? "H" : "V", a: horiz ? x0 : y0, b: horiz ? x1 : y1, c: horiz ? (y0 + y1) / 2 : (x0 + x1) / 2, t}); }
     return out; };
   /* anden runde: arkitekttegninger tegner vægge som to streger med skravering imellem. Hullerne lukkes, og et stykke
      tæller kun som væg, hvis begge kanter er en gennemgående streg (det er tekst og møbler ikke) */
@@ -2954,14 +2954,17 @@ async function detectWalls(floor) {
     return ok >= .8 * (A1 - A0 + 1); };
   const lenOf = list => list.reduce((a, q) => a + q.b - q.a, 0);
   let segs = [...comps(mask(true), true), ...comps(mask(false), false)];
-  { const d0 = new Uint8Array(N); for (let i = 0; i < N; i++) d0[i] = gray[i] < 170 ? 1 : 0; let best = segs, bl = 1.6 * lenOf(segs);
+  { const d0 = new Uint8Array(N); for (let i = 0; i < N; i++) d0[i] = gray[i] < 170 ? 1 : 0; let best = segs, bl = 1.6 * lenOf(segs); const all = [];
     const box = (src, grow, r) => { const t = new Uint8Array(N), o = new Uint8Array(N);   /* lukning: udvid og krymp med en firkant på 2r+1 */
       for (let y = 0; y < H; y++) { let c = 0; const row = y * W; for (let x = -r; x < W + r; x++) { if (x + r < W && x + r >= 0) c += src[row + x + r]; if (x - r - 1 >= 0 && x - r - 1 < W) c -= src[row + x - r - 1]; if (x >= 0 && x < W) t[row + x] = grow ? (c > 0 ? 1 : 0) : (c === Math.min(W - 1, x + r) - Math.max(0, x - r) + 1 ? 1 : 0); } }
       for (let x = 0; x < W; x++) { let c = 0; for (let y = -r; y < H + r; y++) { if (y + r < H && y + r >= 0) c += t[(y + r) * W + x]; if (y - r - 1 >= 0 && y - r - 1 < H) c -= t[(y - r - 1) * W + x]; if (y >= 0 && y < H) o[y * W + x] = grow ? (c > 0 ? 1 : 0) : (c === Math.min(H - 1, y + r) - Math.max(0, y - r) + 1 ? 1 : 0); } }
       return o; };
     /* afstanden mellem de to streger kendes ikke, så flere størrelser prøves, og den der finder mest gennemgående væg vinder */
-    for (const r of [2, 3, 4, 5].map(k => Math.max(1, Math.round(k * W / 1700)))) { DK = box(box(d0, true, r), false, r); const s2 = [...comps(mask(true), true), ...comps(mask(false), false)]; DK = null; const l2 = lenOf(s2); if (l2 > bl) { bl = l2; best = s2; } }
-    segs = best; }
+    for (const r of [2, 3, 4, 5, 7].map(k => Math.max(1, Math.round(k * W / 1700)))) { DK = box(box(d0, true, r), false, r); all.push(...comps(mask(true), true), ...comps(mask(false), false)); DK = null; }
+    /* samlet fra alle størrelser: tynde indervægge findes med lille lukning, tykke ydervægge med stor; overlap fjernes */
+    all.sort((p, q) => (q.b - q.a) * q.t - (p.b - p.a) * p.t); const uni = [];   /* tykke bånd før deres to kantstreger, så en væg ikke tælles dobbelt */
+    for (const q of all) if (!uni.some(r => r.o === q.o && Math.abs(r.c - q.c) <= Math.max(r.t, q.t) / 2 + q.t / 2 + 2 && Math.min(r.b, q.b) - Math.max(r.a, q.a) >= .5 * (q.b - q.a))) uni.push(q);
+    if (lenOf(uni) > bl) best = uni; segs = best; }
   if (!segs.length) return {walls: [], thick: 0, thin: 0, win: 0, same: true, W, H};
   /* tykkelse: to grupper, hvis de tydeligt er forskellige */
   const ts = segs.map(q => q.t).sort((x, y) => x - y); let best = {gap: 0, at: 0}; for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > best.gap) best = {gap: ts[i] - ts[i - 1], at: (ts[i] + ts[i - 1]) / 2};
@@ -2983,13 +2986,97 @@ async function detectWalls(floor) {
         if (nx && nx.a <= cur.b) { cur.b = Math.max(cur.b, nx.b); continue; }
         res.push(cur); if (nx) cur = {...nx}; } }
   }
+  /* yder- eller indervæg ud fra placeringen: en væg, der vender ud mod det fri, er ydervæg. Det er mere pålideligt end stregtykkelsen */
+  const topoK = G => { let topo = false; const s4 = Math.max(1, Math.round(Math.max(W, H) / 500)), gw = Math.ceil(W / s4), gh = Math.ceil(H / s4), cv = document.createElement("canvas"); cv.width = gw; cv.height = gh; const x = cv.getContext("2d", {willReadFrequently: true});
+    x.strokeStyle = "#000"; x.lineCap = "round"; x.lineWidth = Math.max(2, gw * .01);   /* tykke streger lukker døråbninger, så huset bliver en lukket form */
+    for (const w of G) { x.beginPath(); x.moveTo(w.x1 / s4, w.y1 / s4); x.lineTo(w.x2 / s4, w.y2 / s4); x.stroke(); }
+    const px = x.getImageData(0, 0, gw, gh).data, blk0 = new Uint8Array(gw * gh), out = new Uint8Array(gw * gh), st = []; for (let i = 0; i < gw * gh; i++) blk0[i] = px[4 * i + 3] > 60 ? 1 : 0;
+    /* luk åbninger (døre og vinduer, der ikke blev fundet) op til ca. 4 % af tegningen, før det fri findes */
+    const rc = Math.max(3, Math.round(Math.max(gw, gh) * .05)), mm = (src, grow) => { const a = new Uint8Array(gw * gh), b = new Uint8Array(gw * gh);
+      for (let y = 0; y < gh; y++) { let c = 0; for (let k = 0; k < rc && k < gw; k++) c += src[y * gw + k]; for (let xx = 0; xx < gw; xx++) { if (xx + rc < gw) c += src[y * gw + xx + rc]; if (xx - rc - 1 >= 0) c -= src[y * gw + xx - rc - 1]; const n = Math.min(gw - 1, xx + rc) - Math.max(0, xx - rc) + 1; a[y * gw + xx] = grow ? (c > 0 ? 1 : 0) : (c === n ? 1 : 0); } }
+      for (let xx = 0; xx < gw; xx++) { let c = 0; for (let k = 0; k < rc && k < gh; k++) c += a[k * gw + xx]; for (let y = 0; y < gh; y++) { if (y + rc < gh) c += a[(y + rc) * gw + xx]; if (y - rc - 1 >= 0) c -= a[(y - rc - 1) * gw + xx]; const n = Math.min(gh - 1, y + rc) - Math.max(0, y - rc) + 1; b[y * gw + xx] = grow ? (c > 0 ? 1 : 0) : (c === n ? 1 : 0); } }
+      return b; }, blk = mm(mm(blk0, true), false);
+    for (let i = 0; i < gw; i++) for (const j of [i, (gh - 1) * gw + i]) if (!blk[j] && !out[j]) { out[j] = 1; st.push(j); }
+    for (let k = 0; k < gh; k++) for (const j of [k * gw, k * gw + gw - 1]) if (!blk[j] && !out[j]) { out[j] = 1; st.push(j); }
+    while (st.length) { const i = st.pop(), cx = i % gw; for (const j of [cx > 0 ? i - 1 : -1, cx < gw - 1 ? i + 1 : -1, i - gw, i + gw]) if (j >= 0 && j < gw * gh && !blk[j] && !out[j]) { out[j] = 1; st.push(j); } }
+    let bx0 = 1e9, by0 = 1e9, bx1 = 0, by1 = 0; for (const w of G) { bx0 = Math.min(bx0, w.x1, w.x2); bx1 = Math.max(bx1, w.x1, w.x2); by0 = Math.min(by0, w.y1, w.y2); by1 = Math.max(by1, w.y1, w.y2); }
+    let inn = 0, all = 0; for (let gy = Math.floor(by0 / s4); gy <= Math.min(gh - 1, by1 / s4); gy++) for (let gx = Math.floor(bx0 / s4); gx <= Math.min(gw - 1, bx1 / s4); gx++) { all++; if (!out[gy * gw + gx] && !blk[gy * gw + gx]) inn++; }
+    if (G.length >= 4 && inn >= .15 * all) { topo = true; const r = Math.ceil(x.lineWidth / 2) + 3;
+      for (const w of G) { if (w.k === "win") continue; const n = Math.max(2, Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1) / s4 / 2)); let hit = 0;
+        for (let k = 0; k <= n; k++) { const cx = Math.round((w.x1 + (w.x2 - w.x1) * k / n) / s4), cy = Math.round((w.y1 + (w.y2 - w.y1) * k / n) / s4); let o = false;
+          for (let dy = -r; dy <= r && !o; dy++) for (let dx = -r; dx <= r && !o; dx++) { const xx = cx + dx, yy = cy + dy; if (xx >= 0 && yy >= 0 && xx < gw && yy < gh && out[yy * gw + xx]) o = true; } if (o) hit++; }
+        w.k = hit >= .5 * (n + 1) ? "ex" : "in"; } }  return topo; };
+  /* først: hvilke vægge vender ud mod det fri (ydervægge)? Det styrer, hvor der ledes efter vinduer */
+  let topo = false;
+  { const tmp = res.map(q => q.o === "H" ? {q, k: q.k, t: q.t, x1: q.a, y1: q.c, x2: q.b, y2: q.c} : {q, k: q.k, t: q.t, x1: q.c, y1: q.a, x2: q.c, y2: q.b}); if (topoK(tmp)) { topo = true; tmp.forEach(w => { if (w.k !== "win") w.q.k = w.k; }); } }
+  /* vinduer i forlængelse af en væg: fra en vægende følges de tynde vinduesstreger, så længe de fortsætter på linje.
+     Det tæller kun, hvis stykket ender ved en anden væg eller en murpille, så mål- og hjælpelinjer ikke bliver til vinduer */
+  const g8 = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? gray[y * W + x] : 255, at2 = (q, u, v) => q.o === "H" ? g8(u, Math.round(v)) : g8(Math.round(v), u);
+  const inkAny = (q, u, v0, v1, lim) => { for (let v = Math.floor(v0); v <= Math.ceil(v1); v++) if (at2(q, u, v) < lim) return true; return false; };
+  const dbl = (q, u) => inkAny(q, u, q.c - q.t / 2 - 1, q.c - 1, 200) && inkAny(q, u, q.c + 1, q.c + q.t / 2 + 1, 200);   /* to parallelle streger */
+  const tight = (q, u) => inkAny(q, u, q.c - q.t / 2 - 1, q.c - q.t / 2 + 2, 200) && inkAny(q, u, q.c + q.t / 2 - 2, q.c + q.t / 2 + 1, 200);   /* streger præcis i væggens to kanter */
+  const winCol = (q, u) => q.k === "ex" || same ? dbl(q, u) || inkAny(q, u, q.c - 1, q.c + 1, 200) : tight(q, u);   /* indervægge: kun dobbeltstreg (glasvæg), så mållinjer ikke tæller */
+  const solidCol = (q, u) => { let n = 0, m = 0; for (let v = Math.round(q.c - q.t / 2 + 1); v <= Math.round(q.c + q.t / 2 - 1); v++) { m++; if (at2(q, u, v) < DARK + 30) n++; } return m && n >= .7 * m; };
+  const covered = (q, u) => res.some(r => r !== q && r.o === q.o && Math.abs(r.c - q.c) <= Math.max(r.t, q.t) / 2 + 2 && u >= r.a - 1 && u <= r.b + 1);
+  const across = (q, u) => res.some(r => r.o !== q.o && r.k !== "win" && Math.abs(r.c - u) <= r.t / 2 + 2 && q.c >= r.a - 3 && q.c <= r.b + 3);
+  const minWin = Math.max(8, L * .6), ext = [];
+  for (const q of res) { if (q.k === "win") continue;
+    for (const dir of [-1, 1]) { const st = dir < 0 ? q.a - 1 : q.b + 1; let u = st, miss = 0, last = st - dir, stop = false; const lim = (q.o === "H" ? W : H) - 1;
+      let nd = 0; for (; u >= 0 && u <= lim; u += dir) { if (covered(q, u) || across(q, u)) { stop = true; break; } if (winCol(q, u)) { last = u; miss = 0; if (dbl(q, u)) nd++; } else if (++miss > 3) break; }
+      if (!stop && nd >= .8 * Math.abs(last - st) && Math.abs(last - st) >= 2 * L && (q.k === "ex" || same)) stop = true;   /* lang dobbeltstreg i forlængelse af en ydervæg er et vindue */
+      if (!stop) for (let k = 0; k <= 3 && !stop; k++) stop = solidCol(q, last + dir * k) || inkAny(q, last + dir * k, q.c - q.t / 2, q.c + q.t / 2, DARK);
+      const lo = Math.min(st, last), hi = Math.max(st, last); if (stop && hi - lo >= minWin && Math.abs(last - st) < W * .45) ext.push({...q, a: dir < 0 ? (stop && covered(q, u) ? u : lo) : st - 1, b: dir < 0 ? q.a : (stop && covered(q, u) ? u : hi + 1), k: "win"}); } }
+  res.push(...ext);
+  /* murpiller midt i et vindue (det sorte mellem to ruder) bliver til væg i ydervæggens materiale */
+  for (let i = res.length - 1; i >= 0; i--) { const q = res[i]; if (q.k !== "win") continue; const ty = [];
+    for (let u = q.a; u <= q.b; u++) ty.push(solidCol(q, u));
+    const parts = []; let s0 = 0; for (let j = 1; j <= ty.length; j++) if (j === ty.length || ty[j] !== ty[s0]) { parts.push([q.a + s0, q.a + j - 1, ty[s0]]); s0 = j; }
+    const big = parts.filter(([a, b, d]) => d && b - a + 1 >= Math.max(3, q.t * .4)); if (!big.length) continue;
+    const kk = res.some(r => r.k === "ex") ? "ex" : "in", out = []; let cur = q.a;
+    for (const [a, b] of big) { if (a - cur >= 4) out.push({...q, a: cur, b: a, k: "win"}); out.push({...q, a: Math.max(q.a, a - 1), b: Math.min(q.b, b + 1), k: kk}); cur = b; }
+    if (q.b - cur >= 4) out.push({...q, a: cur, b: q.b, k: "win"});
+    res.splice(i, 1, ...out); }
   /* forbind hjørner: ender, der rammer en væg på tværs, trækkes ind til dens midterlinje */
   for (const q of res) for (const end of ["a", "b"]) { let bestP = null, bd = 1e9;
     for (const r of res) { if (r.o === q.o || r.k === "win") continue; const d = Math.abs(r.c - q[end]); if (d <= r.t / 2 + q.t + 3 && q.c >= r.a - q.t - 3 && q.c <= r.b + q.t + 3 && d < bd) { bd = d; bestP = r; } }
     if (bestP) q[end] = bestP.c; }
-  const walls = res.filter(q => q.b - q.a >= minT * 2).map(q => q.o === "H" ? {k: q.k, x1: q.a / W, y1: q.c / H, x2: q.b / W, y2: q.c / H} : {k: q.k, x1: q.c / W, y1: q.a / H, x2: q.c / W, y2: q.b / H})
+  const G = res.filter(q => q.b - q.a >= minT * 2 || q.k === "ex").map(q => q.o === "H" ? {k: q.k, t: q.t, x1: q.a, y1: q.c, x2: q.b, y2: q.c} : {k: q.k, t: q.t, x1: q.c, y1: q.a, x2: q.c, y2: q.b});
+  /* skrå vægge og ruder (karnap, skrå glasfacade): løse vægender forbindes, hvis der er streg hele vejen imellem */
+  { const segDist = (px, py, w) => { const vx = w.x2 - w.x1, vy = w.y2 - w.y1, l = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((px - w.x1) * vx + (py - w.y1) * vy) / l)); return Math.hypot(px - w.x1 - t * vx, py - w.y1 - t * vy); };
+    const ends = []; G.forEach((w, i) => { if (w.k === "win" && Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < minWin) return; for (const [x, y] of [[w.x1, w.y1], [w.x2, w.y2]]) if (!G.some((r, j) => j !== i && segDist(x, y, r) <= r.t / 2 + w.t / 2 + 3)) ends.push({x, y, i, t: w.t}); });
+    const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+    const pairs = []; for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) { const A = ends[i], B = ends[j]; if (A.i === B.i) continue; const d = Math.hypot(B.x - A.x, B.y - A.y); if (d < 4 || d > W * .2) continue; pairs.push([d, A, B]); }
+    pairs.sort((p, q) => p[0] - q[0]); const usedE = new Set(), add = [];
+    for (const [d, A, B] of pairs) { if (usedE.has(A) || usedE.has(B) || G[A.i].k === "in" || G[B.i].k === "in") continue;   /* kun ydervægge og ruder */ const n = Math.ceil(d), nx = -(B.y - A.y) / d, ny = (B.x - A.x) / d; let ink = 0, dark = 0;
+      for (let k = 0; k <= n; k++) { const x = A.x + (B.x - A.x) * k / n, y = A.y + (B.y - A.y) * k / n; let hit = false, dk = false; for (let v = -Math.max(2, Math.ceil(Math.min(A.t, B.t) / 2)); v <= Math.max(2, Math.ceil(Math.min(A.t, B.t) / 2)); v++) { const g = g8(Math.round(x + nx * v), Math.round(y + ny * v)); if (g < 200) hit = true; if (g < DARK + 30) dk = true; } if (hit) ink++; if (dk) dark++; }
+      const ang = Math.abs(Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI) % 90; if (ink < .8 * (n + 1) || ang < 30 || ang > 60) continue;   /* skrå vægge er næsten altid omkring 45° */
+      if (G.concat(add).some((r, j) => j !== A.i && j !== B.i && cross(A, B, {x: r.x1, y: r.y1}, {x: r.x2, y: r.y2}))) continue;
+      usedE.add(A); usedE.add(B); add.push({k: dark >= .85 * (n + 1) ? (G[A.i].k === "win" ? G[B.i].k : G[A.i].k) : "win", t: Math.min(A.t, B.t), x1: A.x, y1: A.y, x2: B.x, y2: B.y}); }
+    G.push(...add); }
+  /* løse småstykker (vask, skabe, møbler): grupper, der ikke hænger sammen med resten og tilsammen er korte, fjernes */
+  { const touch = (a, b) => { const d = (px, py, w) => { const vx = w.x2 - w.x1, vy = w.y2 - w.y1, l = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((px - w.x1) * vx + (py - w.y1) * vy) / l)); return Math.hypot(px - w.x1 - t * vx, py - w.y1 - t * vy); };
+      const tol = (a.t + b.t) / 2 + 3; return d(a.x1, a.y1, b) <= tol || d(a.x2, a.y2, b) <= tol || d(b.x1, b.y1, a) <= tol || d(b.x2, b.y2, a) <= tol; };
+    const grp = G.map((_, i) => i), f = i => grp[i] === i ? i : (grp[i] = f(grp[i]));
+    for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) if (f(i) !== f(j) && touch(G[i], G[j])) grp[f(i)] = f(j);
+    const tot = {}; G.forEach((w, i) => tot[f(i)] = (tot[f(i)] || 0) + Math.hypot(w.x2 - w.x1, w.y2 - w.y1)); const keepMin = Math.max(W, H) * .1;
+    const bb = {}; G.forEach((w, i) => { const k = f(i), b = bb[k] || (bb[k] = [1e9, 1e9, -1e9, -1e9]); b[0] = Math.min(b[0], w.x1, w.x2); b[1] = Math.min(b[1], w.y1, w.y2); b[2] = Math.max(b[2], w.x1, w.x2); b[3] = Math.max(b[3], w.y1, w.y2); });
+    const small = k => Math.max(bb[k][2] - bb[k][0], bb[k][3] - bb[k][1]) < Math.max(W, H) * .08;   /* en håndvask eller et skab, der står for sig selv */
+    for (let i = G.length - 1; i >= 0; i--) if (tot[f(i)] < keepMin || small(f(i))) G.splice(i, 1); }
+  if (topoK(G)) topo = true;
+  /* ruder mellem to indervægge skal være tegnet som glas (to streger i væggens kanter). Ellers er det en dør, og så er åbningen tom */
+  if (topo) for (let i = G.length - 1; i >= 0; i--) { const w = G[i]; if (w.k !== "win" || (w.x1 !== w.x2 && w.y1 !== w.y2)) continue; const hz = w.y1 === w.y2;
+    const nb = G.filter(r => r !== w && r.k !== "win" && Math.min(Math.hypot(r.x1 - w.x1, r.y1 - w.y1), Math.hypot(r.x2 - w.x1, r.y2 - w.y1), Math.hypot(r.x1 - w.x2, r.y1 - w.y2), Math.hypot(r.x2 - w.x2, r.y2 - w.y2)) <= r.t + 4);
+    const nr = Math.max(W, H) * .025, outerPar = G.some(r => r.k === "ex" && (hz ? r.y1 === r.y2 && Math.abs(r.y1 - w.y1) <= nr && Math.min(r.x1, r.x2) <= Math.max(w.x1, w.x2) && Math.max(r.x1, r.x2) >= Math.min(w.x1, w.x2) : r.x1 === r.x2 && Math.abs(r.x1 - w.x1) <= nr && Math.min(r.y1, r.y2) <= Math.max(w.y1, w.y2) && Math.max(r.y1, r.y2) >= Math.min(w.y1, w.y2)));
+    if (!nb.length || outerPar || nb.some(r => r.k === "ex")) continue; const q = {o: hz ? "H" : "V", c: hz ? w.y1 : w.x1, t: Math.max(...nb.map(r => r.t))}, a = Math.round(hz ? Math.min(w.x1, w.x2) : Math.min(w.y1, w.y2)), b = Math.round(hz ? Math.max(w.x1, w.x2) : Math.max(w.y1, w.y2));
+    let ok = 0; for (let u = a; u <= b; u++) if (tight(q, u)) ok++; if (ok < .8 * (b - a + 1)) G.splice(i, 1); }
+  /* dobbelt optegnet ydervæg (yder- og inderstreg): kun den yderste beholdes, så dæmpningen ikke tælles to gange */
+  if (topo) { const near = Math.max(W, H) * .025;
+    for (let i = G.length - 1; i >= 0; i--) { const w = G[i]; if (w.k !== "in") continue; const hz = w.y1 === w.y2, vt = w.x1 === w.x2; if (!hz && !vt) continue; const lo = hz ? Math.min(w.x1, w.x2) : Math.min(w.y1, w.y2), hi = hz ? Math.max(w.x1, w.x2) : Math.max(w.y1, w.y2);
+      const cov = G.filter(r => r.k === "ex" && (hz ? r.y1 === r.y2 && Math.abs(r.y1 - w.y1) <= near : r.x1 === r.x2 && Math.abs(r.x1 - w.x1) <= near)).reduce((acc, r) => acc + Math.max(0, Math.min(hi, hz ? Math.max(r.x1, r.x2) : Math.max(r.y1, r.y2)) - Math.max(lo, hz ? Math.min(r.x1, r.x2) : Math.min(r.y1, r.y2))), 0);
+      if (cov >= .7 * (hi - lo)) G.splice(i, 1); } }
+  const walls = G.filter(q => Math.hypot(q.x2 - q.x1, q.y2 - q.y1) >= minT * 2).map(q => ({k: q.k === "win" ? "win" : q.k, x1: q.x1 / W, y1: q.y1 / H, x2: q.x2 / W, y2: q.y2 / H}))
     .map(w => ({...w, x1: +w.x1.toFixed(4), y1: +w.y1.toFixed(4), x2: +w.x2.toFixed(4), y2: +w.y2.toFixed(4)}));
-  return {walls, thick: walls.filter(w => w.k === "ex").length, thin: walls.filter(w => w.k === "in").length, win: walls.filter(w => w.k === "win").length, same, W, H};
+  return {walls, thick: walls.filter(w => w.k === "ex").length, thin: walls.filter(w => w.k === "in").length, win: walls.filter(w => w.k === "win").length, same: same && !topo, W, H};
 }
 /* ---------- Valgfri UniFi-import ----------
    Henter access points, model, kanaler og antal klienter via UniFi's officielle API (API-nøgle). Intet sendes til controlleren.
