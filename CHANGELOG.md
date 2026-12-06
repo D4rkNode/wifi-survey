@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.18.0
+
+- **Room names are read from the drawing:** *Find rooms automatically* now reads the text on the floor plan (Stue, Køkken/alrum, Værelse, Bad, Gang, Garage ...) and fills in the names. Each name found also becomes its own room, so rooms that used to be merged are split correctly. Terrace and covered areas are left unticked. Rooms that already exist can get their names with *Read the names on the drawing* in the *Place automatically* dialog. Everything runs locally in the browser with Danish language data that comes with the program; nothing is sent anywhere. It works best on clean drawings with horizontal text; very small or underlined text may not be read.
+
 ## 1.17.0
 
 - **Place automatically thinks like an installer:** it finds the doors between rooms and prefers the hallway outside the doors to several rooms, and in large living rooms and kitchens a spot along the wall towards the bedrooms. Bedrooms and offices only get a point when it cannot be avoided; bathrooms, utility rooms, garages, sheds and carports never do. Garages and sheds count less towards the coverage goal. After placing, each point is moved around locally and a point is removed if the others reach the goal without it.

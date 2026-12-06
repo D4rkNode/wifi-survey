@@ -492,6 +492,12 @@ class Changelog(unittest.TestCase):
         self.assertTrue(all(v["items"] for v in vs))
 
 
+class OcrAssets(unittest.TestCase):
+    def test_ocr_files_are_bundled(self):
+        for f in wifi_diagnose.OCR_ASSETS:
+            self.assertTrue(os.path.getsize(os.path.join(wifi_diagnose.HERE, "assets", "ocr", f)) > 10000, f)
+
+
 class Brand(unittest.TestCase):
     def test_brand_roundtrip_and_validation(self):
         import tempfile, wifi_diagnose, probes
