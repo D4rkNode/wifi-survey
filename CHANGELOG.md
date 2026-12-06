@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.21.2
+
+- The default door width is now 0.7 m, which matches the doors on most house plans. 0.6 m and 0.7 m are added to the width list.
+
 ## 1.21.1
 
 - **Doors can be turned:** while pointing at a wall with the Door tool, move the mouse to one side of the wall to choose which way the door opens, and towards one end of the opening to choose the hinge side. The door stays in place while you do this. Placed doors show their door swing on the floor plan.
