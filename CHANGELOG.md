@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.19.1
+
+- **Doors:** a door arc with its leaf marks an opening. Doors inside the house stay open; a door in an outer wall gets the door material. Door frames and openings are no longer drawn as glass or brick.
+- **Thin inner walls** drawn as two thin parallel lines (common on architect drawings) are now found. A single line, such as a dimension line, is not a wall.
+- Glass is only placed in outer walls. Glass inside the house was almost always a door frame or a cabinet.
+
 ## 1.19.0
 
 - **Better wall and window detection:**
