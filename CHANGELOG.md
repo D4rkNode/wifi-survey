@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.21.1
+
+- **Doors can be turned:** while pointing at a wall with the Door tool, move the mouse to one side of the wall to choose which way the door opens, and towards one end of the opening to choose the hinge side. The door stays in place while you do this. Placed doors show their door swing on the floor plan.
+- The door symbol is a little smaller, and the default width is now 0.8 m.
+
 ## 1.21.0
 
 - **Shift draws straight lines:** holding Shift locks a wall to horizontal, vertical or 45°, as in drawing programs. Without Shift nearly straight lines are still straightened. Alt draws completely freely. The locked angle is shown next to the cursor.
