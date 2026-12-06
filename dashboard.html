@@ -2756,7 +2756,7 @@ function drawOverlay(ctx, cv, k, cur) {
     if (cur.kind === "end") { ctx.beginPath(); ctx.arc(X, Y, 7 * k, 0, 7); ctx.lineWidth = 2.2 * k; ctx.stroke(); }
     else if (cur.kind === "on") { ctx.lineWidth = 2.2 * k; ctx.strokeRect(X - 6 * k, Y - 6 * k, 12 * k, 12 * k); }
     else if (cur.kind === "align") { ctx.beginPath(); ctx.moveTo(X - 7 * k, Y); ctx.lineTo(X + 7 * k, Y); ctx.moveTo(X, Y - 7 * k); ctx.lineTo(X, Y + 7 * k); ctx.lineWidth = 2 * k; ctx.stroke(); }
-    if (cur.lock != null && M.wallStart) { const t = Math.round(((cur.lock % 360) + 360) % 180) + "°"; ctx.font = `600 ${11 * k}px system-ui`; const tw = ctx.measureText(t).width; ctx.fillStyle = "rgba(11,34,64,.82)"; ctx.fillRect(X + 10 * k, Y + 8 * k, tw + 10 * k, 17 * k); ctx.fillStyle = "#fff"; ctx.fillText(t, X + 15 * k, Y + 21 * k); }
+    if (cur.lock != null && M.wallStart) { const a = Math.round(((cur.lock % 180) + 180) % 180), t = (a > 90 ? 180 - a : a) + "°";   /* vinkel i forhold til vandret: 0, 45 eller 90, uanset hvilken vej man tegner */ ctx.font = `600 ${11 * k}px system-ui`; const tw = ctx.measureText(t).width; ctx.fillStyle = "rgba(11,34,64,.82)"; ctx.fillRect(X + 10 * k, Y + 8 * k, tw + 10 * k, 17 * k); ctx.fillStyle = "#fff"; ctx.fillText(t, X + 15 * k, Y + 21 * k); }
     ctx.restore(); }
   if (M.tool === "door" && cur && cur.door) { const d = cur.door, col = M.doorType === "open" ? "#16a34a" : MATS.dor.col; ctx.save();
     ctx.strokeStyle = col; ctx.lineWidth = 6 * k; ctx.globalAlpha = .85; if (M.doorType === "open") ctx.setLineDash([5 * k, 4 * k]);
