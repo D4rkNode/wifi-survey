@@ -4,5 +4,5 @@ New version: change VERSION below, describe what is new in CHANGELOG.md, and pus
 GitHub Actions then creates the tag (v + VERSION), builds the executables and publishes the release.
 REPO is the GitHub repository as "owner/name"; it is also set automatically when the executables are built.
 """
-VERSION = "1.19.1"
+VERSION = "1.20.0"
 REPO = "D4rkNode/wifi-survey"

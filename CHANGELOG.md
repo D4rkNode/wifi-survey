@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.20.0
+
+- **Wall and window detection measured against real tracings:** the settings of *Find walls automatically* were tuned against 20 floor plans traced by hand by an experienced user. On that set the overall score rose from 0.59 (1.19.1) to 0.65.
+- **Windows in architect drawings:** where an outer wall is drawn as an outer and an inner line, the band between them is checked. Hatched or filled means wall; an empty band with lines along the wall means window.
+- Lines on coloured areas (tiles, terraces) are no longer taken for thin walls.
+
 ## 1.19.1
 
 - **Doors:** a door arc with its leaf marks an opening. Doors inside the house stay open; a door in an outer wall gets the door material. Door frames and openings are no longer drawn as glass or brick.
