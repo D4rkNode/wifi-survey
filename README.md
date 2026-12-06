@@ -59,6 +59,10 @@ Requires Python 3.8+ and nothing else (no packages to install).
 
 The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-tab` to use an ordinary browser tab instead). Close the console window or press Ctrl+C to stop.
 
+## Floors
+
+Add a floor with **+ Etage** above the floor plan, rename it with **Omdøb**, and delete the selected floor with **Slet etage** (or right-click the floor tab). Deleting can be undone from the message that appears.
+
 ## Two ways to use it
 
 When you create a project, the overview asks what you want to do. You can switch at any time on the overview, and nothing is lost.
