@@ -59,6 +59,10 @@ Requires Python 3.8+ and nothing else (no packages to install).
 
 The program opens in its own window at `http://127.0.0.1:8765` (add `--browser-tab` to use an ordinary browser tab instead). Close the console window or press Ctrl+C to stop.
 
+## Search and shortcuts
+
+Press **Ctrl+K** (Mac: Cmd+K) or click **Search** at the top of the menu to jump to a room, access point, floor, project or page, or to run an action such as *Place automatically* or *Make PDF report*. Press **?** to see all keyboard shortcuts. Click the version number at the bottom of the menu to see what is new.
+
 ## Floors
 
 Add a floor with **+ Etage** above the floor plan, rename it with **Omdøb**, and delete the selected floor with **Slet etage** (or right-click the floor tab). Deleting can be undone from the message that appears.

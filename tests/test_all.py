@@ -483,6 +483,15 @@ class AppWindow(unittest.TestCase):
             self.assertIn("--app=http://127.0.0.1:1/?app=1", po.call_args[0][0])
 
 
+class Changelog(unittest.TestCase):
+    def test_reads_latest_versions(self):
+        import version
+        vs = wifi_diagnose.read_changelog()
+        self.assertTrue(vs)
+        self.assertEqual(vs[0]["v"], version.VERSION)
+        self.assertTrue(all(v["items"] for v in vs))
+
+
 class Brand(unittest.TestCase):
     def test_brand_roundtrip_and_validation(self):
         import tempfile, wifi_diagnose, probes

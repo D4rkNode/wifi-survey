@@ -152,6 +152,30 @@ def latest_release():
     return _LATEST["v"]
 
 
+def read_changelog(limit=15):
+    """De nyeste afsnit fra CHANGELOG.md som [{"v": "1.2.3", "items": [...]}]. Ligger i exe'en og ved siden af koden."""
+    for d in (HERE, os.path.dirname(os.path.abspath(__file__))):
+        f = os.path.join(d, "CHANGELOG.md")
+        if os.path.exists(f):
+            break
+    else:
+        return []
+    out, cur = [], None
+    with open(f, encoding="utf-8") as fh:
+        for line in fh:
+            m = re.match(r"^##\s+\[?([0-9][^\]\s]*)", line)
+            if m:
+                if len(out) >= limit:
+                    break
+                cur = {"v": m.group(1), "items": []}
+                out.append(cur)
+            elif cur is not None and line.startswith("- "):
+                cur["items"].append(line[2:].strip())
+            elif cur is not None and cur["items"] and line.startswith("  ") and line.strip():
+                cur["items"][-1] += " " + line.strip()
+    return out
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "WifiDiagnose"
 
@@ -227,6 +251,8 @@ class Handler(BaseHTTPRequestHandler):
                                                         {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                                         {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}).encode(),
                                   200, "application/manifest+json")
+            if u.path == "/api/changelog":
+                return self._send({"versions": read_changelog()})
             if u.path == "/api/version":
                 return self._send({"version": version.VERSION, "repo": version.REPO, "frozen": bool(getattr(sys, "frozen", False)),
                                    "data_dir": probes.DATA_DIR, "latest": None if q.get("check") == ["0"] else latest_release()})

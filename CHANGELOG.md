@@ -2,6 +2,15 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.16.0
+
+- **Search and do anything (Ctrl+K):** one search for rooms, access points, floors, projects, pages and actions such as *Place automatically*, *New survey* and *Make PDF report*. Also under *Search* at the top of the menu.
+- **Keyboard shortcuts:** press **?** to see all of them.
+- **What's new:** after an update the most important changes are shown once. Click the version number at the bottom of the menu to see all versions.
+- **Connection lost:** if the program stops (the console window is closed or the computer sleeps), a message says so and the page reconnects by itself. Nothing is lost.
+- **Devices:** select several devices and place them in a room or check their response time in one go. Empty pages show what to do next, and loading shows a skeleton instead of "Loading ...".
+- The installation plan and report steps on the overview turn green when the PDF or HTML file has been made.
+
 ## 1.15.0
 
 - New messages (toasts): they slide in from the side at the bottom right, above the zoom bar on the floor plan, and push older messages softly up. Each has a coloured icon, a short title with details underneath and a time bar that pauses while the mouse is over it. They can be swiped away.
