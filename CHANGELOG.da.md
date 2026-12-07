@@ -3,6 +3,13 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.25.2
+
+- Møbler i den klassiske tegnestil tegnes nu som skarpe sorte streger, der også er tydelige, når man zoomer ind.
+- *Start forfra* er nu en knap i den øverste bjælke på plantegningen, så man kan rydde tegningen på etagen uden at åbne rum-værktøjet. Møbler ryddes også, og det kan stadig fortrydes.
+- Blå infobeskeder er lettere at læse i mørkt tema.
+- I rumoversigten står rummets navn nu midt i rummet og flytter sig, hvis en dør eller trappe er i vejen.
+
 ## 1.25.1
 
 - Dialogen *Tegn huset selv* er bredere, så skabelonernes tekst fylder færre linjer og forhåndsbillederne af tegnestilene er større, og den får ikke længere en vandret rullebjælke.

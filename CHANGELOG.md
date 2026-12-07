@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.25.2
+
+- Furniture in the classic drawing style is now drawn as crisp black lines that stay sharp at any zoom level, instead of faint grey edges.
+- *Start over* is now a button in the top bar of the floor plan, so you can clear the drawing on the floor without opening the room tool. Furniture is cleared too, and it can still be undone.
+- Blue info messages are easier to read in the dark theme.
+- In the room overview, the room name now sits in the middle of the room and moves aside when a door or a staircase is in the way.
+
 ## 1.25.1
 
 - The *Draw the house yourself* dialog is wider, so the template texts fit on fewer lines and the style previews are bigger, and it no longer gets a horizontal scroll bar.
