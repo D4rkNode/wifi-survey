@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.21.4
+
+- **Right-click while drawing walls only stops the wall.** It no longer opens the material menu when the mouse is over another wall. To change the material of a finished wall, use *Edit wall* (E) and right-click the wall.
+
 ## 1.21.3
 
 - The angle shown while drawing a wall with Shift is now measured from horizontal (0°, 45° or 90°), so both diagonals show 45° instead of 45° and 135°.
