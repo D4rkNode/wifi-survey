@@ -26,8 +26,9 @@ More details under [Getting started](#getting-started).
 | ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
 | ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
-| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house as a model with solid walls, the heatmap as floor and access points marked on it | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
-| ![Report](docs/screenshots/report.png) **Report:** live preview of the current state, ready as PDF | |
+| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house as a 3D model with light and shadows, furniture, the heatmap as floor and access points marked on it | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
+| ![Report](docs/screenshots/report.png) **Report:** live preview of the current state, ready as PDF | ![Draw the house with furniture](docs/screenshots/draw-house-furniture.png) **Draw the house yourself:** rooms, doors, windows and furniture; fridges, cars and other items that weaken Wi-Fi count in the heatmap |
+| ![Furniture in 3D](docs/screenshots/furniture-3d.png) **Furniture in 3D:** detailed furniture with soft shadows, so the plan is easy to recognise for anyone | |
 
 ## Getting started
 
