@@ -1,0 +1,87 @@
+# Ændringslog (dansk)
+
+Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
+
+
+## 1.21.6
+
+- **Versionsnoterne er nu på dansk**, når programmet kører på dansk.
+- Kursiv tekst i versionsnoterne vises nu som almindelig kursiv i linjen og ikke som en blå boks.
+
+
+## 1.21.5
+
+- **Vægge er lettere at se på mørke tegninger:** mens et vægværktøj er valgt, bliver plantegningen gjort lidt lysere, så de tegnede vægge skiller sig ud fra tegningens egne streger. Beton vises nu i en dyb rød i stedet for næsten sort, som forsvandt på tegninger med mørke vægge.
+- *Find vægge automatisk* foreslår nu gasbeton (6 dB) til indervægge i stedet for beton, som passer til de fleste danske huse. Det kan stadig ændres, før det bruges.
+
+
+## 1.21.4
+
+- **Højreklik under tegning af vægge stopper kun væggen.** Det åbner ikke længere materialemenuen, når musen står over en anden væg. Materialet på en færdig væg skiftes med *Rediger væg* (E) og højreklik på væggen.
+
+
+## 1.21.3
+
+- Vinklen, der vises, når man tegner en væg med Shift, måles nu fra vandret (0°, 45° eller 90°), så begge diagonaler viser 45° i stedet for 45° og 135°.
+
+
+## 1.21.2
+
+- Standardbredden for døre er nu 0,7 m, som passer til dørene på de fleste husplaner. 0,6 m og 0,7 m er tilføjet til listen over bredder.
+
+
+## 1.21.1
+
+- **Døre kan vendes:** når du peger på en væg med Dør-værktøjet, flytter du musen til den ene side af væggen for at vælge, hvilken vej døren åbner, og mod den ene ende af åbningen for at vælge hængselssiden. Døren bliver stående, mens du gør det. Placerede døre viser deres dørsving på plantegningen.
+- Dørsymbolet er lidt mindre, og standardbredden er nu 0,8 m.
+
+
+## 1.21.0
+
+- **Shift tegner lige linjer:** hold Shift nede for at låse en væg til vandret, lodret eller 45°, som i tegneprogrammer. Uden Shift bliver næsten lige linjer stadig rettet ud. Alt tegner helt frit. Den låste vinkel vises ved musen.
+- **Tydeligere fastgørelse mellem vægge:** en væg fastgøres nu på en anden væg (T-samling) og ikke kun til dens hjørner, og den flugter vandret og lodret med andre vægges hjørner med en stiplet hjælpelinje. En lille markør viser, hvad den fastgøres til: cirkel for et hjørne, firkant for en væg, kryds for en hjælpelinje. Samme fastgørelse bruges, når man trækker i enden af en væg.
+- **Nyt Dør-værktøj (O):** klik på en væg for at skære en åbning og indsætte en lukket dør (3 dB) eller lade den stå som åben døråbning. Bredde 0,8-1,8 m. En forhåndsvisning med dørsving følger musen. Uden skala får døren en omtrentlig bredde.
+- Forhåndsvisningen af den væg, der tegnes, forsvinder ikke længere, når heatmappet tegnes om.
+
+
+## 1.20.0
+
+- **Væg- og vinduesgenkendelse målt mod rigtige optegninger:** indstillingerne i *Find vægge automatisk* er finjusteret mod 20 plantegninger, som en erfaren bruger har tegnet op i hånden. På det sæt steg den samlede score fra 0,59 (1.19.1) til 0,65.
+- **Vinduer i arkitekttegninger:** hvor en ydervæg er tegnet med en ydre og en indre streg, undersøges båndet imellem dem. Skraveret eller udfyldt betyder væg; et tomt bånd med streger langs væggen betyder vindue.
+- Streger på farvede flader (fliser, terrasser) bliver ikke længere taget for tynde vægge.
+
+
+## 1.19.1
+
+- **Døre:** en dørbue med dørblad markerer en åbning. Døre inde i huset forbliver åbne; en dør i en ydervæg får dørmaterialet. Dørkarme og åbninger tegnes ikke længere som glas eller mursten.
+- **Tynde indervægge**, der er tegnet som to tynde parallelle streger (almindeligt på arkitekttegninger), bliver nu fundet. En enkelt streg, f.eks. en målelinje, er ikke en væg.
+- Glas placeres kun i ydervægge. Glas inde i huset var næsten altid en dørkarm eller et skab.
+
+
+## 1.19.0
+
+- **Bedre genkendelse af vægge og vinduer:** vinduer, der fortsætter langs en ydervæg (lange glaspartier, vinduer ved siden af en dør), bliver fundet, og de mørke piller mellem ruderne bliver til væg i ydervæggens materiale. Skrå glasvægge og karnapper på ca. 45° bliver fundet. Yder- og indervægge skelnes nu efter placering (en væg ud mod det fri er en ydervæg) og ikke kun efter stregtykkelse. Vægge tegnet med to streger holdes som én væg, så dæmpningen ikke tælles to gange. Målelinjer, håndvaske, skabe og andre løse stumper bliver ikke længere til vægge. Døråbninger mellem indervægge forbliver åbne i stedet for at blive til vinduer.
+- Rumfinderen bruger de nye vægge, så rum bag vinduer og glasvægge bliver fundet oftere.
+
+
+## 1.18.0
+
+- **Rumnavne læses fra tegningen:** *Find rum automatisk* læser nu teksten på plantegningen (Stue, Køkken/alrum, Værelse, Bad, Gang, Garage ...) og udfylder navnene. Hvert fundet navn bliver også sit eget rum, så rum, der før blev slået sammen, deles korrekt. Terrasse og overdækkede arealer er ikke markeret. Rum, der allerede findes, kan få deres navne med *Læs navnene på tegningen* i dialogen *Placér automatisk*. Alt kører lokalt i browseren med dansk sprogdata, der følger med programmet; intet sendes nogen steder hen. Det virker bedst på rene tegninger med vandret tekst; meget lille eller understreget tekst bliver måske ikke læst.
+
+
+## 1.17.0
+
+- **Placér automatisk tænker som en installatør:** den finder dørene mellem rummene og foretrækker gangen uden for dørene til flere rum, og i store stuer og køkkener et sted langs væggen mod soveværelserne. Soveværelser og kontorer får kun et punkt, når det ikke kan undgås; badeværelser, bryggers, garager, skure og carporte får aldrig et. Garager og skure tæller mindre i dækningsmålet. Efter placeringen flyttes hvert punkt lidt rundt lokalt, og et punkt fjernes, hvis de andre når målet uden det.
+- **Terrasse gennem glasset:** en ny indstilling dækker også terrasse og have inden for afgrænsningen (med lavere vægt end indendørs) og foretrækker steder tæt på glasvægge og glasdøre.
+- **Navngiv rummene først:** hvis de fleste rum stadig hedder "Rum 1", "Rum 2" ..., siger dialogen det og har en knap til at navngive dem. Rumnavne kommer nu med forslag (Stue, Gang, Soveværelse, Bad, Garage ...).
+- **Væggenkendelse på arkitekttegninger:** vægge tegnet med to streger og skravering imellem bliver nu også fundet. Små billeder skaleres op ved import, så vægge, vinduer og rum kan findes.
+
+
+## 1.16.0
+
+- **Søg og gør alt (Ctrl+K):** én søgning efter rum, adgangspunkter, etager, projekter, sider og handlinger som *Placér automatisk*, *Ny opmåling* og *Lav PDF-rapport*. Findes også under *Søg* øverst i menuen.
+- **Tastaturgenveje:** tryk **?** for at se dem alle.
+- **Hvad er nyt:** efter en opdatering vises de vigtigste ændringer én gang. Klik på versionsnummeret nederst i menuen for at se alle versioner.
+- **Forbindelse tabt:** hvis programmet stopper (konsolvinduet lukkes, eller computeren går i dvale), vises en besked, og siden forbinder igen af sig selv. Intet går tabt.
+- **Enheder:** vælg flere enheder og placér dem i et rum eller tjek deres svartid på én gang. Tomme sider viser, hvad man skal gøre nu, og under indlæsning vises et skelet i stedet for "Indlæser ...".
+- Trinene installationsplan og rapport på oversigten bliver grønne, når PDF- eller HTML-filen er lavet.

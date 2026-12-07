@@ -154,10 +154,10 @@ def latest_release():
     return _LATEST["v"]
 
 
-def read_changelog(limit=15):
-    """De nyeste afsnit fra CHANGELOG.md som [{"v": "1.2.3", "items": [...]}]. Ligger i exe'en og ved siden af koden."""
+def _parse_changelog(name, limit):
+    """Afsnit fra en ændringslog som [{"v": "1.2.3", "items": [...]}]. Ligger i exe'en og ved siden af koden."""
     for d in (HERE, os.path.dirname(os.path.abspath(__file__))):
-        f = os.path.join(d, "CHANGELOG.md")
+        f = os.path.join(d, name)
         if os.path.exists(f):
             break
     else:
@@ -176,6 +176,15 @@ def read_changelog(limit=15):
             elif cur is not None and cur["items"] and line.startswith("  ") and line.strip():
                 cur["items"][-1] += " " + line.strip()
     return out
+
+
+def read_changelog(limit=15, lang="en"):
+    """De nyeste versioner. På dansk bruges CHANGELOG.da.md, og versioner der mangler der, får den engelske tekst (markeret en=True)."""
+    en = _parse_changelog("CHANGELOG.md", limit)
+    if lang != "da":
+        return en
+    da = {v["v"]: v["items"] for v in _parse_changelog("CHANGELOG.da.md", limit + 5) if v["items"]}
+    return [{"v": v["v"], "items": da[v["v"]]} if v["v"] in da else dict(v, en=True) for v in en]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -260,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
                                                         {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}).encode(),
                                   200, "application/manifest+json")
             if u.path == "/api/changelog":
-                return self._send({"versions": read_changelog()})
+                return self._send({"versions": read_changelog(lang=(q.get("lang") or ["en"])[0])})
             if u.path == "/api/version":
                 return self._send({"version": version.VERSION, "repo": version.REPO, "frozen": bool(getattr(sys, "frozen", False)),
                                    "data_dir": probes.DATA_DIR, "latest": None if q.get("check") == ["0"] else latest_release()})
