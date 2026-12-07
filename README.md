@@ -16,7 +16,7 @@ Get the program from the [latest release](https://github.com/D4rkNode/wifi-surve
 
 More details under [Getting started](#getting-started).
 
-**[Code signing policy](CODE_SIGNING.md)**: Windows releases are signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The policy also describes what the program sends over the network. Licensed under the [MIT License](LICENSE). Bundled third-party files: the Inter font (SIL OFL, `assets/Inter-OFL.txt`) and tesseract.js with Danish language data for reading room names (Apache-2.0, `assets/ocr/README.txt`).
+**[Code signing policy](CODE_SIGNING.md)**: Windows releases are signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The policy also describes what the program sends over the network. Licensed under the [MIT License](LICENSE). Bundled third-party files: the Inter font (SIL OFL, `assets/Inter-OFL.txt`) tesseract.js with Danish language data for reading room names (Apache-2.0, `assets/ocr/README.txt`), and Three.js for the 3D view (MIT, `assets/three/LICENSE-three.txt`) with furniture models adapted from [floorplan-3d](https://github.com/wy51ai/floorplan-3d) (MIT, `assets/three/LICENSE-floorplan-3d.txt`).
 
 ## Screenshots
 
@@ -98,6 +98,8 @@ The *Overblik* page shows the setup in six steps with progress, so a colleague c
 - **Doors (O):** choose door, double door, sliding door or doorway, point at a wall and click. Doors in outer walls count as closed (3 dB), doors inside the house as open (0 dB); doorways never weaken the signal. Click a door to flip it, mirror the hinge, switch open/closed, change type or width, drag it along the wall, or delete it (the wall closes again). Distances to the wall ends are shown.
 - **Windows (W) and stairs (S):** point at a wall and click. Windows can be energy glass or ordinary glass in widths from 0.6 to 3 m.
 - **Moving walls:** in *Edit wall (E)* one click selects the whole wall from corner to corner, including doors and windows; hold Shift to add or remove pieces. Drag to move them in one direction at a time (Alt for free); attached walls stretch along and rooms follow when their whole edge moves.
+- **Furniture (I):** a library of about 35 items drawn in a warm, lifelike style: beds, sofas, TV bench, wall-mounted TV, dining tables, kitchen, fridge, oven, bathroom, washing machine, desk, car and more. Click an item, then click the drawing; R rotates, Shift places several. Drag to move (it snaps against walls), and use the small toolbar to rotate, duplicate or delete. Items that weaken Wi-Fi (fridge 10 dB, car 8 dB, oven, metal shelving, aquarium, wall-mounted TV ...) count in the heatmap and in *Place automatically*; the dB value can be changed per item. Furniture also works on imported floor plans and is shown as real 3D models in the 3D view.
+- **Floors:** rooms get wood, tiles (bathroom, utility room), concrete (garage, shed) or stone (terrace) from their name; change it per room. Turn furniture and floors on or off under *Visning*.
 - **Start forfra** (start over) clears the drawing on the floor; Ctrl+Z undoes it.
 - **Dimensions** are drawn along the house, both in total and per room. Turn the grid and dimensions on or off under *Visning*, and add 5 m of space with *+5 m plads*.
 - The outline of the rooms becomes the boundary, so the heatmap stays inside the house.

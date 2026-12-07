@@ -2,6 +2,14 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.24.0
+
+- **Furniture:** a new *Furniture* tool (I) with about 35 items in a warm, lifelike style: beds, sofas, armchair, coffee table, rug, TV bench, wall-mounted TV, TV on a stand, bookcase, plants, wood stove, dining tables, kitchen counter and island, fridge, oven, dishwasher, bathroom, washing machine and dryer, desk, car, bicycle and more. Search the library, click an item and click the drawing. R rotates, Shift places several, and items snap against walls when dragged. A small toolbar by the selected item rotates, duplicates or deletes it.
+- **Furniture that weakens Wi-Fi counts:** fridge (10 dB), car (8 dB), oven, wood stove, metal shelving, aquarium (6 dB), washing machine, dishwasher (4 dB) and TVs (3 dB) are included in the heatmap and in *Place automatically*. They have a dashed outline, and the value can be changed per item. Ordinary furniture does not change the result.
+- **New 3D view:** 3D is now drawn with Three.js, with real light, soft shadows and detailed furniture models (beds with headboard, duvet and pillows, sofas with loose cushions, tables with chairs, kitchen with wall cabinets, car with wheels and lights). Walls stay light with shading and the material colour on top, and the heatmap, Wi-Fi points and names work as before. Everything is included in the program, so it works offline. Computers without WebGL automatically get the previous 3D view. Furniture models are adapted from floorplan-3d (MIT).
+- **Floors:** rooms you draw get wood, tiles (bathroom, utility room), concrete (garage, shed) or stone (terrace) from their name. The floor can be changed per room, and furniture and floors can be hidden under *View*.
+- While the furniture tool is active, the heatmap is toned down so you can see what you move. Fixed: moving a wall or opening a door now always updates the heatmap.
+
 ## 1.23.0
 
 - **Clearer doors:** a door is always drawn with its leaf and a solid swing arc, as on a floor plan; the symbol shows where the door is and which way it opens, not whether it stands open. Choose between door, double door, sliding door and doorway (a hole without a door) in the *Door* panel.

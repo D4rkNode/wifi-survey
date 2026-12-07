@@ -32,6 +32,7 @@ import version
 
 ASSETS = ("/assets/icon.svg", "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon.ico", "/assets/inter.woff2")
 # lokal tekstgenkendelse (læser rumnavne på plantegningen i browseren)
+THREE_ASSETS = ("three.module.min.js", "RoundedBoxGeometry.js", "RoomEnvironment.js", "furniture3d.js", "house3d.js")   # 3D-visningen (Three.js), indlæses først når 3D åbnes
 OCR_ASSETS = ("tesseract.min.js", "worker.min.js", "tesseract-core-simd-lstm.wasm.js", "dan.traineddata.gz")
 ASSET_TYPES = {"svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon", "woff2": "font/woff2", "js": "text/javascript", "gz": "application/octet-stream"}
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))   # i en exe ligger dashboard.html i den udpakkede mappe
@@ -248,6 +249,12 @@ class Handler(BaseHTTPRequestHandler):
                 with open(path, "rb") as f:
                     return self._send(f.read(), 200, ctype,
                                       {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"})
+            if u.path.startswith("/assets/three/") and u.path[14:] in THREE_ASSETS:
+                try:
+                    with open(os.path.join(HERE, "assets", "three", u.path[14:]), "rb") as f:
+                        return self._send(f.read(), 200, "text/javascript; charset=utf-8", {"Cache-Control": "max-age=3600"})
+                except OSError:
+                    return self._send({"error": "3D-filerne mangler"}, 404)
             if u.path.startswith("/assets/ocr/") and u.path[12:] in OCR_ASSETS:
                 try:
                     with open(os.path.join(HERE, "assets", "ocr", u.path[12:]), "rb") as f:

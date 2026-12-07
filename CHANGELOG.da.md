@@ -3,6 +3,14 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.24.0
+
+- **Møbler:** nyt værktøj *Møbler* (I) med ca. 35 ting i en varm, levende stil: senge, sofaer, lænestol, sofabord, tæppe, TV-bord, væghængt TV, TV på fod, reol, planter, brændeovn, spiseborde, køkkenrække og køkkenø, køleskab, komfur, opvaskemaskine, bad, vaskemaskine og tørretumbler, skrivebord, bil, cykel og mere. Søg i biblioteket, tryk på en ting og tryk på tegningen. R drejer, Shift sætter flere ind, og tingene lægger sig op ad væggen, når de trækkes. En lille værktøjslinje ved det valgte møbel drejer, kopierer eller sletter det.
+- **Møbler, der dæmper Wi-Fi, regnes med:** køleskab (10 dB), bil (8 dB), ovn, brændeovn, metalreol, akvarium (6 dB), vaskemaskine, opvaskemaskine (4 dB) og TV (3 dB) indgår i heatmappet og i *Placér automatisk*. De har en stiplet kant, og tallet kan ændres pr. ting. Almindelige møbler ændrer ikke resultatet.
+- **Ny 3D-visning:** 3D tegnes nu med Three.js, med rigtigt lys, bløde skygger og detaljerede møbler (senge med sengegavl, dyne og puder, sofaer med løse puder, borde med stole, køkken med overskabe, bil med hjul og lygter). Væggene er stadig lyse med skygge og materialets farve på toppen, og heatmap, Wi-Fi-punkter og navne virker som før. Alt ligger i programmet, så det virker uden internet. Computere uden WebGL får automatisk den hidtidige 3D-visning. Møbelmodellerne er tilpasset fra floorplan-3d (MIT).
+- **Gulve:** rum, du tegner, får trægulv, fliser (bad, bryggers), beton (garage, udhus) eller sten (terrasse) ud fra navnet. Gulvet kan ændres pr. rum, og møbler og gulve kan skjules under *Visning*.
+- Mens møbelværktøjet er valgt, tones heatmappet ned, så man kan se, hvad man flytter. Rettet: når en væg flyttes eller en dør åbnes, opdateres heatmappet nu altid.
+
 ## 1.23.0
 
 - **Tydeligere døre:** en dør tegnes altid med dørblad og en fuldt optrukket bue, som på en plantegning; symbolet viser, hvor døren er, og hvilken vej den slår op, ikke om den står åben. Vælg mellem dør, dobbeltdør, skydedør og døråbning (et hul uden dør) i panelet for *Dør*.
