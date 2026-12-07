@@ -73,6 +73,7 @@ When you create a project, the overview asks what you want to do. You can switch
 
 - **Plan a new setup:** no access points are up yet. Add the floor plan and walls, place the access points yourself or with *Place automatically*, and see the calculated coverage. *Check the plan* (in place of *Find the problems*) lists floors and rooms that do not meet the requirement, points on the same channel and missing scale or walls. The report becomes an **installation plan**: drawing, room, mounting, model, channel and distance to the nearest walls for each point, plus a shopping list. When the points are up, a *verification walk* measures the real coverage.
 - **Fix the current Wi-Fi:** the points are already up. Mark them on the floor plan, walk around and measure, find the problems and make the PDF report (the workflow below).
+- **Draw the house yourself:** no floor plan? Draw it in the app (see *Drawing a house* below), then plan or troubleshoot as above.
 
 ## Typical workflow
 
@@ -87,13 +88,29 @@ When you create a project, the overview asks what you want to do. You can switch
 
 The *Overblik* page shows the setup in six steps with progress, so a colleague can see what is missing.
 
+## Drawing a house
+
+*Tegn huset selv* (draw the house yourself) is on the overview and next to the floor plan import. You get a blank drawing with a grid in metres, so there is no scale step. Start blank or from a template (detached house, L-shaped house, terraced house), choose the size of the drawing area and the materials for outer and inner walls.
+
+- **Rooms (R):** drag a box from corner to corner, or click two corners. While drawing, the size and area are shown. You can also point and type the size, e.g. `4,5 x 3,2`, then press Enter. Rooms that touch share one wall, and walls facing outside become outer walls automatically; walls whose material you set by hand are left alone. Points snap to a 10 cm grid (5 to 50 cm under *Visning*) and to the corners of other walls.
+- **Change a room:** click inside it to change its name (with suggestions) and its width and depth. The room next to it follows along. *Slet rum* or Delete removes the room and the walls only it used.
+- **Walls (V):** type a length and press Enter while drawing to place a wall of exactly that length in the direction you are pointing.
+- **Doors (O), windows (W) and stairs (S):** point at a wall and click. Windows can be energy glass or ordinary glass in widths from 0.6 to 3 m.
+- **Moving walls:** in *Edit wall (E)* one click selects the whole wall from corner to corner, including doors and windows; hold Shift to add or remove pieces. Drag to move them in one direction at a time (Alt for free); attached walls stretch along and rooms follow when their whole edge moves.
+- **Start forfra** (start over) clears the drawing on the floor; Ctrl+Z undoes it.
+- **Dimensions** are drawn along the house, both in total and per room. Turn the grid and dimensions on or off under *Visning*, and add 5 m of space with *+5 m plads*.
+- The outline of the rooms becomes the boundary, so the heatmap stays inside the house.
+- **Tegning** downloads a clean drawing with rooms, areas and dimensions as a PNG.
+
+Everything else (heatmap, *Place automatically*, 3D, report) works as on an imported floor plan.
+
 ## The floor plan workspace
 
 - **One mode switch** at the top: *Opmål* (measure), *Planlæg* (plan) and *Rumoversigt* (room overview).
 - **The drawing fills the workspace.** Everything else floats on top of it, as in Ekahau: key figures and *Heatmap* download at the top, the options for the current tool in a panel on the right (close it with × to get more room), and the colour scale, layers, requirement and the *Visning* (view) menu at the bottom. *Visning* holds calibration, colour options, live signal, names, walls, boundary and *Skift plantegning* (change floor plan).
 - **Full screen** (*Fuldskærm*, or press F): hides the menu and puts the browser in real full screen, so the taskbar and window bars disappear too. Esc goes back.
 - **Tools float on the drawing** with their names shown (on screens narrower than 1500 px they start as icons only). Press « at the bottom of the bar for icons only; hover an icon to see its name and shortcut. If you start drawing walls or naming rooms by hand, a tip points to the automatic version.
-- **Shortcuts:** V draw wall, O door or doorway, E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, F full screen, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
+- **Shortcuts:** V draw wall, O door or doorway, W window, R room and S stairs (on a drawing made in the app), E edit wall, D delete wall, A access points, M measure point (in *Planlæg*: measure distance), L measure distance, K set scale, B boundary, N note, T name room, R walk route, X delete measurement point, H pan, F full screen, Esc cancel, + and - zoom, 0 fit to screen, Ctrl+Z undo.
 - **Zoom and pan:** the mouse wheel zooms where the pointer is. Pan by holding the space bar and dragging, with the middle mouse button, or with the hand tool. Trackpad: pinch to zoom, two fingers to pan. Tablet: pinch with two fingers.
 - **Access points:** names are hidden on the drawing and appear when you point at or select a point; tick *Vis navne på Wi-Fi-punkter* (show names) under *Visning* to show them all the time. The report always shows names. Hover for quick buttons, right-click for a menu (model, type, band, mounting, direction, duplicate, remove, delete). Press and drag to move. Drag the small arrow on directional models to rotate them.
 - **Walls:** select a wall to drag its ends or move it; connected walls follow at the corners. Right-click a wall to change material or delete it.

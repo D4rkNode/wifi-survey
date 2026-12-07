@@ -2,6 +2,25 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.22.0
+
+- **Draw the house yourself:** a third choice on the overview, and next to the floor plan import. You get a blank drawing with a grid in metres, so no scale step is needed. Start blank or from a template (detached house, L-shaped house, terraced house).
+- **Rooms as boxes (R):** drag a room from corner to corner, or point and type the size (`4,5 x 3,2` + Enter). Rooms that touch share one wall, and walls facing outside become outer walls automatically. Click a room to change its name, width and depth; the neighbouring room follows along.
+- **Windows (W) and stairs (S):** point at a wall to add a window of 0.6 to 3 m, and drag a box for stairs. The window tool also works on imported floor plans.
+- **Exact wall lengths:** while drawing a wall, type the length and press Enter.
+- **Drawn like a floor plan:** walls are filled in their material colour with a dark edge, windows as thin double lines, doors with their swing, rooms with name and area, and dimension lines along the house. The outline of the rooms becomes the boundary, so the heatmap stays inside the house.
+- **Glass and doors replace the wall:** a window, glass wall or door drawn with *Draw wall* on top of an existing wall now replaces that part of the wall instead of lying on top of it. Windows are drawn as thick as the wall they sit in.
+- Right-click or Esc cancels a room you have started. A drawing made in the app starts the *Plan a new setup* track, so the overview continues from there; you can switch on the overview. Everything is saved automatically.
+- **Move several walls at once:** in *Edit wall*, hold Shift and click walls to select them together, then drag one of them. On a drawing made in the app, one click selects the whole wall from corner to corner including its doors and windows. Walls move in one direction at a time (Alt for free), snap to the grid, and walls attached to the ends stretch along. Rooms follow when their whole edge is moved.
+- **Doors and windows keep clear of corners:** they stay half a wall thickness plus 5 cm away from walls meeting at the ends, so they no longer cut into the corner.
+- **Start over:** clears rooms, walls, doors, windows and stairs on the floor (Wi-Fi points and measurements stay). Ctrl+Z undoes it.
+- Short pieces between selected walls (e.g. at a T-junction) move along, so no stub is left behind. A move that would leave floor without a room is refused with an explanation. New rooms snap onto existing walls, so no thin gaps appear between rooms.
+- Several separate buildings (e.g. house and garage) are all inside the boundary. *Room overview* shows the drawn walls, and the report crops the drawing to the house.
+- A room dragged past the edge stops at the edge of the drawing area. Typed sizes make a new room where you point; they only resize the selected room when you point inside it.
+- Opening *Wi-Fi points* no longer creates an empty, unplaced main point; the first click on the map makes it.
+- **Drawing as an image:** *Tegning* downloads a clean floor plan with dimensions as a PNG.
+
+
 ## 1.21.7
 
 - Concrete walls are now light grey with a dark edge instead of deep red, which looked purple and was easy to mix up with plasterboard. The edge keeps them visible on both light and dark drawings.

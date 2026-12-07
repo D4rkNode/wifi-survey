@@ -3,6 +3,25 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.22.0
+
+- **Tegn huset selv:** et tredje valg på oversigten og ved siden af import af plantegning. Du får en tom tegning med gitter i meter, så der er intet skala-trin. Start tomt eller fra en skabelon (parcelhus, L-formet hus, rækkehus).
+- **Rum som kasser (R):** træk et rum op fra hjørne til hjørne, eller peg og skriv målene (`4,5 x 3,2` + Enter). Rum, der rører hinanden, deler én væg, og vægge ud mod det fri bliver ydervægge af sig selv. Tryk på et rum for at ændre navn, bredde og dybde; rummet ved siden af følger med.
+- **Vinduer (W) og trapper (S):** peg på en væg for at sætte et vindue på 0,6 til 3 m i, og træk en kasse op til en trappe. Vinduesværktøjet virker også på indlæste plantegninger.
+- **Præcise væglængder:** skriv længden, mens du tegner en væg, og tryk Enter.
+- **Tegnet som en plantegning:** vægge fyldt i materialets farve med mørk kant, vinduer som tynde dobbeltlinjer, døre med dørsving, rum med navn og areal, og mållinjer langs huset. Rummenes omrids bliver afgrænsningen, så heatmappet holdes inde i huset.
+- **Glas og døre erstatter væggen:** et vindue, en glasvæg eller en dør tegnet med *Tegn væg* oven på en eksisterende væg erstatter nu det stykke af væggen i stedet for at ligge ovenpå. Vinduer tegnes lige så tykke som væggen, de sidder i.
+- Højreklik eller Esc fortryder et rum, du er i gang med. En tegning lavet i programmet starter sporet *Planlæg ny opsætning*, så oversigten fortsætter derfra; du kan skifte på oversigten. Alt gemmes af sig selv.
+- **Flyt flere vægge på én gang:** hold Shift nede i *Rediger væg*, og tryk på væggene for at vælge dem samlet, og træk så i en af dem. På en tegning lavet i programmet vælger ét klik hele væggen fra hjørne til hjørne med døre og vinduer. Væggene flyttes i én retning ad gangen (Alt for frit), følger gitteret, og vægge, der hænger fast i enderne, strækkes med. Rum følger med, når hele deres kant flyttes.
+- **Døre og vinduer holder afstand til hjørner:** de holder en halv vægtykkelse plus 5 cm fra vægge, der støder til i enderne, så de ikke længere hakker i hjørnet.
+- **Start forfra:** rydder rum, vægge, døre, vinduer og trapper på etagen (Wi-Fi-punkter og målinger bliver). Ctrl+Z fortryder.
+- Korte stykker mellem valgte vægge (fx ved en T-samling) flyttes med, så der ikke efterlades en stump. En flytning, der ville efterlade gulv uden rum, afvises med en forklaring. Nye rum fastgøres til eksisterende vægge, så der ikke opstår smalle mellemrum mellem rummene.
+- Flere bygninger hver for sig (fx hus og garage) ligger alle inden for afgrænsningen. *Rumoversigt* viser de tegnede vægge, og rapporten beskærer tegningen til huset.
+- Et rum, der trækkes ud over kanten, stopper ved tegnefladens kant. Skrevne mål laver et nyt rum, hvor du peger; de ændrer kun det valgte rum, når du peger inde i det.
+- *Wi-Fi-punkter* opretter ikke længere et tomt, ikke-placeret hovedpunkt, når værktøjet åbnes; det første tryk på kortet laver det.
+- **Tegning som billede:** *Tegning* downloader en ren plantegning med mål som PNG.
+
+
 ## 1.21.7
 
 - Betonvægge er nu lysegrå med en mørk kant i stedet for dyb rød, som så lilla ud og var let at forveksle med gips. Kanten gør dem synlige på både lyse og mørke tegninger.
