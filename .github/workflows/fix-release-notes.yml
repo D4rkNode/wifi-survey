@@ -1,0 +1,36 @@
+# Engangsjob: fjerner linjen om SignPath-kodesignering fra teksten på de udgivelser, der allerede er lavet.
+# Kører én gang, når filen pushes (eller i hånden under Actions), og kan slettes bagefter.
+name: Fix old release notes
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/fix-release-notes.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Replace the SignPath line in every release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["REPO"]
+          new = "[Privacy and security](https://github.com/%s/blob/main/PRIVACY.md) · MIT License." % repo
+          rels = json.loads(subprocess.check_output(["gh", "api", "--paginate", "repos/%s/releases?per_page=100" % repo]))
+          done = 0
+          for r in rels:
+              body = r.get("body") or ""
+              if "SignPath" not in body:
+                  continue
+              body = "\n".join(new if "SignPath" in line else line for line in body.split("\n"))
+              with open("body.json", "w", encoding="utf-8") as f:
+                  json.dump({"body": body}, f)
+              subprocess.check_call(["gh", "api", "-X", "PATCH", "repos/%s/releases/%d" % (repo, r["id"]), "--input", "body.json", "--silent"])
+              print("fixed", r["tag_name"]); done += 1
+          print("releases fixed:", done)
+          PY
