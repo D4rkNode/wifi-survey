@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.25.0
+
+- **Classic drawing style:** a drawing you make yourself can now be shown as a black and white architect's drawing: black walls, thin windows, doors as arcs, dimensions in black and furniture as line drawings. Pick *Colours* or *Classic* with live previews when you start a drawing, and switch at any time under *View* (undo works). The Wi-Fi calculation is the same in both styles, and the heatmap can still be shown on top.
+- **Walls without a material yet:** choose *Not chosen yet* for outer or inner walls, for example for an extension still on the drawing board. Such walls are drawn hollow with a dashed centre line, are counted as an ordinary 8 dB wall, and the panel says how many walls still need a material.
+- **Drawing export** follows the chosen style, and room names get a white edge and shrink to fit small rooms, so they can be read on top of furniture.
+
 ## 1.24.2
 
 - **Drag furniture from the library:** drag an item from the list straight onto the drawing. Clicking an item and then clicking the drawing still works.

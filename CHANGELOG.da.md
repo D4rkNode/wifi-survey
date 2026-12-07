@@ -3,6 +3,12 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.25.0
+
+- **Klassisk tegnestil:** en tegning, du selv laver, kan nu vises som en sort/hvid arkitekttegning: sorte vægge, tynde vinduer, døre som buer, mål i sort og møbler som stregtegninger. Vælg *Farver* eller *Klassisk* med forhåndsbilleder, når du starter tegningen, og skift når som helst under *Visning* (fortryd virker). Wi-Fi-beregningen er den samme i begge stilarter, og heatmappet kan stadig vises ovenpå.
+- **Vægge uden materiale endnu:** vælg *Ikke valgt endnu* for ydervægge eller indervægge, fx til en tilbygning, der stadig er på tegnebrættet. Væggene tegnes hule med stiplet midterlinje, regnes som en almindelig væg på 8 dB, og panelet fortæller, hvor mange vægge der mangler materiale.
+- **Tegning som billede** følger den valgte stil, og rumnavne får en hvid kant og bliver mindre i små rum, så de kan læses oven på møbler.
+
 ## 1.24.2
 
 - **Træk møbler fra biblioteket:** træk et møbel fra listen direkte ud på tegningen. Det virker stadig også at trykke på møblet og så på tegningen.
