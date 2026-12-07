@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.21.5
+
+- **Walls are easier to see on dark drawings:** while a wall tool is active, the floor plan is faded slightly so the drawn walls stand out from the drawing's own lines. Concrete is now shown in a deep red instead of near-black, which disappeared on drawings with dark walls.
+- *Find walls automatically* now suggests aerated concrete (gasbeton, 6 dB) for inner walls instead of concrete, which matches most Danish houses. It can still be changed before applying.
+
 ## 1.21.4
 
 - **Right-click while drawing walls only stops the wall.** It no longer opens the material menu when the mouse is over another wall. To change the material of a finished wall, use *Edit wall* (E) and right-click the wall.

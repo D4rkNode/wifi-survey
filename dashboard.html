@@ -1896,7 +1896,7 @@ const M = {tbLabels: (() => { try { const v = localStorage.getItem("wd_tblabels"
   apPick: null, scalePts: [], busy: false, pending: null, status: "",
   live: true, active: null, mode: "meas", showRooms: true, req: "video", bin: false, contour: false, calib: true, undo: [], drag: null, noteEdit: null, notePos: null, mat: "mursten", wallStart: null, boundsDraft: [], useWalls: true, clip: true, leak: false, base: null};
 const MATS = {
-  beton: {name: "Beton", db: 12, col: "#374151", w: 4.4},
+  beton: {name: "Beton", db: 12, col: "#9d174d", w: 4.4},
   mursten: {name: "Mursten", db: 8, col: "#b45309", w: 3.8},
   gasbeton: {name: "Gasbeton", db: 6, col: "#64748b", w: 3.6},
   trae: {name: "Træ / let væg", db: 4, col: "#a16207", w: 3.2},
@@ -2256,7 +2256,10 @@ function renderMap(cv, floor, img, survey, opt) {
   /* Tegner alt oven på plantegningen. Kaldes igen for hvert billede, når heatmappet glider fra den gamle til den nye beregning. */
   const paint = (VA, AA, fast) => {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.filter = "none";
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); if (img) ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); if (img) ctx.drawImage(img, 0, 0, W, H);
+    /* mens man arbejder med vægge, tones tegningen ned, så de tegnede vægge kan skelnes fra tegningens egne streger */
+    if (img && opt.walls !== false && ["wall", "door", "wallsel", "wallerase"].includes(M.tool) && view === "map") { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(0, 0, W, H); }
+    ctx.restore();
     if (HM) paintHeat(ctx, W, H, k, HM, VA, AA, def, opt, clip ? B : null, fast);
     if (opt.walls !== false) drawWalls(ctx, W, H, k, plan);
     if (opt.dots !== false) for (const p of survey?.points || []) { const v = pointVal(p, def, opt.bssid); if (v == null) continue; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, 3.4 * k, 0, 7); ctx.fillStyle = "rgba(11,34,64,.82)"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3 * k; ctx.stroke(); }
@@ -3661,7 +3664,7 @@ Object.assign(A, {
     UF = null; save(); modal(""); M.tool = "ap"; const first = S.aps.find(a => a.mac && !(a.plan && a.plan.floor === M.floor)); if (first) M.apPick = first.id;
     toast(`${added} punkter tilføjet${upd ? ", " + upd + " opdateret" : ""}. Vælg et punkt, og tryk på tegningen, hvor det sidder.`, "ok", 6000); render(); },
   async "wall-det"() { if (!S.plans[M.floor]) return; const bz = busy("Leder efter vægge på tegningen ..."); await sleep(40);
-    try { const r = await detectWalls(M.floor); bz(); WDET = {...r, mat: {ex: "mursten", in: r.same ? "beton" : "beton", win: "energiglas", door: "dor"}}; wdetModal(); } catch (e) { bz("Kunne ikke finde vægge: " + e.message, "err"); } },
+    try { const r = await detectWalls(M.floor); bz(); WDET = {...r, mat: {ex: "mursten", in: "gasbeton", win: "energiglas", door: "dor"}};   /* indervægge i danske huse er oftest gasbeton */ wdetModal(); } catch (e) { bz("Kunne ikke finde vægge: " + e.message, "err"); } },
   "wdet-cancel"() { WDET = null; modal(""); wizAfter("walls"); },
   async "ocr-names"() {   /* giv rum uden navn det navn, der står i dem på tegningen */
     modal(""); const bz = busy("Læser rumnavnene på tegningen ..."); let L; try { L = await ocrPlan(M.floor); } catch (e) { bz(T("Rumnavnene kunne ikke læses:") + " " + e.message, "err"); return; }
