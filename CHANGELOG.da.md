@@ -3,6 +3,10 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.25.1
+
+- Dialogen *Tegn huset selv* er bredere, så skabelonernes tekst fylder færre linjer og forhåndsbillederne af tegnestilene er større, og den får ikke længere en vandret rullebjælke.
+
 ## 1.25.0
 
 - **Klassisk tegnestil:** en tegning, du selv laver, kan nu vises som en sort/hvid arkitekttegning: sorte vægge, tynde vinduer, døre som buer, mål i sort og møbler som stregtegninger. Vælg *Farver* eller *Klassisk* med forhåndsbilleder, når du starter tegningen, og skift når som helst under *Visning* (fortryd virker). Wi-Fi-beregningen er den samme i begge stilarter, og heatmappet kan stadig vises ovenpå.

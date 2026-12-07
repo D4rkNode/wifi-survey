@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.25.1
+
+- The *Draw the house yourself* dialog is wider, so the template texts fit on fewer lines and the style previews are bigger, and it no longer gets a horizontal scroll bar.
+
 ## 1.25.0
 
 - **Classic drawing style:** a drawing you make yourself can now be shown as a black and white architect's drawing: black walls, thin windows, doors as arcs, dimensions in black and furniture as line drawings. Pick *Colours* or *Classic* with live previews when you start a drawing, and switch at any time under *View* (undo works). The Wi-Fi calculation is the same in both styles, and the heatmap can still be shown on top.

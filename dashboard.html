@@ -119,7 +119,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 canvas{width:100%;height:170px;display:block;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
 .callout{border-radius:12px;padding:12px 14px;font-size:14px}.callout.good{background:var(--goodb);color:var(--goodt)}.callout.mid{background:var(--midb);color:var(--midt)}.callout.bad{background:var(--badb);color:var(--badt)}.callout.info{background:var(--accb);color:#174a9c}
 .modal-bg{position:fixed;inset:0;background:rgba(8,20,38,.55);display:grid;place-items:center;z-index:50;padding:16px}
-.modal{background:var(--card);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.modal{background:var(--card);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}.modal.wide{max-width:780px;overflow-x:hidden}
 .modal:has(#wdet_cv){max-width:860px}
 .dlg-bg{position:fixed;inset:0;background:rgba(8,20,38,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:300;padding:16px;animation:dlgf .14s ease-out}
 .dlg{background:var(--card);border-radius:20px;padding:26px 26px 22px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(8,20,38,.35);animation:dlgp .16s ease-out}
@@ -580,7 +580,7 @@ select.devroom.unset{border-style:dashed;color:var(--muted);background-color:tra
 .fps img{width:100%;aspect-ratio:6.4/3.8;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin-bottom:4px}.fps:hover{border-color:var(--acc)}.fps.on{border-color:var(--acc);background:var(--accb)}.fps:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fpseg{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fpseg>.small{margin-right:4px}.fpseg button{all:unset;cursor:pointer;padding:5px 11px;border-radius:8px;border:1px solid var(--line);font-size:13px;background:var(--card);color:var(--ink)}.fpseg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .fpunset{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:var(--surf2);border:1px dashed var(--line)}
-.fpgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:12px}.fpgrid2 label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.fpgrid2 input[type=text],.fpgrid2 select{font-size:15px}
+.fpgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-top:12px}.fpgrid2 label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.fpgrid2 input[type=text],.fpgrid2 select{font-size:15px}
 .fpsel{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
 .fpsel .fpfull{display:flex;flex-direction:column;gap:4px}.fpsel .fpfull input{width:100%;font-size:15px}.fpnames{gap:5px}.fpnames .chip{font-size:12px;padding:3px 9px}
 .fpdim{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fpdim label{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.fpin{display:flex;align-items:center;gap:5px}.fpin input{width:72px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -4164,11 +4164,12 @@ function fpNewDialog() {
    <div class="fpstyle" role="radiogroup" aria-label="${T("Tegnestil")}">${[["color", "Farver", "Materialer, trægulv og møbler i farver"], ["classic", "Klassisk", "Sort/hvid som en arkitekttegning"]].map(([k, n, d]) => `<button class="fps ${(M.fpStyle || "color") === k ? "on" : ""}" role="radio" aria-checked="${(M.fpStyle || "color") === k}" data-act="fp-style-pick" data-k="${k}"><img src="${fpStylePreview(k)}" alt=""><b>${T(n)}</b><span class="small muted">${T(d)}</span></button>`).join("")}</div>
    <div class="fpgrid2">
     <label>${T("Etage")}<input type="text" id="fp_floor" value="${esc(busyFl ? T("Ny etage") : T((fl && fl.name) || "Stueetage"))}"></label>
-    <label>${T("Tegneflade (bredde × dybde)")}<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" inputmode="decimal" id="fp_w" value="30" style="width:70px"> × <input type="text" inputmode="decimal" id="fp_h" value="20" style="width:70px"> m</span></label>
+    <label>${T("Tegneflade (bredde × dybde)")}<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" inputmode="decimal" id="fp_w" value="30" style="flex:1;min-width:0;width:auto"> × <input type="text" inputmode="decimal" id="fp_h" value="20" style="flex:1;min-width:0;width:auto"> m</span></label>
     <label>${T("Ydervægge")}<select id="fp_ex">${mo("mursten")}</select></label>
     <label>${T("Indervægge")}<select id="fp_in">${mo("gasbeton")}</select></label></div>
    ${busyFl ? `<p class="small muted" style="margin-top:10px">${esc(T("{} har allerede en tegning, så huset tegnes på en ny etage.").replace("{}", T(fl.name)))}</p>` : ""}
    <div class="row" style="margin-top:18px"><button class="btn pri" data-act="fp-create">${tic("fproom")} Start tegningen</button><button class="btn ghost" data-act="close-modal">Annuller</button></div>`);
+  $("#modal .modal").classList.add("wide");   /* bredere dialog: plads til skabelonernes tekst og tegnestilene */
 }
 function fpTplSvg(k) {
   const t = FP_TPL[k], R = t ? t.rooms : [], mx = Math.max(1, ...R.map(r => r[1] + r[3])), my = Math.max(1, ...R.map(r => r[2] + r[4])), s = Math.min(76 / mx, 44 / my);
