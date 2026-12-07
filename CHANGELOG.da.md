@@ -3,6 +3,13 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.23.0
+
+- **Tydeligere døre:** en dør tegnes altid med dørblad og en fuldt optrukket bue, som på en plantegning; symbolet viser, hvor døren er, og hvilken vej den slår op, ikke om den står åben. Vælg mellem dør, dobbeltdør, skydedør og døråbning (et hul uden dør) i panelet for *Dør*.
+- **Åben eller lukket af sig selv:** døre i ydervægge regnes som lukkede (3 dB), døre inde i huset som åbne (0 dB), og døråbninger dæmper aldrig signalet. Du kan ændre det på hver dør. Eksisterende døre regnes som før.
+- **Tryk på en dør for at ændre den:** en lille værktøjslinje ved døren vender den, spejler hængslet, skifter mellem åben og lukket eller sletter den (væggen lukkes igen). Afstandene til væggens ender vises, døren kan trækkes langs væggen, og type og bredde ændres i panelet. Virker også på indlæste plantegninger.
+
+
 ## 1.22.0
 
 - **Tegn huset selv:** et tredje valg på oversigten og ved siden af import af plantegning. Du får en tom tegning med gitter i meter, så der er intet skala-trin. Start tomt eller fra en skabelon (parcelhus, L-formet hus, rækkehus).

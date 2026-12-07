@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.23.0
+
+- **Clearer doors:** a door is always drawn with its leaf and a solid swing arc, as on a floor plan; the symbol shows where the door is and which way it opens, not whether it stands open. Choose between door, double door, sliding door and doorway (a hole without a door) in the *Door* panel.
+- **Open or closed is worked out for you:** doors in outer walls count as closed (3 dB), doors inside the house as open (0 dB), and doorways never weaken the signal. You can change it on each door. Existing doors count as before.
+- **Click a door to change it:** a small toolbar by the door flips it, mirrors the hinge, switches between open and closed, or deletes it (the wall is closed again). The distances to the ends of the wall are shown, the door can be dragged along the wall, and type and width can be changed in the panel. Works on imported floor plans too.
+
+
 ## 1.22.0
 
 - **Draw the house yourself:** a third choice on the overview, and next to the floor plan import. You get a blank drawing with a grid in metres, so no scale step is needed. Start blank or from a template (detached house, L-shaped house, terraced house).
