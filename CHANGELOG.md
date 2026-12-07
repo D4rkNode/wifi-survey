@@ -2,6 +2,13 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.24.2
+
+- **Drag furniture from the library:** drag an item from the list straight onto the drawing. Clicking an item and then clicking the drawing still works.
+- **Rugs keep their colours** on top of the heatmap like the other furniture, in 2D and 3D.
+- **Dark theme:** the furniture library no longer has a white background.
+- **Narrow menu:** the search button only shows its icon when the side menu is collapsed.
+
 ## 1.24.1
 
 - **Furniture keeps its colours:** furniture is now drawn on top of the heatmap instead of under it (rugs stay under it).

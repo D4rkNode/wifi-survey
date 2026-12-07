@@ -3,6 +3,13 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.24.2
+
+- **Træk møbler fra biblioteket:** træk et møbel fra listen direkte ud på tegningen. Det virker stadig også at trykke på møblet og så på tegningen.
+- **Tæpper beholder deres farver** oven på heatmappet ligesom de andre møbler, i 2D og 3D.
+- **Mørkt tema:** møbelbiblioteket har ikke længere hvid baggrund.
+- **Smal menu:** søgeknappen viser kun sit ikon, når sidemenuen er klappet sammen.
+
 ## 1.24.1
 
 - **Møblerne beholder deres farver:** møbler tegnes nu oven på heatmappet i stedet for under det (tæpper ligger stadig under).

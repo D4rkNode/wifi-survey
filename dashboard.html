@@ -573,7 +573,8 @@ select.devroom.unset{border-style:dashed;color:var(--muted);background-color:tra
 .fpt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);transition:border-color .15s,background .15s}
 .fpt svg{color:var(--muted);margin-bottom:4px}.fpt:hover{border-color:var(--acc)}.fpt.on{border-color:var(--acc);background:var(--accb)}.fpt.on svg{color:var(--acc)}.fpt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fsearch{width:100%;margin:2px 0 8px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}.fsearch:focus{outline:2px solid rgba(47,124,246,.35);border-color:#2f7cf6}.flib{display:flex;flex-direction:column;gap:10px;max-height:min(46vh,420px);overflow:auto;padding-right:2px}.fgrp .vlbl{margin-bottom:5px}
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font:inherit;font-size:11.5px;line-height:1.2;color:var(--ink);text-align:center;transition:border-color .15s,background .15s}
+.fghost{position:fixed;left:0;top:0;width:64px;height:44px;object-fit:contain;pointer-events:none;z-index:80;opacity:.9;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}body.fdragging,body.fdragging *{cursor:grabbing!important;user-select:none}.fcard{touch-action:none}
+.flgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font:inherit;font-size:11.5px;line-height:1.2;color:var(--ink);text-align:center;transition:border-color .15s,background .15s}
 .fcard:hover{border-color:#9db8e8;background:#f6f9ff}.fcard.on{border-color:#2f7cf6;background:#eaf2ff;box-shadow:0 0 0 2px rgba(47,124,246,.18)}.fcard img{width:64px;height:42px;object-fit:contain}body.dark .fcard:hover{background:var(--surf2)}body.dark .fcard.on{background:#16305a}body.dark .fcard .fdb{background:#3a2a10;color:#f5c97a}.fcard .fdb{position:absolute;top:3px;right:3px;font-style:normal;font-size:9.5px;font-weight:700;color:#8a5a12;background:#fdf1dc;border-radius:6px;padding:1px 4px}
 .fpgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:12px}.fpgrid2 label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.fpgrid2 input[type=text],.fpgrid2 select{font-size:15px}
 .fpsel{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}
@@ -610,7 +611,7 @@ body.dark .tst{background:#1a2538;color:#e6edf6;box-shadow:0 14px 34px -10px rgb
 .sbsearch{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:2px 12px 8px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#b8c7dd;cursor:pointer;font-size:14px;transition:background .15s}
 .sbsearch:hover{background:rgba(255,255,255,.12);color:#fff}.sbsearch:focus-visible{outline:2px solid var(--acc)}.sbsearch .sp{flex:1}.sbsearch .kbd{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#cbd6e6}
 .sbs-i{display:grid;place-items:center}
-body.side-min .sbsearch{justify-content:center;padding:9px 0;margin:2px 8px 8px}
+body.side-min .sbsearch{justify-content:center;padding:9px 0;margin:2px 8px 8px}body.side-min .sbsearch .nt{display:none}
 .kbd{display:inline-block;font:600 11px/1 InterW,system-ui;border:1px solid #d5deea;border-bottom-width:2px;border-radius:6px;padding:4px 6px;color:#5a6a80;background:#fff;white-space:nowrap}
 body.dark .kbd{background:#223049;border-color:#33455f;color:#c2cfe0}
 .pal-bg{position:fixed;inset:0;z-index:900;background:rgba(9,19,36,.42);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:pfade .14s ease-out}
@@ -2295,9 +2296,8 @@ function renderMap(cv, floor, img, survey, opt) {
     if (img && opt.walls !== false && ["wall", "door", "wallsel", "wallerase"].includes(M.tool) && view === "map") { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
     if (fpOn(plan)) fpGrid(ctx, W, H, k, plan, floor, opt.fp && M.fpGrid !== false, !!HM);
-    drawFurn(ctx, W, H, k, plan, opt.fp ? undefined : false, opt.furnOnly || ["rug"]);
     if (HM) paintHeat(ctx, W, H, k, HM, VA, AA, def, opt, clip ? B : null, fast);
-    if (!opt.furnOnly) drawFurn(ctx, W, H, k, plan, opt.fp ? undefined : false, null, ["rug"]);   /* møblerne beholder deres farver oven på heatmappet */
+    drawFurn(ctx, W, H, k, plan, opt.fp ? undefined : false, opt.furnOnly || null);   /* møbler og tæpper beholder deres farver oven på heatmappet */
     if (opt.walls !== false) drawWalls(ctx, W, H, k, plan);
     if (fpOn(plan)) { fpDrawItems(ctx, W, H, k, plan); if (opt.fp && M.fpDims !== false) fpDims(ctx, W, H, k, plan, floor, M.tool === "fproom" ? M.fpSel : null); }
     if (opt.dots !== false) for (const p of survey?.points || []) { const v = pointVal(p, def, opt.bssid); if (v == null) continue; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, 3.4 * k, 0, 7); ctx.fillStyle = "rgba(11,34,64,.82)"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3 * k; ctx.stroke(); }
@@ -4875,7 +4875,7 @@ function furnPanel(pl) {
     <label class="small">${T("Drejning")}<span class="fpin"><input type="text" inputmode="numeric" data-ff="rot" value="${Math.round(it.rot || 0)}"> °</span></label><label class="small" data-tip="${esc(T("Hvor meget tingen dæmper Wi-Fi, når signalet går igennem den. Et skøn; 0 for almindelige møbler."))}">${T("Dæmpning")}<span class="fpin"><input type="text" inputmode="numeric" data-ff="db" value="${it.db || 0}"> dB</span></label></div>
     <div class="row"><button class="btn sm ghost danger" data-act="furn-del">${T("Slet")}</button><span class="sp"></span><button class="btn sm ghost" data-act="furn-desel">${T("Færdig")}</button></div></div><div class="sep"></div>` : "";
   const groups = FURN.map(([g, list]) => { const l = list.filter(([k, n]) => !q || T(n).toLowerCase().includes(q.toLowerCase()) || n.toLowerCase().includes(q.toLowerCase())); if (!l.length) return "";
-    return `<div class="fgrp"><div class="vlbl">${esc(T(g))}</div><div class="fgrid">${l.map(([k, n, w, h, db]) => `<button class="fcard ${M.furnPick === k ? "on" : ""}" data-act="furn-pick" data-k="${k}" data-tip="${esc(T(n))} · ${fmtN(w, 1)} × ${fmtN(h, 1)} m${db ? " · " + db + " dB" : ""}"><img src="${furnPreview(k)}" alt=""><span>${esc(T(n))}</span>${db ? `<i class="fdb">${db} dB</i>` : ""}</button>`).join("")}</div></div>`; }).join("");
+    return `<div class="fgrp"><div class="vlbl">${esc(T(g))}</div><div class="flgrid">${l.map(([k, n, w, h, db]) => `<button class="fcard ${M.furnPick === k ? "on" : ""}" data-act="furn-pick" data-k="${k}" data-tip="${esc(T(n))} · ${fmtN(w, 1)} × ${fmtN(h, 1)} m${db ? " · " + db + " dB" : ""}"><img src="${furnPreview(k)}" alt="" draggable="false"><span>${esc(T(n))}</span>${db ? `<i class="fdb">${db} dB</i>` : ""}</button>`).join("")}</div></div>`; }).join("");
   return `<div class="sep"></div>${sel}<input type="search" class="fsearch" data-ff="q" placeholder="${esc(T("Søg møbel, fx seng eller TV"))}" value="${esc(q)}" aria-label="${esc(T("Søg møbel"))}"><div class="flib">${groups || `<div class="small muted">${T("Intet møbel med det navn.")}</div>`}</div>`;
 }
 document.addEventListener("input", e => { const el = e.target.closest && e.target.closest("[data-ff=q]"); if (!el || view !== "map") return; M.furnQ = el.value; const lib = document.querySelector(".flib"); if (lib) { const tmp = document.createElement("div"); tmp.innerHTML = furnPanel(S.plans[M.floor]); const nl = tmp.querySelector(".flib"); if (nl) lib.innerHTML = nl.innerHTML; } });
@@ -4891,8 +4891,25 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (M.furnPick || it)) { e.preventDefault(); e.stopImmediatePropagation(); M.furnPick = null; M.selItem = null; setStatus(""); render(); return; }
   if ((e.key === "Delete" || e.key === "Backspace") && it) { e.preventDefault(); A["furn-del"](); }
 }, true);
+document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(".fcard")) e.preventDefault(); }, true);   /* browserens egen billed-træk må ikke stjæle trækket */
+/* Træk et møbel fra listen ud på tegningen. Et almindeligt tryk vælger det stadig, så man kan sætte det ind med et tryk på tegningen. */
+let FDRAG = null;
+document.addEventListener("pointerdown", e => { const c = e.button === 0 && e.target.closest && e.target.closest(".fcard[data-k]"); if (!c || view !== "map") return; FDRAG = {k: c.dataset.k, x: e.clientX, y: e.clientY, on: false}; }, true);
+document.addEventListener("pointermove", e => {
+  const d = FDRAG; if (!d) return; if (e.buttons === 0) { FDRAG = null; return; }
+  if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; d.on = true; M.furnPick = d.k; M.selItem = null; M.furnRot = 0; M.furnRotSet = false; document.body.classList.add("fdragging");
+    d.ghost = Object.assign(document.createElement("img"), {src: furnPreview(d.k), className: "fghost", alt: ""}); document.body.appendChild(d.ghost); }
+  e.preventDefault(); const cv = [...document.querySelectorAll("#mapstage canvas")].pop(), r = cv && cv.getBoundingClientRect(), over = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && !e.target.closest(".ovp,.tbar,.zbar");
+  d.ghost.style.display = over ? "none" : "block"; d.ghost.style.transform = `translate(${e.clientX - 32}px,${e.clientY - 22}px)`; d.over = over;
+  if (over) { M.lastCur = {x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height}; fpRedraw(); } else if (M.lastCur) { M.lastCur = null; fpRedraw(); }
+}, {passive: false});
+document.addEventListener("pointerup", e => {
+  const d = FDRAG; FDRAG = null; if (!d || !d.on) return; if (d.ghost) d.ghost.remove(); document.body.classList.remove("fdragging"); M.furnDragEnd = Date.now();
+  const cv = [...document.querySelectorAll("#mapstage canvas")].pop(); if (d.over && cv) { const r = cv.getBoundingClientRect(); furnDown({altKey: e.altKey, shiftKey: false, clientX: e.clientX, clientY: e.clientY}, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }
+  else { M.furnPick = null; M.lastCur = null; render(); }
+}, true);
 Object.assign(A, {
-  "furn-pick"(el) { const k = el.dataset.k; M.furnPick = M.furnPick === k ? null : k; M.selItem = null; M.furnRot = 0; M.furnRotSet = false; setStatus(M.furnPick ? T("Tryk på tegningen for at sætte {} ind. R drejer, hold Shift for at sætte flere, Esc fortryder.").replace("{}", T(FMAP[k].n)) : ""); render(); },
+  "furn-pick"(el) { if (M.furnDragEnd && Date.now() - M.furnDragEnd < 250) return; const k = el.dataset.k; M.furnPick = M.furnPick === k ? null : k; M.selItem = null; M.furnRot = 0; M.furnRotSet = false; setStatus(M.furnPick ? T("Tryk på tegningen for at sætte {} ind. R drejer, hold Shift for at sætte flere, Esc fortryder.").replace("{}", T(FMAP[k].n)) : ""); render(); },
   "furn-rot"() { const it = selFurn(); if (!it) return; furnEdit(pl => { it.rot = ((Math.round((it.rot || 0) / 90) * 90 + 90) % 360); it.rotFix = true; furnSnap(pl, it, false); }, "drejet møbel"); },
   "furn-rotl"() { const it = selFurn(); if (!it) return; furnEdit(pl => { it.rot = ((Math.round((it.rot || 0) / 90) * 90 + 270) % 360); it.rotFix = true; furnSnap(pl, it, false); }, "drejet møbel"); },
   "furn-wall"() { const it = selFurn(); if (!it) return; furnEdit(pl => { delete it.rotFix; furnSnap(pl, it, false, true); }, "møbel mod væg"); },
