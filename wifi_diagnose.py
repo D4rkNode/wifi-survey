@@ -414,7 +414,8 @@ def app_browsers():
             if base:
                 c += [os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
                       os.path.join(base, "Google", "Chrome", "Application", "chrome.exe")]
-        return [x for x in c if os.path.isfile(x)]
+        c = [x for x in c if os.path.isfile(x)]
+        return sorted(c, key=lambda x: 0 if x.lower().endswith("chrome.exe") else 1)   # Chrome først, hvis den er installeret; ellers Edge, som altid findes
     if sys.platform == "darwin":
         c = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]

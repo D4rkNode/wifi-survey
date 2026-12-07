@@ -2,6 +2,16 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.24.1
+
+- **Furniture keeps its colours:** furniture is now drawn on top of the heatmap instead of under it (rugs stay under it).
+- **Turns to the wall by itself:** beds, sofas, TVs, cabinets, kitchen and appliances turn their back to the nearest wall when placed or dragged close to it, and sit flush against it. Also works on imported floor plans with slightly crooked walls. An item you have rotated yourself keeps its direction.
+- **Rotation handle:** a selected item has a round arrow above it; drag it to rotate (snaps every 15° and exactly to 90°, hold Shift for free rotation). The angle is shown while rotating.
+- **Right-click a piece of furniture** for rotate, turn towards the wall, duplicate and delete, instead of the room menu.
+- **Clearer cursor:** a hand over furniture, a grabbing hand while moving and a rotate arrow on the handle, instead of a cross.
+- The furniture toolbar is placed on the other side of the item than the rotation handle, so the handle is never hidden, and it is hidden in 3D.
+- On Windows the program opens in Chrome when it is installed, otherwise in Edge (both work the same).
+
 ## 1.24.0
 
 - **Furniture:** a new *Furniture* tool (I) with about 35 items in a warm, lifelike style: beds, sofas, armchair, coffee table, rug, TV bench, wall-mounted TV, TV on a stand, bookcase, plants, wood stove, dining tables, kitchen counter and island, fridge, oven, dishwasher, bathroom, washing machine and dryer, desk, car, bicycle and more. Search the library, click an item and click the drawing. R rotates, Shift places several, and items snap against walls when dragged. A small toolbar by the selected item rotates, duplicates or deletes it.

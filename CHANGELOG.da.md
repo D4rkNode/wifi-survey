@@ -3,6 +3,16 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.24.1
+
+- **Møblerne beholder deres farver:** møbler tegnes nu oven på heatmappet i stedet for under det (tæpper ligger stadig under).
+- **Vender sig selv mod væggen:** senge, sofaer, TV, skabe, køkken og hvidevarer vender ryggen mod den nærmeste væg og lægger sig helt op ad den, når de sættes ind eller trækkes tæt på. Virker også på indlæste plantegninger med lidt skæve vægge. Et møbel, du selv har drejet, beholder sin retning.
+- **Drejehåndtag:** et valgt møbel har en rund pil over sig; træk i den for at dreje (fanger hver 15° og præcis 90°, hold Shift for frit). Vinklen vises, mens du drejer.
+- **Højreklik på et møbel** giver drej, vend mod væg, kopiér og slet i stedet for rummets menu.
+- **Tydeligere markør:** en hånd over møbler, en lukket hånd mens de flyttes og en drejepil på håndtaget i stedet for et kryds.
+- Møblets værktøjslinje lægger sig på den modsatte side af drejehåndtaget, så håndtaget aldrig skjules, og den skjules i 3D.
+- På Windows åbner programmet i Chrome, hvis den er installeret, ellers i Edge (de virker ens).
+
 ## 1.24.0
 
 - **Møbler:** nyt værktøj *Møbler* (I) med ca. 35 ting i en varm, levende stil: senge, sofaer, lænestol, sofabord, tæppe, TV-bord, væghængt TV, TV på fod, reol, planter, brændeovn, spiseborde, køkkenrække og køkkenø, køleskab, komfur, opvaskemaskine, bad, vaskemaskine og tørretumbler, skrivebord, bil, cykel og mere. Søg i biblioteket, tryk på en ting og tryk på tegningen. R drejer, Shift sætter flere ind, og tingene lægger sig op ad væggen, når de trækkes. En lille værktøjslinje ved det valgte møbel drejer, kopierer eller sletter det.
