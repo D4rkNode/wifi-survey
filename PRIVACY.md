@@ -1,25 +1,12 @@
-# Code signing policy
+# Privacy and security
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+This page describes how Wi-Fi Survey is built, what it does on your computer and what it sends over the network.
 
-This policy covers the Windows executable `WifiSurvey.exe` published under [Releases](https://github.com/D4rkNode/wifi-survey/releases). The Mac build (`WifiSurvey-mac`) is not signed.
-
-## How releases are built and signed
+## How releases are built
 
 - Every release is built by GitHub Actions on GitHub-hosted runners from the source in this public repository, using `.github/workflows/release.yml` and `WifiSurvey.spec`. No binaries are built on a personal computer.
-- The program is a single file made with PyInstaller. It contains only the code in this repository and the Python runtime and standard library (Python Software Foundation License). There are no proprietary components.
-- The unsigned build is sent to SignPath as a GitHub artifact. Each signing request is approved by hand before the signed file is published.
-- File metadata is fixed: product name *Wi-Fi Survey* and the product version of the release.
-
-## Team roles
-
-| Role | Member |
-| --- | --- |
-| Author and committer | [D4rkNode](https://github.com/D4rkNode) |
-| Reviewer | [D4rkNode](https://github.com/D4rkNode) |
-| Approver of signing requests | [D4rkNode](https://github.com/D4rkNode) |
-
-Changes from anyone who is not a committer are reviewed before they are merged. All team members use multi-factor authentication for GitHub and SignPath.
+- The program is a single file made with PyInstaller. It contains only the code in this repository, the bundled files listed in the README and the Python runtime and standard library (Python Software Foundation License). There are no proprietary components.
+- The Windows exe and the Mac build are not code signed. Windows SmartScreen may therefore warn the first time; see *First run* in the release notes. If you prefer, run the program from the source code instead (`Start-Windows.bat` or `Start-Mac.command`).
 
 ## What the program does
 

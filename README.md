@@ -16,7 +16,7 @@ Get the program from the [latest release](https://github.com/D4rkNode/wifi-surve
 
 More details under [Getting started](#getting-started).
 
-**[Code signing policy](CODE_SIGNING.md)**: Windows releases are signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The policy also describes what the program sends over the network. Licensed under the [MIT License](LICENSE). Bundled third-party files: the Inter font (SIL OFL, `assets/Inter-OFL.txt`) tesseract.js with Danish language data for reading room names (Apache-2.0, `assets/ocr/README.txt`), and Three.js for the 3D view (MIT, `assets/three/LICENSE-three.txt`) with furniture models adapted from [floorplan-3d](https://github.com/wy51ai/floorplan-3d) (MIT, `assets/three/LICENSE-floorplan-3d.txt`).
+**[Privacy and security](PRIVACY.md)**: how releases are built, what the program does on your computer and what it sends over the network. Licensed under the [MIT License](LICENSE). Bundled third-party files: the Inter font (SIL OFL, `assets/Inter-OFL.txt`) tesseract.js with Danish language data for reading room names (Apache-2.0, `assets/ocr/README.txt`), and Three.js for the 3D view (MIT, `assets/three/LICENSE-three.txt`) with furniture models adapted from [floorplan-3d](https://github.com/wy51ai/floorplan-3d) (MIT, `assets/three/LICENSE-floorplan-3d.txt`).
 
 ## Screenshots
 
@@ -189,8 +189,6 @@ Servers are tried in order with fallback. Cloudflare measures both download and 
 GitHub Actions runs the tests, creates the tag `v1.2.0`, builds `WifiSurvey.exe` and `WifiSurvey-mac` and publishes the release. It takes about five minutes. A push that does not change `VERSION` only runs the tests. If a run fails, open it under *Actions* to see the step that stopped; the tests run before the build, so broken code never reaches a release.
 
 Use `1.2.1` for fixes, `1.3.0` for new features and `2.0.0` for big changes.
-
-**Signing:** when the repository variable `SIGNPATH_ORGANIZATION_ID` and the secret `SIGNPATH_API_TOKEN` are set, the Windows build is sent to SignPath and the release waits until the signing request is approved in SignPath. Without them the exe is published unsigned. See [CODE_SIGNING.md](CODE_SIGNING.md) and `.signpath/`.
 
 ## Languages (for maintainers)
 
