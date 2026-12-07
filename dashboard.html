@@ -147,7 +147,7 @@ textarea:focus{outline:2px solid var(--acc)}
 .livebar .num{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:118px;line-height:1.1}
 .livebar .num.good{color:var(--goodt)}.livebar .num.mid{color:var(--midt)}.livebar .num.bad{color:var(--badt)}
 .livebar svg{flex:0 0 200px;width:200px;height:40px}
-.matdot{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.matdot{display:inline-block;width:18px;height:5px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.28);vertical-align:middle;margin-right:6px}
 
 /* ---- venstre menu og projekter ---- */
 .app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
@@ -223,7 +223,7 @@ body.mapfs .side{display:none}body.mapfs .app{display:block}body.mapfs .app>main
 .hovbar button{width:30px;height:30px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--navy);cursor:pointer}
 .hovbar button:hover,.hovbar button:focus-visible{background:var(--accb);outline:none}.hovbar button.danger{color:#b42318}.hovbar button.danger:hover{background:var(--badb)}
 .hovbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.apmenu .cmdot{width:12px;height:12px;flex:0 0 12px;border-radius:3px}
+.apmenu .cmdot{width:12px;height:12px;flex:0 0 12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.28)}
 .apmenu .cmck{width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:2px solid var(--acc);background:radial-gradient(circle,var(--acc) 42%,transparent 46%)}.apmenu .cmck.off{border-color:var(--line2);background:none}
 .mdl{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}.mdli{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer}
 .mdli:hover{background:var(--accb)}.mdli.on{border-color:var(--acc);background:var(--accb)}.mdli span{font-size:12.5px;color:var(--muted)}
@@ -1896,7 +1896,7 @@ const M = {tbLabels: (() => { try { const v = localStorage.getItem("wd_tblabels"
   apPick: null, scalePts: [], busy: false, pending: null, status: "",
   live: true, active: null, mode: "meas", showRooms: true, req: "video", bin: false, contour: false, calib: true, undo: [], drag: null, noteEdit: null, notePos: null, mat: "mursten", wallStart: null, boundsDraft: [], useWalls: true, clip: true, leak: false, base: null};
 const MATS = {
-  beton: {name: "Beton", db: 12, col: "#9d174d", w: 4.4},
+  beton: {name: "Beton", db: 12, col: "#c3c7cd", edge: "#4b5563", w: 4.4},   /* lysegrå med mørk kant, så den kan ses på både lyse og mørke tegninger */
   mursten: {name: "Mursten", db: 8, col: "#b45309", w: 3.8},
   gasbeton: {name: "Gasbeton", db: 6, col: "#64748b", w: 3.6},
   trae: {name: "Træ / let væg", db: 4, col: "#a16207", w: 3.2},
@@ -2116,7 +2116,7 @@ function drawNotes(ctx, k, plan) {
 }
 function drawWalls(ctx, W, H, k, plan) {
   ctx.save(); ctx.lineCap = "round";
-  for (const w of plan.walls || []) { const m = MATS[w.mat] || MATS.mursten; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = (m.w + 2.2) * k; ctx.beginPath(); ctx.moveTo(w.x1 * W, w.y1 * H); ctx.lineTo(w.x2 * W, w.y2 * H); ctx.stroke();
+  for (const w of plan.walls || []) { const m = MATS[w.mat] || MATS.mursten; ctx.strokeStyle = m.edge || "rgba(255,255,255,.85)"; ctx.lineWidth = (m.w + 2.2) * k; ctx.beginPath(); ctx.moveTo(w.x1 * W, w.y1 * H); ctx.lineTo(w.x2 * W, w.y2 * H); ctx.stroke();
     ctx.strokeStyle = m.col; ctx.lineWidth = m.w * k; if (w.mat === "gips") ctx.setLineDash([7 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]);
     if (w.mat === "dor" && w.swing) drawSwing(ctx, {x: w.x1, y: w.y1}, {x: w.x2, y: w.y2}, w.swing, W, H, k, m.col); }
   const B = plan.bounds && plan.bounds.pts.length >= 3 ? plan.bounds.pts : null;

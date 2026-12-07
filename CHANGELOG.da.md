@@ -3,6 +3,11 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.21.7
+
+- Betonvægge er nu lysegrå med en mørk kant i stedet for dyb rød, som så lilla ud og var let at forveksle med gips. Kanten gør dem synlige på både lyse og mørke tegninger.
+
+
 ## 1.21.6
 
 - **Versionsnoterne er nu på dansk**, når programmet kører på dansk.

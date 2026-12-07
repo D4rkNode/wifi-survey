@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.21.7
+
+- Concrete walls are now light grey with a dark edge instead of deep red, which looked purple and was easy to mix up with plasterboard. The edge keeps them visible on both light and dark drawings.
+
+
 ## 1.21.6
 
 - **Release notes in Danish:** the "What's new" dialog now shows Danish notes when the program runs in Danish. Versions without Danish notes fall back to English.
