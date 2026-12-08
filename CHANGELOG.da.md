@@ -3,6 +3,10 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.25.3
+
+- *Start forfra* på plantegningen fjerner nu også de Wi-Fi-punkter, der er placeret på etagen. Målinger bliver, og alt kommer tilbage med fortryd.
+
 ## 1.25.2
 
 - Møbler i den klassiske tegnestil tegnes nu som skarpe sorte streger, der også er tydelige, når man zoomer ind.

@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.25.3
+
+- *Start over* on the floor plan now also removes the Wi-Fi points placed on that floor. Measurements stay, and everything comes back with undo.
+
 ## 1.25.2
 
 - Furniture in the classic drawing style is now drawn as crisp black lines that stay sharp at any zoom level, instead of faint grey edges.
