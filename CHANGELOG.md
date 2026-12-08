@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.27.3
+
+- 3D evening and night: lamp light now stays inside its room and no longer shines through walls. Lamps cast real shadows.
+- Light spills out through the windows of rooms with a lamp on: a soft patch on the ground outside, and things right outside the window are lit.
+- Only windows in rooms with a lamp on glow at night.
+
 ## 1.27.2
 
 - New rooms keep the floor you last picked. Choose Auto to go back to automatic floors from the room name.

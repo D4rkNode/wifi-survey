@@ -3,6 +3,12 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.27.3
+
+- 3D aften og nat: lyset fra lamper bliver nu i rummet og skinner ikke længere gennem væggene. Lamperne kaster rigtige skygger.
+- Lyset kommer ud gennem vinduerne i rum med en tændt lampe: en blød lysplet på jorden udenfor, og ting lige uden for vinduet bliver oplyst.
+- Om natten gløder kun vinduer i rum med en tændt lampe.
+
 ## 1.27.2
 
 - Nye rum får det gulv, du sidst har valgt. Vælg Auto for at gå tilbage til automatisk gulv ud fra rummets navn.

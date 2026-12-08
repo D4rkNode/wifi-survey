@@ -178,6 +178,10 @@ const LIGHT = {
 };
 let POOL = null, TEMP = "warm";
 const TCOL = {warm: [0xffc98f, "#ffd29a"], cold: [0xeef4ff, "#e3ecff"]};
+let SPILL = null;   /* lysplet fra et vindue: lys ved ruden, falmer ud væk fra huset og til siderne */
+function spillTex() { if (SPILL) return SPILL; const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d");
+  for (let y = 0; y < 128; y++) { const t = y / 128, al = Math.pow(1 - t, 1.8) * .9, wd = 46 + t * 18, gr = g.createLinearGradient(64 - wd, 0, 64 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.25, `rgba(255,255,255,${al})`); gr.addColorStop(.75, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, y, 128, 1); }
+  SPILL = new THREE.CanvasTexture(c); SPILL.colorSpace = THREE.SRGBColorSpace; return SPILL; }
 let WASH = null;   /* lyskegle, der starter smalt ved lampen og breder sig nedad */
 function washTex() { if (WASH) return WASH; const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");
   for (let y = 0; y < 128; y++) { const t = y / 128, wd = 3 + y * .26, al = Math.min(1, y / 6) * Math.pow(1 - t, 1.6) * .95, gr = g.createLinearGradient(32 - wd, 0, 32 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(32 - wd, y, wd * 2, 1); }
@@ -264,9 +268,12 @@ export function create(host) {
     /* møbler i fuld højde (et skåret klædeskab ligner en sort kasse oppefra) */
     /* Lys om aftenen og natten kommer kun fra de lamper, man selv har sat (spots, loftlamper, gulv- og bordlamper). Rum uden lamper forbliver mørke. */
     let nl = 0; const MAXL = 16, fixM = new THREE.MeshBasicMaterial({color: 0xfff1d6}), ringM = new THREE.MeshLambertMaterial({color: 0xeceae6, emissive: 0x6b5a45});
-    const pool = (x, z, r, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false}));
+    let nsh = 0;   /* lamperne kaster skygger (højst 10), så lyset bliver i rummet og kun kommer ud gennem vinduerne */
+    const roomAt = (x, z) => (d.rooms || []).find(r => inRoom(r, x, z));
+    const clipTo = r => r ? [new THREE.Plane(new THREE.Vector3(1, 0, 0), -Math.min(r.x0, r.x1)), new THREE.Plane(new THREE.Vector3(-1, 0, 0), Math.max(r.x0, r.x1)), new THREE.Plane(new THREE.Vector3(0, 0, 1), -Math.min(r.z0, r.z1)), new THREE.Plane(new THREE.Vector3(0, 0, -1), Math.max(r.z0, r.z1))] : null;
+    const pool = (x, z, r, op, out) => { const cp = !out ? clipTo(roomAt(x, z)) : null; const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, clippingPlanes: cp}));
       m.rotation.x = -Math.PI / 2; m.position.set(x, .006 + nl * 1e-4, z); m.userData.op = op; root.add(m); night.push(m); };
-    const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(TCOL[TEMP][0], 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; (parent || root).add(p); night.push(p); nl++; };
+    const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(TCOL[TEMP][0], 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; if (nsh < 10) { p.castShadow = true; p.shadow.mapSize.setScalar(512); p.shadow.bias = -.003; p.shadow.camera.near = .05; nsh++; } (parent || root).add(p); night.push(p); nl++; };
     const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); fx.userData.fix = 1; root.add(fx); fixG.push(fx); };
     const ceilY = Math.max(H, 2.4), inRoom = (r, x, z) => x >= Math.min(r.x0, r.x1) && x <= Math.max(r.x0, r.x1) && z >= Math.min(r.z0, r.z1) && z <= Math.max(r.z0, r.z1);
     const own = d.items.filter(it => it.k === "spot" || it.k in LAMP);
@@ -274,7 +281,7 @@ export function create(host) {
     const wallLamp = it => { const g = new THREE.Group(), bz = -it.d / 2, y = H >= 1.2 ? Math.min(2, Math.max(.9, H - .3)) : 1.8;
       const fx = box(.07, .1, .05, mat("#2a2b2e", {roughness: .5}), 0, y - .05, bz + .025); g.add(fx); fixG.push(fx);
       const wsh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, y + .02), new THREE.MeshBasicMaterial({map: washTex(), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false})); wsh.position.set(0, (y + .02) / 2 - .02, bz + .006); wsh.userData.op = .6; g.add(wsh); night.push(wsh);
-      g.position.set(it.x, 0, it.z); g.rotation.y = -(it.rot || 0) * Math.PI / 180; root.add(g); const th = -(it.rot || 0) * Math.PI / 180, off = .55 - bz; pool(it.x + Math.sin(th) * off, it.z + Math.cos(th) * off, .85, .3); };   /* kun en lysplet foran lampen; et punktlys ville skinne gennem væggene */
+      g.position.set(it.x, 0, it.z); g.rotation.y = -(it.rot || 0) * Math.PI / 180; root.add(g); const th = -(it.rot || 0) * Math.PI / 180, off = .55 - bz; pool(it.x + Math.sin(th) * off, it.z + Math.cos(th) * off, .85, .3, true); };   /* kun en lysplet foran lampen; et punktlys ville skinne gennem væggene */
     for (const it of d.items) { if (it.k === "walllight") { wallLamp(it); continue; } if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
       const o = furniture(it); root.add(o);
       if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], plafond: [3.4, 9, 1.3, 2.8, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
@@ -285,6 +292,18 @@ export function create(host) {
       /* lidt fyldlys i rummet, så lampens lys når rundt i hele rummet; styrken følger lampetypen (loftlamper og spots mest, bordlamper mindst) */
       const fill = Math.min(1, mine.reduce((a, it) => a + ({walllight: .15, spot: .3, pendant: .6, plafond: .6, floorlamp: .35, tablelamp: .18}[it.k] || .25), 0));
       plight(x0 + rw / 2, ceilY - .65, z0 + rd / 2, Math.min(6, 1.4 + rw * rd * .2) * Math.max(.35, Math.min(1, Math.min(rw, rd) / 2.6)) * fill, Math.max(3.5, Math.hypot(rw, rd) * .85), 1.6); }
+    /* lys ud gennem vinduerne fra rum med tændte lamper: ruden kaster ikke skygge, og en blød lysplet ligger på jorden udenfor */
+    const lit = (d.rooms || []).filter(r => own.some(it => it.k !== "walllight" && inRoom(r, it.x, it.z)));
+    /* kun vinduer i rum med tændte lamper lyser om aftenen og natten */
+    { const dark = glassM.clone(); root.traverse(o => { if (!o.isMesh || o.material !== glassM) return; const p = o.position, ang = -o.rotation.y, nx = -Math.sin(ang), nz = Math.cos(ang), o2 = .3;
+      if (!lit.some(r => inRoom(r, p.x + nx * o2, p.z + nz * o2) || inRoom(r, p.x - nx * o2, p.z - nz * o2))) o.material = dark; }); }
+    { root.traverse(o => { if (o.isMesh && o.material === glassM) o.castShadow = false; });
+      const spT = spillTex();
+      for (const w of d.walls) { if (w.kind !== "glass" && w.kind !== "door") continue; const len = Math.hypot(w.bx - w.ax, w.by - w.ay); if (len < .3) continue;
+        const ux = (w.bx - w.ax) / len, uz = (w.by - w.ay) / len, nx = -uz, nz = ux, mx = (w.ax + w.bx) / 2, mz = (w.ay + w.by) / 2, o = w.t / 2 + .15;
+        for (const sg of [1, -1]) { const ix = mx - nx * sg * o, iz = mz - nz * sg * o, ox = mx + nx * sg * o, oz = mz + nz * sg * o; if (!lit.some(r => inRoom(r, ix, iz)) || roomAt(ox, oz)) continue;
+          const dep = 2.2, m = new THREE.Mesh(new THREE.PlaneGeometry(len * 1.15, dep), new THREE.MeshBasicMaterial({map: spT, transparent: true, opacity: w.kind === "door" ? .4 : .7, blending: THREE.AdditiveBlending, depthWrite: false}));
+          m.rotation.order = "YXZ"; m.rotation.y = Math.atan2(nx * sg, nz * sg); m.rotation.x = -Math.PI / 2; m.position.set(mx + nx * sg * (w.t / 2 + dep / 2), .008, mz + nz * sg * (w.t / 2 + dep / 2)); m.userData.op = m.material.opacity; root.add(m); night.push(m); } } }
     /* græsstrå på græsarealerne (højst 60.000 i alt) */
     /* med heatmap tændt får græsstråene farven fra gulvbilledet under dem (signalets farve), så haven viser dækningen og stadig ligner græs */
     let tint = null; if (d.heatOn && d.floor) { try { const fc = d.floor, px = fc.getContext("2d").getImageData(0, 0, fc.width, fc.height).data; tint = (x, z) => { const u = Math.floor((x / W + .5) * fc.width), v = Math.floor((z / D + .5) * fc.height); if (u < 0 || v < 0 || u >= fc.width || v >= fc.height) return null; const i = 4 * (v * fc.width + u); return px[i + 3] > 20 ? [px[i], px[i + 1], px[i + 2]] : null; }; } catch (e) {} }
