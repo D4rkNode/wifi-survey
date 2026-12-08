@@ -14,7 +14,7 @@ const MAP = {
   bed120: ["bed", "#a9b8c6"], bed140: ["bed", "#9a9da2"], bed180: ["bed", "#8f969e"], bed200: ["bed", "#8f969e"], crib: ["crib", "#f1eee8"], dblsink: ["vanity", "#eef1f3"], pot: ["plant", "#b4c9a2"],
 };
 /* Lamper: hvor lyset sidder (lokalt i møblet), så de kan tænde om aftenen og natten. */
-const LAMP = {floorlamp: [0, 1.4, 0], tablelamp: [0, .86, 0], pendant: null, plafond: null};   /* spot bygges direkte i scenen */
+const LAMP = {floorlamp: [0, 1.4, 0], tablelamp: [0, .86, 0], pendant: null, plafond: null, walllight: null};   /* spot bygges direkte i scenen */
 let CEIL = 2.5;
 const f0 = (type, w, d, x, z, rotDeg, color) => buildFurniture({type, w: w * 1000, d: d * 1000, cx: x * 1000, cy: z * 1000, rot: rotDeg || 0, color, id: ""});
 
@@ -178,6 +178,10 @@ const LIGHT = {
 };
 let POOL = null, TEMP = "warm";
 const TCOL = {warm: [0xffc98f, "#ffd29a"], cold: [0xeef4ff, "#e3ecff"]};
+let WASH = null;   /* lyskegle, der starter smalt ved lampen og breder sig nedad */
+function washTex() { if (WASH) return WASH; const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");
+  for (let y = 0; y < 128; y++) { const t = y / 128, wd = 3 + y * .26, al = Math.min(1, y / 6) * Math.pow(1 - t, 1.6) * .95, gr = g.createLinearGradient(32 - wd, 0, 32 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(32 - wd, y, wd * 2, 1); }
+  WASH = new THREE.CanvasTexture(c); WASH.colorSpace = THREE.SRGBColorSpace; return WASH; }
 function poolTex() { if (POOL) return POOL; const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.55)"); gr.addColorStop(.6, "rgba(255,255,255,.16)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   POOL = new THREE.CanvasTexture(c); POOL.colorSpace = THREE.SRGBColorSpace; return POOL; }
@@ -258,39 +262,34 @@ export function create(host) {
       else seg(0, H, w.t, mats);
     }
     /* møbler i fuld højde (et skåret klædeskab ligner en sort kasse oppefra) */
-    /* Lys om aftenen og natten. Lamper man selv har sat (spots, loftlamper, gulv- og bordlamper) lyser rummet op; rum uden egne loftlamper får spots automatisk. */
+    /* Lys om aftenen og natten kommer kun fra de lamper, man selv har sat (spots, loftlamper, gulv- og bordlamper). Rum uden lamper forbliver mørke. */
     let nl = 0; const MAXL = 16, fixM = new THREE.MeshBasicMaterial({color: 0xfff1d6}), ringM = new THREE.MeshLambertMaterial({color: 0xeceae6, emissive: 0x6b5a45});
     const pool = (x, z, r, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false}));
       m.rotation.x = -Math.PI / 2; m.position.set(x, .006 + nl * 1e-4, z); m.userData.op = op; root.add(m); night.push(m); };
     const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(TCOL[TEMP][0], 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; (parent || root).add(p); night.push(p); nl++; };
     const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); fx.userData.fix = 1; root.add(fx); fixG.push(fx); };
     const ceilY = Math.max(H, 2.4), inRoom = (r, x, z) => x >= Math.min(r.x0, r.x1) && x <= Math.max(r.x0, r.x1) && z >= Math.min(r.z0, r.z1) && z <= Math.max(r.z0, r.z1);
-    const own = d.items.filter(it => it.k === "spot" || it.k === "pendant" || it.k === "plafond");
-    for (const it of d.items) { if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
+    const own = d.items.filter(it => it.k === "spot" || it.k in LAMP);
+    /* væglampe (facade): lille lampe på muren med en blød lyskegle op og ned ad væggen; bagsiden (lokal -z) sidder mod væggen */
+    const wallLamp = it => { const g = new THREE.Group(), bz = -it.d / 2, y = H >= 1.2 ? Math.min(2, Math.max(.9, H - .3)) : 1.8;
+      const fx = box(.07, .1, .05, mat("#2a2b2e", {roughness: .5}), 0, y - .05, bz + .025); g.add(fx); fixG.push(fx);
+      const wsh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, y + .02), new THREE.MeshBasicMaterial({map: washTex(), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false})); wsh.position.set(0, (y + .02) / 2 - .02, bz + .006); wsh.userData.op = .6; g.add(wsh); night.push(wsh);
+      g.position.set(it.x, 0, it.z); g.rotation.y = -(it.rot || 0) * Math.PI / 180; root.add(g); const th = -(it.rot || 0) * Math.PI / 180, off = .55 - bz; pool(it.x + Math.sin(th) * off, it.z + Math.cos(th) * off, .85, .3); };   /* kun en lysplet foran lampen; et punktlys ville skinne gennem væggene */
+    for (const it of d.items) { if (it.k === "walllight") { wallLamp(it); continue; } if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
       const o = furniture(it); root.add(o);
       if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], plafond: [3.4, 9, 1.3, 2.8, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
         plight(lx, ly, lz, L[0], L[1], L[2], o); pool(it.x, it.z, L[3], L[4]); } }
     for (const r of d.rooms || []) {
       const rw = Math.abs(r.x1 - r.x0), rd = Math.abs(r.z1 - r.z0); if (rw < .8 || rd < .8) continue; const x0 = Math.min(r.x0, r.x1), z0 = Math.min(r.z0, r.z1), mine = own.filter(it => inRoom(r, it.x, it.z));
-      if (mine.some(it => it.k === "pendant" || it.k === "plafond")) continue;   /* loftlampen lyser rummet op */
-      if (!mine.length) { const nx = Math.max(1, Math.min(4, Math.round(rw / 1.8))), nz = Math.max(1, Math.min(4, Math.round(rd / 1.8))), pr = Math.min(1.25, rw / nx * .62, rd / nz * .62);
-        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = x0 + rw * (i + .5) / nx, z = z0 + rd * (j + .5) / nz; pool(x, z, pr, .45); fixture(x, z); } }
-      plight(x0 + rw / 2, ceilY - .65, z0 + rd / 2, Math.min(6, 1.4 + rw * rd * .2) * Math.max(.35, Math.min(1, Math.min(rw, rd) / 2.6)) * (mine.length ? .6 : 1), Math.max(3.5, Math.hypot(rw, rd) * .85), 1.6); }
+      if (!mine.length) continue;   /* intet lys uden lamper */
+      /* lidt fyldlys i rummet, så lampens lys når rundt i hele rummet; styrken følger lampetypen (loftlamper og spots mest, bordlamper mindst) */
+      const fill = Math.min(1, mine.reduce((a, it) => a + ({walllight: .15, spot: .3, pendant: .6, plafond: .6, floorlamp: .35, tablelamp: .18}[it.k] || .25), 0));
+      plight(x0 + rw / 2, ceilY - .65, z0 + rd / 2, Math.min(6, 1.4 + rw * rd * .2) * Math.max(.35, Math.min(1, Math.min(rw, rd) / 2.6)) * fill, Math.max(3.5, Math.hypot(rw, rd) * .85), 1.6); }
     /* græsstrå på græsarealerne (højst 60.000 i alt) */
     /* med heatmap tændt får græsstråene farven fra gulvbilledet under dem (signalets farve), så haven viser dækningen og stadig ligner græs */
     let tint = null; if (d.heatOn && d.floor) { try { const fc = d.floor, px = fc.getContext("2d").getImageData(0, 0, fc.width, fc.height).data; tint = (x, z) => { const u = Math.floor((x / W + .5) * fc.width), v = Math.floor((z / D + .5) * fc.height); if (u < 0 || v < 0 || u >= fc.width || v >= fc.height) return null; const i = 4 * (v * fc.width + u); return px[i + 3] > 20 ? [px[i], px[i + 1], px[i + 2]] : null; }; } catch (e) {} }
     let gb = 60000; for (const sf of d.surfaces || []) { const f = grassField(sf, gb, sf.heat === false ? null : tint); if (f) { root.add(f); gb -= f.count; } }
     const sTop = H >= 2 ? H : H > 0 ? Math.max(H, 1) : .5; for (const st of d.stairs || []) root.add(stairs(st, sTop));
-    /* lamper på facaden: små lamper på ydervæggene med et blødt lys op og ned ad muren (om aftenen og natten) */
-    if (H >= 1.2 && d.bounds && d.bounds.length > 2) { const B = d.bounds, inside = (x, z) => { let c = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) { const [xi, zi] = B[i], [xj, zj] = B[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-      const washT = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");   /* lyskegle, der starter smalt ved lampen og breder sig nedad */
-        for (let y = 0; y < 128; y++) { const t = y / 128, wd = 3 + y * .26, al = Math.min(1, y / 6) * Math.pow(1 - t, 1.6) * .95, gr = g.createLinearGradient(32 - wd, 0, 32 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(32 - wd, y, wd * 2, 1); }
-        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-      let nf = 0; for (const w of d.walls) { if (w.kind !== "solid" || nf > 40) continue; const len = Math.hypot(w.bx - w.ax, w.by - w.ay); if (len < 1.6) continue; const ux = (w.bx - w.ax) / len, uz = (w.by - w.ay) / len, nx = -uz, nz = ux, mx = (w.ax + w.bx) / 2, mz = (w.ay + w.by) / 2, o = w.t / 2 + .12;
-        const a = inside(mx + nx * o, mz + nz * o), b = inside(mx - nx * o, mz - nz * o); if (a === b) continue; const sg = a ? -1 : 1, cnt = Math.max(1, Math.floor(len / 3.2)), y = Math.max(.9, H - .3);
-        for (let i = 0; i < cnt; i++) { const t = (i + .5) / cnt, x = w.ax + ux * len * t + nx * sg * (w.t / 2 + .004), z = w.ay + uz * len * t + nz * sg * (w.t / 2 + .004), ang = Math.atan2(nx * sg, nz * sg);
-          const fx = box(.07, .1, .05, mat("#2a2b2e", {roughness: .5}), 0, 0, 0); fx.position.set(x + nx * sg * .025, y - .05, z + nz * sg * .025); fx.rotation.y = ang; root.add(fx); fixG.push(fx);
-          const wsh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, y + .02), new THREE.MeshBasicMaterial({map: washT, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false})); wsh.position.set(x + nx * sg * .006, (y + .02) / 2 - .02, z + nz * sg * .006); wsh.rotation.y = ang; wsh.userData.op = .6; root.add(wsh); night.push(wsh); nf++; } } }
     /* Wi-Fi-punkter som rigtige access points i 3D: en hvid skive under loftet (eller på væggen) med lysring i rollens farve,
        en tynd lodret linje ned til gulvet og et blødt mærke på gulvet, så man ser både hvor punktet hænger, og hvor det står i rummet. Navnet er HTML, så teksten er skarp. */
     const apY = H >= 2 ? H - .04 : 2.4, shell = new THREE.MeshStandardMaterial({color: 0xf4f5f7, roughness: .35, metalness: 0});

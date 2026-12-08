@@ -3,6 +3,14 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.27.2
+
+- Nye rum får det gulv, du sidst har valgt. Vælg Auto for at gå tilbage til automatisk gulv ud fra rummets navn.
+- 3D aften og nat: lyset kommer nu kun fra de lamper, du selv har sat. Rum uden lamper er mørke, og en lampe i et rum er rummets eneste lys.
+- Nyt møbel: Væglampe (facade). Den sætter sig fast på væggen og lyser facaden op i 3D om aftenen og natten. Facadelamper kommer ikke længere af sig selv.
+- 3D-visningen åbner altid i dagslys.
+- Teksten i 3D-værktøjslinjen er skarp igen.
+
 ## 1.27.1
 
 - Musehjulet scroller nu i møbelbiblioteket (og andre lister i panelet), også når musen står over et kort.

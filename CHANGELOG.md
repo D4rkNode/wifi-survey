@@ -2,6 +2,14 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.27.2
+
+- New rooms keep the floor you last picked. Choose Auto to go back to automatic floors from the room name.
+- 3D evening and night: light now only comes from lamps you have placed. Rooms without lamps stay dark, and a lamp in a room is its only light.
+- New furniture item: Wall light (outdoor). It snaps to the wall and lights the facade in the 3D evening and night views. Facade lights are no longer added automatically.
+- The 3D view always opens in daylight.
+- The 3D toolbar text is sharp again.
+
 ## 1.27.1
 
 - The mouse wheel now scrolls the furniture library (and other panel lists) when the pointer is over a card.
