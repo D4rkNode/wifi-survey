@@ -651,4 +651,4 @@ export function buildFurniture(f){
   return g;
 }
 
-export {THREE, mat, box, rbox, cyl, lathe, rod, tube, blob, ring, shell, rrect, darker, lighter, legs, metal, chrome, ceramic, fabric, woodM, glowMat, screenMat, mesh, rot, sh};
+export {THREE, tableLamp, mat, box, rbox, cyl, lathe, rod, tube, blob, ring, shell, rrect, darker, lighter, legs, metal, chrome, ceramic, fabric, woodM, glowMat, screenMat, mesh, rot, sh};

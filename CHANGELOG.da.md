@@ -3,6 +3,12 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.26.0
+
+- 3D-visningen har tre lysindstillinger: *Dag*, *Aften* og *Nat*. Om aftenen og natten får huset spots i loftet i hvert rum, bløde lyskegler på gulvet, oplyste vinduer og lamper, der tænder.
+- Man kan selv sætte spotlys i loftet. Et rum med egne spots eller en loftlampe bruger dem i stedet for de automatiske spots, og en loftlampe lyser hele rummet op.
+- Nye møbler under *Lys og pynt*: spotlys, gulvlampe, bordlampe, loftlampe, rundt sidebord, rundt tæppe, spejl, radiator og stor plante, tegnet i 2D og bygget i 3D.
+
 ## 1.25.5
 
 - Wi-Fi-punkter, navne og streger vokser mindre, når man zoomer ind (højst 1,6 gange), så et access point ikke ser alt for stort ud ved siden af møblerne.

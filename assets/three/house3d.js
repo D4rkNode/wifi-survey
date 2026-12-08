@@ -1,6 +1,6 @@
 /* 3D-visning af huset med Three.js: gulv med heatmap, vægge, vinduer, møbler med lys og bløde skygger, og Wi-Fi-punkter.
    Kaldes fra dashboard.html med færdigberegnede data (meter), så al logik om vægge og heatmap bliver ét sted. */
-import {THREE, buildFurniture, setEnv, mat, box, rbox, cyl, rod, blob, ring, fabric, woodM, metal, chrome, glowMat, darker, lighter, legs, mesh, rot} from './furniture3d.js';
+import {THREE, tableLamp, buildFurniture, setEnv, mat, box, rbox, cyl, rod, blob, ring, fabric, woodM, metal, chrome, glowMat, darker, lighter, legs, mesh, rot} from './furniture3d.js';
 import {RoomEnvironment} from './RoomEnvironment.js';
 
 /* Vores møbelnøgler → modeller i floorplan-3d (type og farve). Sammensatte ting (spisebord med stole, køkken) bygges her. */
@@ -10,7 +10,11 @@ const MAP = {
   rug: ["rug", "#e4e1db"], tvbench: ["tvstand", "#4a3d34"], tvwall: ["tv", "#1d1d1f"], shelf: ["bookshelf", "#c8a57e"], plant: ["plant", "#a9c39b"],
   fridge: ["fridge", "#dfe4e8"], dishwasher: ["dishwasher", "#c9ced3"], toilet: ["toilet", "#ffffff"], sink: ["vanity", "#eef1f3"], shower: ["shower", "#e4edf2"],
   bathtub: ["bathtub", "#eef3f6"], washer: ["washer", "#e6ebee"], dryer: ["dryer", "#e6ebee"], desk: ["desk", "#d8c2a2"], officechair: ["officechair", "#4a4f55"],
+  floorlamp: ["floorlamp", "#2d2f33"], sidetable: ["sidetable", "#f2efea"], plantbig: ["plant", "#9fbd8f"],
 };
+/* Lamper: hvor lyset sidder (lokalt i møblet), så de kan tænde om aftenen og natten. */
+const LAMP = {floorlamp: [0, 1.4, 0], tablelamp: [0, .86, 0], pendant: null};   /* spot bygges direkte i scenen */
+let CEIL = 2.5;
 const f0 = (type, w, d, x, z, rotDeg, color) => buildFurniture({type, w: w * 1000, d: d * 1000, cx: x * 1000, cy: z * 1000, rot: rotDeg || 0, color, id: ""});
 
 function custom(it) {
@@ -54,6 +58,17 @@ function custom(it) {
       g.add(rod([0, .34, d / 2 - .34], [0, .55, 0], .015, fr), rod([0, .55, 0], [0, .78, -d / 2 + .42], .015, fr), rod([0, .34, -d / 2 + .34], [0, .78, -d / 2 + .42], .015, fr), rod([0, .34, d / 2 - .34], [0, .78, .05], .015, fr), rod([0, .55, 0], [0, .78, .05], .015, fr));
       g.add(rod([-.25, .95, -d / 2 + .38], [.25, .95, -d / 2 + .38], .013, chrome()), rod([0, .78, -d / 2 + .42], [0, .95, -d / 2 + .38], .015, fr), rbox(.12, .05, .24, "#222", 0, .82, .1, .02)); break; }
     case "car": return car(it);
+    case "tablelamp": tableLamp(g, 0, .55, 0, 1.15); break;   /* står typisk på et natbord eller sidebord */
+    case "pendant": { /* trådkugle under loftet med pære og ledning */
+      const r = Math.min(w, d) * .45, y = CEIL - .7 - r, wm = mat("#1d1e21", {roughness: .6, metalness: .3});
+      for (let i = 0; i < 18; i++) { const t = mesh(new THREE.TorusGeometry(r * (.86 + (i % 4) * .045), .0035, 4, 56), wm); t.position.y = y; t.rotation.set(i * 2.1, i * 1.37, i * .73); g.add(t); }
+      g.add(blob(.045, .045, .045, glowMat("#fff", "#ffe2b0", 1.4), 0, y, 0, 14), rod([0, y + r * .9, 0], [0, CEIL, 0], .004, wm)); g.userData.lampY = y; break; }
+    case "mirror": { /* stående spejl lænet mod væggen */
+      const h = 1.7, f = woodM("#c79a64"), m = new THREE.Group(); m.add(rbox(w, h, .035, f, 0, 0, 0, .012), box(w - .07, h - .07, .006, mat("#e6eef3", {metalness: 1, roughness: .03}), 0, .035, .02));
+      m.position.z = bz + .16; m.rotation.x = -.09; g.add(m); break; }
+    case "radiator": { const m = mat("#f3f4f5", {roughness: .45}); g.add(rbox(w, .58, Math.max(.06, d * .8), m, 0, .12, 0, .015));
+      for (let x = -w / 2 + .05; x < w / 2 - .03; x += .06) g.add(box(.012, .5, Math.max(.07, d * .8) + .004, mat("#e3e5e8", {roughness: .5}), x, .16, 0));
+      for (const s of [-1, 1]) g.add(cyl(.012, .012, .12, metal(), s * (w / 2 - .08), 0, 0, 10)); break; }
   }
   return g;
 }
@@ -83,8 +98,19 @@ function car(it) {
 function furniture(it) {
   const m = MAP[it.k]; let g;
   if (m) g = f0(m[0], it.w, it.d, 0, 0, 0, m[1]); else g = custom(it);
-  const o = new THREE.Group(); o.add(g); o.position.set(it.x, 0, it.z); o.rotation.y = -(it.rot || 0) * Math.PI / 180; return o;
+  const o = new THREE.Group(); o.add(g); o.position.set(it.x, 0, it.z); o.rotation.y = -(it.rot || 0) * Math.PI / 180;
+  if (it.k in LAMP) o.userData.lamp = LAMP[it.k] || [0, g.userData.lampY || 1.8, 0]; return o;
 }
+/* Belysning: dag (sol og himmel), aften (lav varm sol, lys tændt) og nat (måne, spots i loftet, lamper og oplyste vinduer). */
+const LIGHT = {
+  day: {hemi: 1.25, amb: .35, sun: 1.5, sunCol: 0xfffaf2, sky: 0xffffff, gnd: 0xe2e7ee, env: 1, on: 0, win: 0, shadow: .22, sunPos: [-.9, 1.9, .75], bg: ""},
+  dusk: {hemi: .5, amb: .1, sun: .85, sunCol: 0xffa060, sky: 0xaab8dc, gnd: 0x4a3c34, env: .45, on: .75, win: .45, shadow: .14, sunPos: [-1.4, .95, .9], bg: "linear-gradient(180deg,#1b2140 0%,#3b3c63 48%,#9a6b66 82%,#c98c63 100%)"},
+  night: {hemi: .2, amb: .05, sun: .2, sunCol: 0x9fb6ff, sky: 0x4a5f8f, gnd: 0x101114, env: .12, on: 1, win: .85, shadow: .35, sunPos: [.8, 1.7, -.9], bg: "radial-gradient(120% 90% at 50% 20%,#141b2b 0%,#0a0e17 60%,#05070b 100%)"},
+};
+let POOL = null;
+function poolTex() { if (POOL) return POOL; const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,214,150,1)"); gr.addColorStop(.25, "rgba(255,200,130,.55)"); gr.addColorStop(.6, "rgba(255,190,120,.16)"); gr.addColorStop(1, "rgba(255,190,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  POOL = new THREE.CanvasTexture(c); POOL.colorSpace = THREE.SRGBColorSpace; return POOL; }
 
 export function create(host) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
@@ -98,6 +124,15 @@ export function create(host) {
   scene.add(new THREE.AmbientLight(0xffffff, .35));
   sun.castShadow = true; sun.shadow.mapSize.setScalar(4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4;
   scene.add(hemi, sun, sun.target);
+  const amb = scene.children.find(o => o.isAmbientLight); let mode = "day", night = [], glassRef = null, catcherRef = null;
+  function light(m) {
+    mode = LIGHT[m] ? m : "day"; const L = LIGHT[mode]; hemi.intensity = L.hemi; hemi.color.setHex(L.sky); hemi.groundColor.setHex(L.gnd); amb.intensity = L.amb;
+    sun.intensity = L.sun; sun.color.setHex(L.sunCol); sun.position.set(L.sunPos[0] * size, L.sunPos[1] * size, L.sunPos[2] * size);
+    host.style.background = L.bg; if (catcherRef) catcherRef.material.opacity = L.shadow;
+    root.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const x of ms) if (x.userData && x.userData.env != null) x.envMapIntensity = x.userData.env * .9 * L.env; });
+    for (const n of night) { if (n.isLight) { n.intensity = n.userData.base * L.on; n.visible = L.on > 0; } else { n.visible = L.on > 0; if (n.material.opacity != null && n.userData.op != null) n.material.opacity = n.userData.op * L.on; } }
+    if (glassRef) { glassRef.emissive.setHex(0xffc98a); glassRef.emissiveIntensity = L.win; glassRef.opacity = .3 + L.win * .35; }
+    kick(); }
   const root = new THREE.Group(); scene.add(root);
   let data = null, size = 10, cam = {rot: -28, tilt: 55, zoom: 1}, cur = null, raf = 0, apEls = [];
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; camera.aspect = w / h; camera.updateProjectionMatrix(); kick(); };
@@ -125,7 +160,7 @@ export function create(host) {
   function update(d) {
     data = d; clear(); const W = d.W, D = d.D; size = Math.max(W, D);
     Object.assign(sun.shadow.camera, {left: -size * .75, right: size * .75, top: size * .75, bottom: -size * .75, near: 1, far: size * 6}); sun.shadow.camera.updateProjectionMatrix();
-    sun.position.set(-size * .9, size * 1.9, size * .75); sun.target.position.set(0, 0, 0);
+    sun.target.position.set(0, 0, 0); night = []; CEIL = H0(d);
     /* sokkel efter husets omrids, gulv med tegningen (heatmap, gulve, tæpper, rumnavne) */
     const sh = new THREE.Shape(); d.bounds.forEach(([x, z], i) => sh[i ? "lineTo" : "moveTo"](x, -z));
     const slab = new THREE.ExtrudeGeometry(sh, {depth: .3, bevelEnabled: false}); slab.rotateX(-Math.PI / 2); slab.translate(0, -.3, 0);
@@ -133,10 +168,10 @@ export function create(host) {
     const tex = new THREE.CanvasTexture(d.floor); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({map: tex, roughness: .8, transparent: true, alphaTest: .02}));
     fl.rotation.x = -Math.PI / 2; fl.position.y = .002; fl.receiveShadow = true; root.add(fl);
-    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(size * 8, size * 8), new THREE.ShadowMaterial({opacity: .22})); catcher.rotation.x = -Math.PI / 2; catcher.position.y = -.31; catcher.receiveShadow = true; root.add(catcher);
+    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(size * 8, size * 8), new THREE.ShadowMaterial({opacity: .22})); catcher.rotation.x = -Math.PI / 2; catcher.position.y = -.31; catcher.receiveShadow = true; root.add(catcher); catcherRef = catcher;
     /* vægge: hvide med toppen i materialets farve; vinduer med brystning og glas */
     /* vægge som før: lyse sider, der bliver lidt mørkere mod gulvet, toppen i materialets farve og en fin kant langs toppen */
-    const H = d.H, wallM = new THREE.MeshLambertMaterial({color: "#ffffff", map: wallTex()}), edgeM = new THREE.LineBasicMaterial({color: "#7d8796", transparent: true, opacity: .55}), glassM = new THREE.MeshPhysicalMaterial({color: "#cfe6ef", roughness: .05, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide});
+    const H = d.H, wallM = new THREE.MeshLambertMaterial({color: "#ffffff", map: wallTex()}), edgeM = new THREE.LineBasicMaterial({color: "#7d8796", transparent: true, opacity: .55}), glassM = new THREE.MeshPhysicalMaterial({color: "#cfe6ef", roughness: .05, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide}); glassRef = glassM;
     if (H > 0) for (const w of d.walls) {
       const len = Math.hypot(w.bx - w.ax, w.by - w.ay); if (len < .02) continue; const ang = Math.atan2(w.by - w.ay, w.bx - w.ax), cx = (w.ax + w.bx) / 2, cz = (w.ay + w.by) / 2;
       const cap = new THREE.MeshLambertMaterial({color: new THREE.Color(w.col).lerp(new THREE.Color("#ffffff"), .06)}), mats = [wallM, wallM, cap, wallM, wallM, wallM];
@@ -150,7 +185,24 @@ export function create(host) {
       else seg(0, H, w.t, mats);
     }
     /* møbler i fuld højde (et skåret klædeskab ligner en sort kasse oppefra) */
-    for (const it of d.items) root.add(furniture(it));
+    /* Lys om aftenen og natten. Lamper man selv har sat (spots, loftlamper, gulv- og bordlamper) lyser rummet op; rum uden egne loftlamper får spots automatisk. */
+    let nl = 0; const MAXL = 16, fixM = new THREE.MeshBasicMaterial({color: 0xfff1d6}), ringM = new THREE.MeshLambertMaterial({color: 0xeceae6, emissive: 0x6b5a45});
+    const pool = (x, z, r, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false}));
+      m.rotation.x = -Math.PI / 2; m.position.set(x, .006 + nl * 1e-4, z); m.userData.op = op; root.add(m); night.push(m); };
+    const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(0xffc98f, 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; (parent || root).add(p); night.push(p); nl++; };
+    const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); root.add(fx); night.push(fx); fx.material = {}; };
+    const ceilY = Math.max(H, 2.4), inRoom = (r, x, z) => x >= Math.min(r.x0, r.x1) && x <= Math.max(r.x0, r.x1) && z >= Math.min(r.z0, r.z1) && z <= Math.max(r.z0, r.z1);
+    const own = d.items.filter(it => it.k === "spot" || it.k === "pendant");
+    for (const it of d.items) { if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
+      const o = furniture(it); root.add(o);
+      if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
+        plight(lx, ly, lz, L[0], L[1], L[2], o); pool(it.x, it.z, L[3], L[4]); } }
+    for (const r of d.rooms || []) {
+      const rw = Math.abs(r.x1 - r.x0), rd = Math.abs(r.z1 - r.z0); if (rw < .8 || rd < .8) continue; const x0 = Math.min(r.x0, r.x1), z0 = Math.min(r.z0, r.z1), mine = own.filter(it => inRoom(r, it.x, it.z));
+      if (mine.some(it => it.k === "pendant")) continue;   /* loftlampen lyser rummet op */
+      if (!mine.length) { const nx = Math.max(1, Math.min(4, Math.round(rw / 1.8))), nz = Math.max(1, Math.min(4, Math.round(rd / 1.8))), pr = Math.min(1.25, rw / nx * .62, rd / nz * .62);
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = x0 + rw * (i + .5) / nx, z = z0 + rd * (j + .5) / nz; pool(x, z, pr, .45); fixture(x, z); } }
+      plight(x0 + rw / 2, ceilY - .65, z0 + rd / 2, Math.min(6, 1.4 + rw * rd * .2) * Math.max(.35, Math.min(1, Math.min(rw, rd) / 2.6)) * (mine.length ? .6 : 1), Math.max(3.5, Math.hypot(rw, rd) * .85), 1.6); }
     /* Wi-Fi-punkter: glød på gulvet, mærke og navn som HTML */
     for (const a of d.aps) {
       const gl = new THREE.Mesh(new THREE.CircleGeometry(Math.max(.9, size * .05), 48), new THREE.MeshBasicMaterial({map: glowTex(a.led), transparent: true, depthWrite: false})); gl.rotation.x = -Math.PI / 2; gl.position.set(a.x, .01, a.z); root.add(gl);
@@ -159,8 +211,9 @@ export function create(host) {
       let lb = null; if (d.names) { lb = document.createElement("div"); lb.className = "v3gl-lb"; lb.innerHTML = `<span class="v3-lbl" style="--led:${a.led}"><b></b>${a.nameHtml}</span>`; ov.appendChild(lb); }
       apEls.push({mk, lb});
     }
-    resize(); kick();
+    light(d.light || mode); resize(); kick();
   }
+  const H0 = d => d.H >= 2 ? d.H : 2.5;
   let WT = null;
   /* lodret toning på væggens sider: helt hvid foroven, let skygge nederst (som den gamle visning) */
   function wallTex() { if (WT) return WT; const c = document.createElement("canvas"); c.width = 4; c.height = 256; const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
@@ -172,7 +225,7 @@ export function create(host) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return GT[c] = t; }
 
   return {
-    update,
+    update, light,
     view(v, now) { cam = {...v}; if (!cur || now) cur = {...v}; kick(); },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); clear(); renderer.dispose(); renderer.domElement.remove(); ov.remove(); },
     snap() { renderer.render(scene, camera); return renderer.domElement.toDataURL("image/png"); },

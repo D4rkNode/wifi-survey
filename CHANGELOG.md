@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.26.0
+
+- The 3D view has three light settings: *Day*, *Evening* and *Night*. In the evening and at night the house gets ceiling spots in every room, soft pools of light on the floor, glowing windows and lamps that switch on.
+- You can place your own ceiling spotlights. A room with its own spotlights or a pendant lamp uses those instead of the automatic spots, and a pendant lamp lights up the whole room.
+- New furniture under *Lights and decor*: spotlight, floor lamp, table lamp, pendant lamp, round side table, round rug, mirror, radiator and a large plant, drawn in 2D and built in 3D.
+
 ## 1.25.5
 
 - Wi-Fi points, names and lines grow less when you zoom in (at most 1.6 times), so an access point no longer looks oversized next to the furniture.
