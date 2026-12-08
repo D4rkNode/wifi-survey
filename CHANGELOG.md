@@ -2,6 +2,21 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.27.0
+
+- Furniture size can be changed: type the width and depth straight into the bar above the selected piece.
+- More beds: 120, 140, king size 180 and super king 200 cm, plus a bunk bed and a cot.
+- New bathroom items: walk-in shower with glass panel, double basin, towel rail and a washer-dryer stack.
+- New group *Garden and terrace*: garden table with chairs, lounge set, sun lounger, barbecue, trampoline, pot with plant, fence, hedge, deciduous tree, conifer, shrub and box topiary as a cone or a ball.
+- New tool *Outdoor area*: drag a box outside the house for a lawn, terrace or driveway and choose lawn, striped lawn, wild meadow, soil and beds, stone, decking, gravel, concrete or tiles. Grass areas get thousands of real grass blades in 3D. Outdoor areas are not rooms and have no walls, and they show in 3D.
+- Wi-Fi coverage is also shown on outdoor areas (lawn, terrace and so on), with the surface toned down underneath so the colours are as clear as indoors. Each area shows how much of it has at least -72 dBm, and the house figures are unchanged. In 3D the grass blades take the colour of the signal.
+- Wi-Fi points in 3D are real access points under the ceiling (or on the wall) with a light ring in the role's colour, a thin line down to the floor and a soft mark on the floor, so you see both where they hang and where they are in the room.
+- The 3D bar is tidier and fits on one line: light settings and view settings sit in two small menus, and the bar adapts to narrow windows.
+- In 3D the *Lamps* switch hides the ceiling spots and facade lamps while the light stays on.
+- Eight new floors: light oak, grey laminate, dark wood, herringbone, dark tiles, carpet, decking and grass. Each room now shows small floor samples to pick from.
+- New flush ceiling light, which lights up the whole room like the pendant lamp.
+- The 3D view has wall lights on the facade in the evening and at night, a choice between warm and cool light, stairs in 3D, and black wall tops in the classic drawing style.
+
 ## 1.26.0
 
 - The 3D view has three light settings: *Day*, *Evening* and *Night*. In the evening and at night the house gets ceiling spots in every room, soft pools of light on the floor, glowing windows and lamps that switch on.

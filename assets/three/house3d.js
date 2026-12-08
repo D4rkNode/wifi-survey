@@ -11,9 +11,10 @@ const MAP = {
   fridge: ["fridge", "#dfe4e8"], dishwasher: ["dishwasher", "#c9ced3"], toilet: ["toilet", "#ffffff"], sink: ["vanity", "#eef1f3"], shower: ["shower", "#e4edf2"],
   bathtub: ["bathtub", "#eef3f6"], washer: ["washer", "#e6ebee"], dryer: ["dryer", "#e6ebee"], desk: ["desk", "#d8c2a2"], officechair: ["officechair", "#4a4f55"],
   floorlamp: ["floorlamp", "#2d2f33"], sidetable: ["sidetable", "#f2efea"], plantbig: ["plant", "#9fbd8f"],
+  bed120: ["bed", "#a9b8c6"], bed140: ["bed", "#9a9da2"], bed180: ["bed", "#8f969e"], bed200: ["bed", "#8f969e"], crib: ["crib", "#f1eee8"], dblsink: ["vanity", "#eef1f3"], pot: ["plant", "#b4c9a2"],
 };
 /* Lamper: hvor lyset sidder (lokalt i møblet), så de kan tænde om aftenen og natten. */
-const LAMP = {floorlamp: [0, 1.4, 0], tablelamp: [0, .86, 0], pendant: null};   /* spot bygges direkte i scenen */
+const LAMP = {floorlamp: [0, 1.4, 0], tablelamp: [0, .86, 0], pendant: null, plafond: null};   /* spot bygges direkte i scenen */
 let CEIL = 2.5;
 const f0 = (type, w, d, x, z, rotDeg, color) => buildFurniture({type, w: w * 1000, d: d * 1000, cx: x * 1000, cy: z * 1000, rot: rotDeg || 0, color, id: ""});
 
@@ -63,6 +64,28 @@ function custom(it) {
       const r = Math.min(w, d) * .45, y = CEIL - .7 - r, wm = mat("#1d1e21", {roughness: .6, metalness: .3});
       for (let i = 0; i < 18; i++) { const t = mesh(new THREE.TorusGeometry(r * (.86 + (i % 4) * .045), .0035, 4, 56), wm); t.position.y = y; t.rotation.set(i * 2.1, i * 1.37, i * .73); g.add(t); }
       g.add(blob(.045, .045, .045, glowMat("#fff", "#ffe2b0", 1.4), 0, y, 0, 14), rod([0, y + r * .9, 0], [0, CEIL, 0], .004, wm)); g.userData.lampY = y; break; }
+    case "plafond": { /* flad, rund loftlampe */ const r = Math.min(w, d) / 2; g.add(cyl(r, r * .96, .07, glowMat("#fbfaf6", "#fff1d8", .9), 0, CEIL - .075, 0, 40), cyl(r * 1.02, r * 1.02, .012, mat("#d9d9d6", {roughness: .4}), 0, CEIL - .012, 0, 40)); g.userData.lampY = CEIL - .2; break; }
+    case "bunk": { /* køjeseng: to senge over hinanden med stolper og stige */
+      const wd = woodM("#e9e4dc"), lo = f0("bed", w, d, 0, 0, 0, "#a9b8c6"), hi = f0("bed", w, d, 0, 0, 0, "#c7a9a3"); hi.position.y = 1.0; g.add(lo, hi);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(box(.06, 1.75, .06, wd, a * (w / 2 - .03), 0, b * (d / 2 - .03)));
+      g.add(box(w - .06, .14, .03, wd, 0, 1.48, d / 2 - .03), box(w - .06, .14, .03, wd, 0, 1.48, -d / 2 + .03));
+      for (const x of [w / 2 + .02, w / 2 + .3]) g.add(box(.035, 1.5, .035, wd, x - .16, 0, d / 2 - .45)); for (let i = 0; i < 5; i++) g.add(box(.3, .03, .035, wd, w / 2 - .01, .25 + i * .28, d / 2 - .45)); break; }
+    case "walkin": { /* walk-in bruser: flisebund, glasvæg og bruser */
+      g.add(box(w, .03, d, mat("#e9ecee", {roughness: .35}), 0, 0, 0), box(.006, 2.0, d * .7, new THREE.MeshPhysicalMaterial({color: "#dfeef3", roughness: .04, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide}), w / 2 - .05, .03, -d / 2 + d * .35));
+      g.add(box(.02, 2.0, .02, chrome(), w / 2 - .05, .03, -d / 2 + .7 * d), rod([-w / 2 + .3, 2.05, bz + .02], [-w / 2 + .3, 2.05, bz + .3], .012, chrome()), cyl(.12, .12, .015, chrome(), -w / 2 + .3, 2.03, bz + .3, 28), box(.12, .005, .12, metal(), 0, .032, 0)); break; }
+    case "towel": { /* håndklædetørrer på væggen */ const c = chrome(); for (const x of [-w / 2 + .03, w / 2 - .03]) g.add(cyl(.016, .016, .9, c, x, .35, bz + .05, 12));
+      for (let i = 0; i < 9; i++) g.add(rod([-w / 2 + .03, .4 + i * .1, bz + .05], [w / 2 - .03, .4 + i * .1, bz + .05], .008, c)); g.add(rbox(w * .7, .5, .03, fabric("#dfe6ea"), 0, .62, bz + .08, .01)); break; }
+    case "washtower": { const a = f0("washer", w, d, 0, 0, 0, "#e6ebee"), b = f0("dryer", w, d, 0, 0, 0, "#e6ebee"); b.position.y = .86; g.add(a, b); break; }
+    case "gardentable": { /* havebord i teak med seks stole */ const tw = w * .8, td = d * .5, tk = "#a8794c"; g.add(f0("table", tw, td, 0, 0, 0, tk));
+      for (const f of [-.33, 0, .33]) { g.add(f0("chair", .5, .55, f * tw, -d / 2 + .28, 0, "#e9e6df"), f0("chair", .5, .55, f * tw, d / 2 - .28, 180, "#e9e6df")); } break; }
+    case "lounger": { /* liggestol med hynde */ const fr = metal(), cu = fabric("#ece8e1"); for (const s of [-1, 1]) g.add(rod([s * (w / 2 - .04), .1, bz + .1], [s * (w / 2 - .04), .32, -bz - .2], .014, fr), rod([s * (w / 2 - .04), .32, -bz - .2], [s * (w / 2 - .04), .1, -bz - .05], .014, fr));
+      g.add(rbox(w - .1, .07, d * .62, cu, 0, .3, d * .14, .03)); const back = rbox(w - .1, .07, d * .36, cu, 0, 0, 0, .03); back.position.set(0, .45, bz + d * .2); back.rotation.x = -.75; g.add(back); break; }
+    case "lounge": { const tk = "#a8794c"; g.add(f0("sofa", w * .92, Math.min(.85, d * .5), 0, -d / 2 + Math.min(.85, d * .5) / 2, 0, "#ece8e1"), f0("coffeetable", w * .45, Math.min(.55, d * .3), 0, d / 2 - Math.min(.55, d * .3) / 2 - .05, 0, tk)); break; }
+    case "grill": { const k = mat("#1f2023", {roughness: .45, metalness: .5}), st = mat("#b9bdc2", {metalness: .8, roughness: .3}); g.add(rbox(w * .7, .35, d * .8, k, 0, .55, 0, .04), rbox(w * .7, .2, d * .8, st, 0, .9, 0, .08), box(w * .98, .03, d * .7, st, 0, .82, 0));
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(cyl(.018, .018, .55, k, a * w * .3, 0, b * d * .32, 10)); break; }
+    case "trampoline": { const r = Math.min(w, d) / 2, pad = mesh(new THREE.TorusGeometry(r - .12, .12, 12, 64), mat("#2a8f9a", {roughness: .7})); pad.rotation.x = Math.PI / 2; pad.position.y = .82; g.add(pad);
+      g.add(cyl(r - .2, r - .2, .01, mat("#1b1c1e", {roughness: .9}), 0, .8, 0, 64)); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.add(cyl(.025, .025, .8, metal(), Math.cos(a) * (r - .1), 0, Math.sin(a) * (r - .1), 8)); } break; }
+    case "fence": { const wd = woodM("#55504a"); g.add(box(w, .08, .04, wd, 0, .2, 0), box(w, .08, .04, wd, 0, 1.5, 0)); for (let x = -w / 2 + .06; x < w / 2; x += .13) g.add(box(.11, 1.8, .025, wd, x, 0, d / 2 - .02)); break; }
     case "mirror": { /* stående spejl lænet mod væggen */
       const h = 1.7, f = woodM("#c79a64"), m = new THREE.Group(); m.add(rbox(w, h, .035, f, 0, 0, 0, .012), box(w - .07, h - .07, .006, mat("#e6eef3", {metalness: 1, roughness: .03}), 0, .035, .02));
       m.position.z = bz + .16; m.rotation.x = -.09; g.add(m); break; }
@@ -95,9 +118,55 @@ function car(it) {
   return g;
 }
 
+/* Planter: løvværk med en tekstur af små blade og en bulet overflade (støj langs normalen), så træer, buske og hække ser bløde og naturlige ud. */
+let LEAF = null;
+function leafTex() { if (LEAF) return LEAF; const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); let sd = 3; const R = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  g.fillStyle = "#3f6b2e"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const x = R() * 256, y = R() * 256, l = 3 + R() * 6, a = R() * 7, v = R(); g.fillStyle = v < .3 ? "#2c5222" : v < .6 ? "#4f7f37" : v < .85 ? "#65933f" : "#86ad55";
+    for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { g.save(); g.translate(x + dx, y + dy); g.rotate(a); g.beginPath(); g.ellipse(0, 0, l, l * .45, 0, 0, 7); g.fill(); g.restore(); } }
+  LEAF = new THREE.CanvasTexture(c); LEAF.colorSpace = THREE.SRGBColorSpace; LEAF.wrapS = LEAF.wrapT = THREE.RepeatWrapping; return LEAF; }
+const LM = {};
+function leafMat(tint = "#ffffff", rep = 1) { const k = tint + rep; if (LM[k]) return LM[k]; const t = leafTex().clone(); t.needsUpdate = true; t.repeat.set(rep, rep); return LM[k] = new THREE.MeshStandardMaterial({map: t, color: tint, roughness: .92}); }
+const nz3 = (x, y, z) => .5 * Math.sin(7.1 * x + 1.3) * Math.sin(6.3 * y + 2.1) * Math.sin(5.7 * z + .7) + .3 * Math.sin(13.7 * x + .4) * Math.sin(11.9 * y + 1) * Math.sin(12.3 * z + 2) + .2 * Math.sin(23.1 * x + 2) * Math.sin(21.7 * y) * Math.sin(19.9 * z + 1);
+function bumpy(geo, amt, sc = 1) { const p = geo.attributes.position, n = new THREE.Vector3(), v = new THREE.Vector3(); geo.computeVertexNormals(); const nn = geo.attributes.normal;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); n.fromBufferAttribute(nn, i); v.addScaledVector(n, nz3(v.x * sc, v.y * sc, v.z * sc) * amt); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; }
+function blobM(r, m, x, y, z, amt = .12, detail = 3) { const o = new THREE.Mesh(bumpy(new THREE.IcosahedronGeometry(r, detail), r * amt, 3 / Math.max(.2, r)), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; }
+function plants(it) {
+  const g = new THREE.Group(), w = it.w, d = it.d, r = Math.min(w, d) / 2, bark = mat("#5b4636", {roughness: .9});
+  switch (it.k) {
+    case "tree": { const h = Math.max(2.2, r * 1.15); g.add(cyl(r * .05, r * .075, h, bark, 0, 0, 0, 14)); for (const [a, b] of [[.5, .2], [-.4, .5], [.1, -.5]]) g.add(rod([0, h * .7, 0], [a * r * .5, h + r * .2, b * r * .5], r * .025, bark));
+      const lm = leafMat("#ffffff", 2); g.add(blobM(r * .62, lm, 0, h + r * .55, 0, .14));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .4, rr = r * (.36 + (i % 3) * .05); g.add(blobM(rr, lm, Math.cos(a) * r * .5, h + r * (.3 + (i % 2) * .25), Math.sin(a) * r * .5, .16)); } break; }
+    case "conifer": { const h = Math.max(2.5, r * 2.6); g.add(cyl(r * .06, r * .08, h * .25, bark, 0, 0, 0, 10)); const lm = leafMat("#9fb59a", 3);
+      for (let i = 0; i < 4; i++) { const t = i / 4, cr = r * (1 - t * .55), ch = h * .42; const c = new THREE.Mesh(bumpy(new THREE.ConeGeometry(cr, ch, 24, 6, true), cr * .1, 4 / r), lm); c.position.y = h * .2 + t * h * .55 + ch / 2; c.rotation.y = i; c.castShadow = true; g.add(c); } break; }
+    case "bush": { const lm = leafMat("#e6f0d8", 2); g.add(blobM(r * .75, lm, 0, r * .6, 0, .16), blobM(r * .55, lm, r * .35, r * .5, r * .2, .18), blobM(r * .5, lm, -r * .35, r * .45, -r * .15, .18)); break; }
+    case "topcone": { const h = Math.max(1, r * 3.2), lm = leafMat("#ffffff", 3); g.add(cyl(r * .7, r * .6, .32, mat("#cfc8bb", {roughness: .8}), 0, 0, 0, 24)); const c = new THREE.Mesh(bumpy(new THREE.ConeGeometry(r * .85, h, 40, 16), r * .05, 8 / r), lm); c.position.y = .32 + h / 2; c.castShadow = true; g.add(c); break; }
+    case "topball": { const lm = leafMat("#ffffff", 3); g.add(cyl(r * .7, r * .6, .32, mat("#cfc8bb", {roughness: .8}), 0, 0, 0, 24), blobM(r * .85, lm, 0, .32 + r * .8, 0, .05, 4)); break; }
+    case "hedge": { const h = 1.4, geo = new THREE.BoxGeometry(w, h, d, Math.max(4, Math.round(w * 14)), 14, Math.max(4, Math.round(d * 14))); bumpy(geo, .045, 5);
+      const t = leafTex().clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, w * 1.5), 2); const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({map: t, roughness: .95})); o.position.y = h / 2; o.castShadow = o.receiveShadow = true; g.add(o); break; }
+  }
+  return g;
+}
+const PLANTS = new Set(["tree", "conifer", "bush", "topcone", "topball", "hedge"]);
+/* Rigtigt græs i 3D: tusindvis af små strå oven på græsarealerne (en InstancedMesh, så det er hurtigt) */
+const GRASS = {grass: {h: .06, cols: ["#5f8f36", "#6e9c3e", "#7aa847", "#55822f"], dens: 650}, lawnstripe: {h: .045, cols: ["#6ea33f", "#7cb14a", "#5f9636"], dens: 650, stripe: 1}, meadow: {h: .16, cols: ["#6c9440", "#87a64b", "#9aaf55", "#5b8236"], dens: 420, flowers: 1}};
+function grassField(sf, budget, tint) {
+  const G = GRASS[sf.mat]; if (!G) return null; const W = sf.x1 - sf.x0, D = sf.z1 - sf.z0, n = Math.min(budget, Math.round(W * D * G.dens)); if (n < 10) return null;
+  const blade = new THREE.BufferGeometry(); blade.setAttribute("position", new THREE.Float32BufferAttribute([-.008, 0, 0, .008, 0, 0, .002, 1, 0, -.002, 1, 0], 3)); blade.setIndex([0, 1, 2, 0, 2, 3]); blade.computeVertexNormals();
+  const m = new THREE.MeshLambertMaterial({side: THREE.DoubleSide}), im = new THREE.InstancedMesh(blade, m, n), o = new THREE.Object3D(), c = new THREE.Color(); let sd = (Math.abs(Math.round(sf.x0 * 97 + sf.z0 * 31)) % 233280) || 7; const R = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  for (let i = 0; i < n; i++) { const x = sf.x0 + R() * W, z = sf.z0 + R() * D, h = G.h * (.6 + R() * .8); o.position.set(x, .005, z); o.rotation.set((R() - .5) * .5, R() * Math.PI, (R() - .5) * .5); o.scale.set(1, h, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    c.set(G.cols[Math.floor(R() * G.cols.length)]); if (tint) { const q = tint(x, z), f = .9 + R() * .16; if (q) c.setRGB(Math.min(1, q[0] / 255 * f), Math.min(1, q[1] / 255 * f), Math.min(1, q[2] / 255 * f), THREE.SRGBColorSpace); } else if (G.stripe && Math.floor((x - sf.x0) / 1) % 2) c.multiplyScalar(1.12); if (G.flowers && R() < .02) c.set(["#f4f0e6", "#e9c84a", "#c47bb3"][Math.floor(R() * 3)]); im.setColorAt(i, c); }
+  im.receiveShadow = true; return im; }
+/* Trappe: trin der stiger mod pilens retning, op til væggenes højde */
+function stairs(s, top) {
+  const g = new THREE.Group(), L = s.axis === "x" ? s.x1 - s.x0 : s.z1 - s.z0, n = Math.max(3, Math.round(L / .27)), m = mat("#f4f2ee", {roughness: .6}), e = mat("#cfcac2", {roughness: .6});
+  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, h = top * (i + 1) / n, f = s.up > 0 ? [t0, t1] : [1 - t1, 1 - t0];
+    const x0 = s.axis === "x" ? s.x0 + L * f[0] : s.x0, x1 = s.axis === "x" ? s.x0 + L * f[1] : s.x1, z0 = s.axis === "z" ? s.z0 + L * f[0] : s.z0, z1 = s.axis === "z" ? s.z0 + L * f[1] : s.z1;
+    g.add(box(x1 - x0, h, z1 - z0, i % 2 ? m : e, (x0 + x1) / 2, 0, (z0 + z1) / 2)); }
+  return g; }
 function furniture(it) {
   const m = MAP[it.k]; let g;
-  if (m) g = f0(m[0], it.w, it.d, 0, 0, 0, m[1]); else g = custom(it);
+  if (m) g = f0(m[0], it.w, it.d, 0, 0, 0, m[1]); else if (PLANTS.has(it.k)) g = plants(it); else g = custom(it);
   const o = new THREE.Group(); o.add(g); o.position.set(it.x, 0, it.z); o.rotation.y = -(it.rot || 0) * Math.PI / 180;
   if (it.k in LAMP) o.userData.lamp = LAMP[it.k] || [0, g.userData.lampY || 1.8, 0]; return o;
 }
@@ -107,9 +176,10 @@ const LIGHT = {
   dusk: {hemi: .5, amb: .1, sun: .85, sunCol: 0xffa060, sky: 0xaab8dc, gnd: 0x4a3c34, env: .45, on: .75, win: .45, shadow: .14, sunPos: [-1.4, .95, .9], bg: "linear-gradient(180deg,#1b2140 0%,#3b3c63 48%,#9a6b66 82%,#c98c63 100%)"},
   night: {hemi: .2, amb: .05, sun: .2, sunCol: 0x9fb6ff, sky: 0x4a5f8f, gnd: 0x101114, env: .12, on: 1, win: .85, shadow: .35, sunPos: [.8, 1.7, -.9], bg: "radial-gradient(120% 90% at 50% 20%,#141b2b 0%,#0a0e17 60%,#05070b 100%)"},
 };
-let POOL = null;
+let POOL = null, TEMP = "warm";
+const TCOL = {warm: [0xffc98f, "#ffd29a"], cold: [0xeef4ff, "#e3ecff"]};
 function poolTex() { if (POOL) return POOL; const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, "rgba(255,214,150,1)"); gr.addColorStop(.25, "rgba(255,200,130,.55)"); gr.addColorStop(.6, "rgba(255,190,120,.16)"); gr.addColorStop(1, "rgba(255,190,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.55)"); gr.addColorStop(.6, "rgba(255,255,255,.16)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   POOL = new THREE.CanvasTexture(c); POOL.colorSpace = THREE.SRGBColorSpace; return POOL; }
 
 export function create(host) {
@@ -124,13 +194,16 @@ export function create(host) {
   scene.add(new THREE.AmbientLight(0xffffff, .35));
   sun.castShadow = true; sun.shadow.mapSize.setScalar(4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4;
   scene.add(hemi, sun, sun.target);
-  const amb = scene.children.find(o => o.isAmbientLight); let mode = "day", night = [], glassRef = null, catcherRef = null;
-  function light(m) {
-    mode = LIGHT[m] ? m : "day"; const L = LIGHT[mode]; hemi.intensity = L.hemi; hemi.color.setHex(L.sky); hemi.groundColor.setHex(L.gnd); amb.intensity = L.amb;
+  const amb = scene.children.find(o => o.isAmbientLight); let mode = "day", fixG = [], showFix = true, night = [], glassRef = null, catcherRef = null;
+  /* Selve lamperne (spots i loftet og facadelamper) kan skjules, mens lyset bliver */
+  function fixtures(v) { showFix = v !== false; for (const f of fixG) f.visible = showFix; kick(); }
+  function light(m, temp) {
+    mode = LIGHT[m] ? m : "day"; if (temp) TEMP = TCOL[temp] ? temp : "warm"; const [lc, pc] = TCOL[TEMP]; const L = LIGHT[mode]; hemi.intensity = L.hemi; hemi.color.setHex(L.sky); hemi.groundColor.setHex(L.gnd); amb.intensity = L.amb;
     sun.intensity = L.sun; sun.color.setHex(L.sunCol); sun.position.set(L.sunPos[0] * size, L.sunPos[1] * size, L.sunPos[2] * size);
     host.style.background = L.bg; if (catcherRef) catcherRef.material.opacity = L.shadow;
     root.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const x of ms) if (x.userData && x.userData.env != null) x.envMapIntensity = x.userData.env * .9 * L.env; });
-    for (const n of night) { if (n.isLight) { n.intensity = n.userData.base * L.on; n.visible = L.on > 0; } else { n.visible = L.on > 0; if (n.material.opacity != null && n.userData.op != null) n.material.opacity = n.userData.op * L.on; } }
+    for (const n of night) { if (n.isLight) { n.intensity = n.userData.base * L.on; n.visible = L.on > 0; n.color.setHex(lc); continue; }
+      n.visible = L.on > 0; if (n.material && n.material.isMeshBasicMaterial && n.userData.op != null) { n.material.color.set(pc); n.material.opacity = n.userData.op * L.on; } }
     if (glassRef) { glassRef.emissive.setHex(0xffc98a); glassRef.emissiveIntensity = L.win; glassRef.opacity = .3 + L.win * .35; }
     kick(); }
   const root = new THREE.Group(); scene.add(root);
@@ -152,15 +225,15 @@ export function create(host) {
   /* Wi-Fi-punkter og navne som HTML oven på billedet, så teksten er skarp. */
   function labels() {
     if (!data) return; const w = host.clientWidth, h = host.clientHeight, v = new THREE.Vector3();
-    data.aps.forEach((a, i) => { const el = apEls[i]; if (!el) return; v.set(a.x, .03, a.z).project(camera); el.mk.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`;
-      if (el.lb) { v.set(a.x, data.lblH, a.z).project(camera); el.lb.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } });
+    data.aps.forEach((a, i) => { const el = apEls[i]; if (!el) return;
+      if (el.lb) { v.set(a.x, (a._y || data.lblH) + .32, a.z).project(camera); el.lb.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } });
   }
   function clear() { root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); root.clear(); ov.innerHTML = ""; apEls = []; }
 
   function update(d) {
     data = d; clear(); const W = d.W, D = d.D; size = Math.max(W, D);
     Object.assign(sun.shadow.camera, {left: -size * .75, right: size * .75, top: size * .75, bottom: -size * .75, near: 1, far: size * 6}); sun.shadow.camera.updateProjectionMatrix();
-    sun.target.position.set(0, 0, 0); night = []; CEIL = H0(d);
+    sun.target.position.set(0, 0, 0); night = []; fixG = []; CEIL = H0(d); if (d.fixtures != null) showFix = d.fixtures;
     /* sokkel efter husets omrids, gulv med tegningen (heatmap, gulve, tæpper, rumnavne) */
     const sh = new THREE.Shape(); d.bounds.forEach(([x, z], i) => sh[i ? "lineTo" : "moveTo"](x, -z));
     const slab = new THREE.ExtrudeGeometry(sh, {depth: .3, bevelEnabled: false}); slab.rotateX(-Math.PI / 2); slab.translate(0, -.3, 0);
@@ -189,29 +262,54 @@ export function create(host) {
     let nl = 0; const MAXL = 16, fixM = new THREE.MeshBasicMaterial({color: 0xfff1d6}), ringM = new THREE.MeshLambertMaterial({color: 0xeceae6, emissive: 0x6b5a45});
     const pool = (x, z, r, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false}));
       m.rotation.x = -Math.PI / 2; m.position.set(x, .006 + nl * 1e-4, z); m.userData.op = op; root.add(m); night.push(m); };
-    const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(0xffc98f, 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; (parent || root).add(p); night.push(p); nl++; };
-    const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); root.add(fx); night.push(fx); fx.material = {}; };
+    const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(TCOL[TEMP][0], 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; (parent || root).add(p); night.push(p); nl++; };
+    const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); fx.userData.fix = 1; root.add(fx); fixG.push(fx); };
     const ceilY = Math.max(H, 2.4), inRoom = (r, x, z) => x >= Math.min(r.x0, r.x1) && x <= Math.max(r.x0, r.x1) && z >= Math.min(r.z0, r.z1) && z <= Math.max(r.z0, r.z1);
-    const own = d.items.filter(it => it.k === "spot" || it.k === "pendant");
+    const own = d.items.filter(it => it.k === "spot" || it.k === "pendant" || it.k === "plafond");
     for (const it of d.items) { if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
       const o = furniture(it); root.add(o);
-      if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
+      if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], plafond: [3.4, 9, 1.3, 2.8, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
         plight(lx, ly, lz, L[0], L[1], L[2], o); pool(it.x, it.z, L[3], L[4]); } }
     for (const r of d.rooms || []) {
       const rw = Math.abs(r.x1 - r.x0), rd = Math.abs(r.z1 - r.z0); if (rw < .8 || rd < .8) continue; const x0 = Math.min(r.x0, r.x1), z0 = Math.min(r.z0, r.z1), mine = own.filter(it => inRoom(r, it.x, it.z));
-      if (mine.some(it => it.k === "pendant")) continue;   /* loftlampen lyser rummet op */
+      if (mine.some(it => it.k === "pendant" || it.k === "plafond")) continue;   /* loftlampen lyser rummet op */
       if (!mine.length) { const nx = Math.max(1, Math.min(4, Math.round(rw / 1.8))), nz = Math.max(1, Math.min(4, Math.round(rd / 1.8))), pr = Math.min(1.25, rw / nx * .62, rd / nz * .62);
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = x0 + rw * (i + .5) / nx, z = z0 + rd * (j + .5) / nz; pool(x, z, pr, .45); fixture(x, z); } }
       plight(x0 + rw / 2, ceilY - .65, z0 + rd / 2, Math.min(6, 1.4 + rw * rd * .2) * Math.max(.35, Math.min(1, Math.min(rw, rd) / 2.6)) * (mine.length ? .6 : 1), Math.max(3.5, Math.hypot(rw, rd) * .85), 1.6); }
-    /* Wi-Fi-punkter: glød på gulvet, mærke og navn som HTML */
+    /* græsstrå på græsarealerne (højst 60.000 i alt) */
+    /* med heatmap tændt får græsstråene farven fra gulvbilledet under dem (signalets farve), så haven viser dækningen og stadig ligner græs */
+    let tint = null; if (d.heatOn && d.floor) { try { const fc = d.floor, px = fc.getContext("2d").getImageData(0, 0, fc.width, fc.height).data; tint = (x, z) => { const u = Math.floor((x / W + .5) * fc.width), v = Math.floor((z / D + .5) * fc.height); if (u < 0 || v < 0 || u >= fc.width || v >= fc.height) return null; const i = 4 * (v * fc.width + u); return px[i + 3] > 20 ? [px[i], px[i + 1], px[i + 2]] : null; }; } catch (e) {} }
+    let gb = 60000; for (const sf of d.surfaces || []) { const f = grassField(sf, gb, sf.heat === false ? null : tint); if (f) { root.add(f); gb -= f.count; } }
+    const sTop = H >= 2 ? H : H > 0 ? Math.max(H, 1) : .5; for (const st of d.stairs || []) root.add(stairs(st, sTop));
+    /* lamper på facaden: små lamper på ydervæggene med et blødt lys op og ned ad muren (om aftenen og natten) */
+    if (H >= 1.2 && d.bounds && d.bounds.length > 2) { const B = d.bounds, inside = (x, z) => { let c = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) { const [xi, zi] = B[i], [xj, zj] = B[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+      const washT = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");   /* lyskegle, der starter smalt ved lampen og breder sig nedad */
+        for (let y = 0; y < 128; y++) { const t = y / 128, wd = 3 + y * .26, al = Math.min(1, y / 6) * Math.pow(1 - t, 1.6) * .95, gr = g.createLinearGradient(32 - wd, 0, 32 + wd, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(32 - wd, y, wd * 2, 1); }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+      let nf = 0; for (const w of d.walls) { if (w.kind !== "solid" || nf > 40) continue; const len = Math.hypot(w.bx - w.ax, w.by - w.ay); if (len < 1.6) continue; const ux = (w.bx - w.ax) / len, uz = (w.by - w.ay) / len, nx = -uz, nz = ux, mx = (w.ax + w.bx) / 2, mz = (w.ay + w.by) / 2, o = w.t / 2 + .12;
+        const a = inside(mx + nx * o, mz + nz * o), b = inside(mx - nx * o, mz - nz * o); if (a === b) continue; const sg = a ? -1 : 1, cnt = Math.max(1, Math.floor(len / 3.2)), y = Math.max(.9, H - .3);
+        for (let i = 0; i < cnt; i++) { const t = (i + .5) / cnt, x = w.ax + ux * len * t + nx * sg * (w.t / 2 + .004), z = w.ay + uz * len * t + nz * sg * (w.t / 2 + .004), ang = Math.atan2(nx * sg, nz * sg);
+          const fx = box(.07, .1, .05, mat("#2a2b2e", {roughness: .5}), 0, 0, 0); fx.position.set(x + nx * sg * .025, y - .05, z + nz * sg * .025); fx.rotation.y = ang; root.add(fx); fixG.push(fx);
+          const wsh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, y + .02), new THREE.MeshBasicMaterial({map: washT, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false})); wsh.position.set(x + nx * sg * .006, (y + .02) / 2 - .02, z + nz * sg * .006); wsh.rotation.y = ang; wsh.userData.op = .6; root.add(wsh); night.push(wsh); nf++; } } }
+    /* Wi-Fi-punkter som rigtige access points i 3D: en hvid skive under loftet (eller på væggen) med lysring i rollens farve,
+       en tynd lodret linje ned til gulvet og et blødt mærke på gulvet, så man ser både hvor punktet hænger, og hvor det står i rummet. Navnet er HTML, så teksten er skarp. */
+    const apY = H >= 2 ? H - .04 : 2.4, shell = new THREE.MeshStandardMaterial({color: 0xf4f5f7, roughness: .35, metalness: 0});
     for (const a of d.aps) {
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(Math.max(.9, size * .05), 48), new THREE.MeshBasicMaterial({map: glowTex(a.led), transparent: true, depthWrite: false})); gl.rotation.x = -Math.PI / 2; gl.position.set(a.x, .01, a.z); root.add(gl);
-      if (d.names) { const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, .02, a.z), new THREE.Vector3(a.x, d.lblH, a.z)]), new THREE.LineBasicMaterial({color: a.led, transparent: true, opacity: .8})); root.add(ln); }
-      const mk = document.createElement("div"); mk.className = "v3gl-mk"; mk.style.setProperty("--led", a.led); mk.innerHTML = d.wifiSvg; ov.appendChild(mk);
-      let lb = null; if (d.names) { lb = document.createElement("div"); lb.className = "v3gl-lb"; lb.innerHTML = `<span class="v3-lbl" style="--led:${a.led}"><b></b>${a.nameHtml}</span>`; ov.appendChild(lb); }
-      apEls.push({mk, lb});
+      const rc = new THREE.Color(a.rc || a.led), g = new THREE.Group(), wall = a.mount === "wall", y = wall ? Math.min(apY, 2.1) : apY;
+      const disc = new THREE.Group(); disc.add(new THREE.Mesh(new THREE.CylinderGeometry(.16, .15, .04, 48), shell));
+      const ringM = new THREE.MeshBasicMaterial({color: rc}); for (const yy of [-.022, .022]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.055, .008, 8, 40), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = yy; disc.add(ring); }   /* lysringen ses både nedefra og oppefra */
+      const glow = new THREE.Mesh(new THREE.CircleGeometry(.3, 32), new THREE.MeshBasicMaterial({map: glowTex(a.rc || a.led), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); glow.rotation.x = Math.PI / 2; glow.position.y = -.02; disc.add(glow);
+      disc.children.forEach(o => o.castShadow = false);
+      if (wall) { disc.rotation.x = Math.PI / 2; disc.rotation.z = -(a.dir || 0) * Math.PI / 180; }
+      disc.position.set(a.x, y, a.z); g.add(disc);
+      const line = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, y - .02, 8), new THREE.MeshBasicMaterial({color: rc, transparent: true, opacity: .55})); line.position.set(a.x, (y - .02) / 2, a.z); g.add(line);
+      const foot = new THREE.Mesh(new THREE.CircleGeometry(.42, 48), new THREE.MeshBasicMaterial({map: glowTex(a.rc || a.led), transparent: true, depthWrite: false})); foot.rotation.x = -Math.PI / 2; foot.position.set(a.x, .012, a.z); g.add(foot);
+      const dot = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 40), new THREE.MeshBasicMaterial({color: rc, transparent: true, opacity: .9, side: THREE.DoubleSide})); dot.rotation.x = -Math.PI / 2; dot.position.set(a.x, .014, a.z); g.add(dot);
+      root.add(g); a._y = y;
+      let lb = null; if (d.names) { lb = document.createElement("div"); lb.className = "v3gl-lb"; lb.innerHTML = `<span class="v3-lbl" style="--led:${a.rc || a.led}"><b></b>${a.nameHtml}</span>`; ov.appendChild(lb); }
+      apEls.push({lb});
     }
-    light(d.light || mode); resize(); kick();
+    fixtures(showFix); light(d.light || mode, d.temp); resize(); kick();
   }
   const H0 = d => d.H >= 2 ? d.H : 2.5;
   let WT = null;
@@ -221,11 +319,11 @@ export function create(host) {
     WT = new THREE.CanvasTexture(c); WT.colorSpace = THREE.SRGBColorSpace; return WT; }
   const GT = {};
   function glowTex(c) { if (GT[c]) return GT[c]; const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d"), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gr.addColorStop(0, c + "aa"); gr.addColorStop(.35, c + "44"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.strokeStyle = c + "88"; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 60, 0, 7); g.stroke();
+    gr.addColorStop(0, c + "aa"); gr.addColorStop(.35, c + "44"); gr.addColorStop(1, c + "00"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return GT[c] = t; }
 
   return {
-    update, light,
+    update, light, fixtures,
     view(v, now) { cam = {...v}; if (!cur || now) cur = {...v}; kick(); },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); clear(); renderer.dispose(); renderer.domElement.remove(); ov.remove(); },
     snap() { renderer.render(scene, camera); return renderer.domElement.toDataURL("image/png"); },

@@ -3,6 +3,21 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.27.0
+
+- Man kan ændre møblers mål: skriv bredde og dybde direkte i bjælken over det valgte møbel.
+- Flere senge: 120, 140, kingsize 180 og super king 200 cm samt køjeseng og tremmeseng.
+- Nyt til badeværelset: walk-in bruser med glasvæg, dobbelt håndvask, håndklædetørrer og vaskesøjle.
+- Ny gruppe *Have og terrasse*: havebord med stole, loungesæt, liggestol, grill, trampolin, krukke med plante, hegn, hæk, løvtræ, nåletræ, busk og buksbom som kegle eller kugle.
+- Nyt værktøj *Udeareal*: træk en kasse op udenfor huset til en græsplæne, terrasse eller indkørsel, og vælg græsplæne, stribet græs, vild eng, jord og bede, sten, terrassebrædder, grus, beton eller fliser. Græsarealer får tusindvis af rigtige græsstrå i 3D. Udearealer er ikke rum og har ingen vægge, og de vises i 3D.
+- Wi-Fi-dækning vises også på udearealer (græsplæne, terrasse osv.), hvor belægningen tones ned under heatmappet, så farverne står lige så tydeligt som indenfor. Hvert areal viser, hvor stor en del der har mindst -72 dBm, og husets tal er uændrede. I 3D får græsstråene signalets farve.
+- Wi-Fi-punkter i 3D er rigtige access points under loftet (eller på væggen) med en lysring i rollens farve, en tynd linje ned til gulvet og et blødt mærke på gulvet, så man ser både hvor de hænger, og hvor de står i rummet.
+- 3D-bjælken er ryddet op og står på én linje: lys og visning ligger i to små menuer, og bjælken tilpasser sig smalle vinduer.
+- I 3D skjuler knappen *Lamper* spots i loftet og lamper på facaden, mens lyset bliver.
+- Otte nye gulve: lyst egetræ, grå laminat, mørkt træ, sildeben, mørke fliser, tæppe, terrassebrædder og græs. Hvert rum viser nu små gulvprøver at vælge imellem.
+- Ny plafond til loftet, der lyser hele rummet op ligesom loftlampen.
+- 3D-visningen har lamper på facaden om aftenen og natten, valg mellem varmt og koldt lys, trapper i 3D og sorte vægtoppe i den klassiske tegnestil.
+
 ## 1.26.0
 
 - 3D-visningen har tre lysindstillinger: *Dag*, *Aften* og *Nat*. Om aftenen og natten får huset spots i loftet i hvert rum, bløde lyskegler på gulvet, oplyste vinduer og lamper, der tænder.
