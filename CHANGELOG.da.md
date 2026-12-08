@@ -3,6 +3,11 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.27.1
+
+- Musehjulet scroller nu i møbelbiblioteket (og andre lister i panelet), også når musen står over et kort.
+- Biblioteket bevarer scroll-positionen, når du vælger eller placerer et møbel, i stedet for at hoppe til toppen.
+
 ## 1.27.0
 
 - Man kan ændre møblers mål: skriv bredde og dybde direkte i bjælken over det valgte møbel.

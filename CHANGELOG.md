@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.27.1
+
+- The mouse wheel now scrolls the furniture library (and other panel lists) when the pointer is over a card.
+- The library keeps its scroll position after you pick or place an item instead of jumping to the top.
+
 ## 1.27.0
 
 - Furniture size can be changed: type the width and depth straight into the bar above the selected piece.

@@ -1022,9 +1022,12 @@ function renderProj() {
 function render() {
   renderNav();
   const v = $("#view");
+  // husk scroll-position i sidepaneler og lister, så de ikke hopper til toppen ved genopbygning
+  const SCK = [".ovl-side .ctx", ".flib", ".vpop"], scp = SCK.map(q => { const e = v.querySelector(q); return e ? e.scrollTop : 0; });
   v.innerHTML = {overview: vOverview, house: vHouse, map: vMap, devices: vDevices, diagnose: vDiagnose, guide: vGuide, report: vReport, projects: vProjects}[view]();
   document.body.classList.toggle("v-map", view === "map" || view === "house"); document.body.classList.toggle("v-rep", view === "report");
   after[view] && after[view]();
+  SCK.forEach((q, i) => { if (scp[i]) { const e = v.querySelector(q); if (e) e.scrollTop = scp[i]; } });
   updateLive();
 }
 const after = {};
@@ -2638,7 +2641,7 @@ function zoomAt(f, cx, cy) {
 function vpFitNow() { M.vfit = true; drawMap(); }
 function initVp() {
   const vp = $("#mapvp"); if (!vp || vp.dataset.on) return; vp.dataset.on = "1";
-  vp.addEventListener("wheel", e => { if (e.target.closest(".v3d")) return; const op = e.target.closest(".ovp"); if (op) { const sc = e.target.closest(".ovl-side .ctx,.vpop"); if (sc && sc.scrollHeight > sc.clientHeight) return; e.preventDefault(); return; } e.preventDefault();
+  vp.addEventListener("wheel", e => { if (e.target.closest(".v3d")) return; const op = e.target.closest(".ovp"); if (op) { for (let n = e.target; n && n !== op; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return; } e.preventDefault(); return; } e.preventDefault();
     const trackpadPan = !e.ctrlKey && (Math.abs(e.deltaX) > 0.5 || (e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY)));
     if (trackpadPan) { M.vx -= e.deltaX; M.vy -= e.deltaY; M.vfit = false; hideBar(true); applyVp(); return; }
     const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoomAt(Math.exp(-Math.max(-300, Math.min(300, d)) * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); }, {passive: false});
