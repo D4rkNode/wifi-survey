@@ -243,6 +243,7 @@ body.v-map .app>main{max-width:none;padding:18px 22px 60px}
 .mapvp{cursor:grab;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surf3);background-image:radial-gradient(#d8e0ec 1px,transparent 1px);background-size:18px 18px;touch-action:none;min-height:380px;outline:none}
 .mapvp.panning,.mapvp.panning canvas{cursor:grabbing!important}.mapvp.canpan canvas{cursor:grab!important}
 .mapvp #mapstage{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;gap:14px;will-change:transform}
+.mapvp #apov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;cursor:auto!important}
 .mapvp figure{margin:0;position:relative}.mapvp figcaption{position:absolute;left:8px;top:-1px;transform:translateY(-100%);font-size:12px;color:var(--muted);white-space:nowrap}
 .mapvp canvas{border:1px solid var(--line);border-radius:6px;background:var(--card);box-shadow:0 2px 14px rgba(11,34,64,.08)}
 .tbar{position:absolute;left:10px;top:10px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:5px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px rgba(11,34,64,.12);max-height:calc(100% - 20px);overflow-y:auto;scrollbar-width:none}
@@ -336,7 +337,8 @@ body.mapfs .sidetog{display:none}
  body.side-min .sicon{width:40px;height:36px;padding:0}
  body.side-min .langbtn svg{display:none}body.side-min .langbtn b{font-size:12px}
 }
-.dragghost{position:fixed;z-index:150;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;background:#0b2240;box-shadow:0 0 0 3px rgba(47,124,246,.45),0 6px 16px rgba(0,0,0,.3);pointer-events:none}.dragghost.wired{background:#0f9d74}.dragghost.mesh{background:#2f7cf6}
+.dragghost{position:fixed;z-index:150;width:calc(28px * var(--ms,1));height:calc(28px * var(--ms,1));transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#f1f2f4 60%,#d9dce1 100%);box-shadow:0 0 0 1px rgba(15,30,50,.14),0 0 14px 3px rgba(90,160,255,.45),0 6px 14px rgba(15,30,50,.35);pointer-events:none;--rc:#2f7cf6}
+.dragghost::after{content:"";position:absolute;inset:32%;border-radius:50%;border:calc(1.5px * var(--ms,1)) solid var(--rc);box-shadow:0 0 5px var(--rc);background:linear-gradient(135deg,#fbfcfe,#e3e7ee)}.dragghost.wired{--rc:#1aa870}.dragghost.mesh{--rc:#f09a28}
 .kpis{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}.kpi{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);background:var(--surf2);border-radius:9px;padding:4px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}.kpi b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.kpi.good b{color:var(--goodt)}.kpi.mid b{color:var(--midt)}.kpi.bad b{color:var(--badt)}.kpi.dim b{color:var(--muted)}
 body.dark .vpnote{background:rgba(18,28,46,.82);color:#b9cbe4;border:1px solid var(--line)}
 /* Levende signal og 3D */
@@ -2212,23 +2214,57 @@ function pointVal(p, def, bssid) {
 }
 function apsOnFloor(floor) { return S.aps.filter(a => a.plan && a.plan.floor === floor).map(a => ({id: a.id, name: a.name, role: a.role, bssid: a.bssid || "virt:" + a.id, x: a.plan.x, y: a.plan.y, band: a.band, tx: a.tx, model: a.model, mount: a.mount, dir: a.dir, ch: a.ch})); }
 
+/* Rollens farve på kortet: hovedpunkt blå, kablet grøn, mesh orange. */
+const AP_ROLE_COL = {main: [47, 124, 246], wired: [26, 168, 112], mesh: [240, 154, 40]};
 function drawAp(ctx, k, a, sel) {
-  const x = a.x * ctx.canvas.width, y = a.y * ctx.canvas.height;
-  if (sel) { ctx.save(); ctx.strokeStyle = "#2f7cf6"; ctx.lineWidth = 2.4 * k; ctx.setLineDash([4 * k, 3 * k]); ctx.beginPath(); ctx.arc(x, y, 19 * k, 0, 7); ctx.stroke(); ctx.restore(); }
-  ctx.beginPath(); ctx.arc(x, y, 12 * k, 0, 7); ctx.fillStyle = a.role === "main" ? "#0b2240" : a.role === "wired" ? "#0f9d74" : "#2f7cf6"; ctx.fill();
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * k; ctx.stroke();
-  ctx.lineWidth = 1.7 * k; ctx.beginPath(); ctx.arc(x, y + 3.2 * k, 1.8 * k, 0, 7); ctx.moveTo(x - 4.6 * k, y - 1 * k); ctx.quadraticCurveTo(x, y - 5.4 * k, x + 4.6 * k, y - 1 * k); ctx.stroke();
-  if (apDirected(a)) { const th = (a.dir || 0) * Math.PI / 180, ux = Math.sin(th), uy = -Math.cos(th), cx = x + ux * 20 * k, cy = y + uy * 20 * k;
-    if (sel || (M.hoverRot && M.hoverRot === a.id) || (M.rot && M.rot.id === a.id)) { ctx.save(); ctx.strokeStyle = "rgba(47,124,246,.55)"; ctx.lineWidth = 1.6 * k; ctx.setLineDash([3 * k, 3 * k]); ctx.beginPath(); ctx.moveTo(x + ux * 12 * k, y + uy * 12 * k); ctx.lineTo(cx, cy); ctx.stroke(); ctx.restore(); }
+  const D = APDIM || ctx.canvas, x = a.x * D.width, y = a.y * D.height;
+  /* Punktet tegnes som et loft-AP set oppefra: hvid rund skive med blød skygge og en lysring om midterknappen i rollens farve. */
+  const rc = AP_ROLE_COL[a.role] || AP_ROLE_COL.mesh, rgb = rc.join(","), R = (sel ? 15 : 14) * k, r = R * .36; ctx.save();
+  /* Valgt punkt (som i kortprogrammer): skiven "løftes" lidt, så skyggen bliver større og blødere, og en tæt, blød glorie i blåt omkranser kanten. */
+  if (sel) { ctx.save(); const g0 = R * .95, g1 = R * 1.55, gb = ctx.createRadialGradient(x, y, g0, x, y, g1); gb.addColorStop(0, "rgba(47,124,246,.32)"); gb.addColorStop(1, "rgba(47,124,246,0)");
+    ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(x, y, g1, 0, 7); ctx.fill();   /* lyse baggrunde */
+    ctx.globalCompositeOperation = "screen"; const gs = ctx.createRadialGradient(x, y, g0, x, y, g1); gs.addColorStop(0, "rgba(130,185,255,.55)"); gs.addColorStop(1, "rgba(130,185,255,0)");   /* mørke baggrunde (heatmap) */
+    ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(x, y, g1, 0, 7); ctx.fill(); ctx.restore(); }
+  if (sel) { ctx.shadowColor = "rgba(15,30,50,.34)"; ctx.shadowBlur = 12 * k; ctx.shadowOffsetX = 1.5 * k; ctx.shadowOffsetY = 5 * k; }
+  else { ctx.shadowColor = "rgba(15,30,50,.35)"; ctx.shadowBlur = 7 * k; ctx.shadowOffsetX = 1 * k; ctx.shadowOffsetY = 2.5 * k; }
+  const pk = ctx.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R * 1.05); pk.addColorStop(0, "#ffffff"); pk.addColorStop(.6, "#f1f2f4"); pk.addColorStop(1, "#d9dce1");
+  ctx.fillStyle = pk; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.shadowColor = "transparent"; ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = "rgba(15,30,50,.14)"; ctx.lineWidth = Math.max(.5, .8 * k); ctx.stroke();
+  ctx.shadowColor = `rgba(${rgb},.95)`; ctx.shadowBlur = 5 * k; ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = Math.max(1, 1.4 * k); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.shadowColor = "transparent";
+  const bt = ctx.createLinearGradient(x - r, y - r, x + r, y + r); bt.addColorStop(0, "#fbfcfe"); bt.addColorStop(1, "#e3e7ee");
+  ctx.fillStyle = bt; ctx.beginPath(); ctx.arc(x, y, r - .8 * k, 0, 7); ctx.fill(); ctx.restore();
+  if (apDirected(a)) { const th = (a.dir || 0) * Math.PI / 180, ux = Math.sin(th), uy = -Math.cos(th), cx = x + ux * 24 * k, cy = y + uy * 24 * k;
+    if (sel || (M.hoverRot && M.hoverRot === a.id) || (M.rot && M.rot.id === a.id)) { ctx.save(); ctx.strokeStyle = "rgba(47,124,246,.55)"; ctx.lineWidth = 1.6 * k; ctx.setLineDash([3 * k, 3 * k]); ctx.beginPath(); ctx.moveTo(x + ux * 15 * k, y + uy * 15 * k); ctx.lineTo(cx, cy); ctx.stroke(); ctx.restore(); }
     if ((M.hoverRot && M.hoverRot === a.id) || (M.rot && M.rot.id === a.id)) { ctx.beginPath(); ctx.arc(cx, cy, 11 * k, 0, 7); ctx.fillStyle = "rgba(47,124,246,.22)"; ctx.fill(); ctx.strokeStyle = "rgba(47,124,246,.9)"; ctx.lineWidth = 2 * k; ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(cx + ux * 6 * k, cy + uy * 6 * k); ctx.lineTo(cx - ux * 3 * k - uy * 6 * k, cy - uy * 3 * k + ux * 6 * k); ctx.lineTo(cx - ux * 3 * k + uy * 6 * k, cy - uy * 3 * k - ux * 6 * k); ctx.closePath(); ctx.fillStyle = "#0b2240"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6 * k; ctx.stroke(); }
   if (!a.noLabel) drawApLabel(ctx, k, a);
 }
+function drawApSet(ctx, k, d) {
+  const D = APDIM || ctx.canvas, W = D.width, H = D.height;
+  if (d.rooms) drawRoomLabels(ctx, k, d.floor);
+  for (const a of d.other) { ctx.save(); ctx.globalAlpha = .5; drawAp(ctx, k, {...a, dir: a.dir, name: a.name + " · " + T(a.other), noLabel: d.hideNames}, false);
+    ctx.globalAlpha = .9; ctx.strokeStyle = a.up ? "#7a5af8" : "#2f7cf6"; ctx.lineWidth = 1.6 * k; ctx.setLineDash([4 * k, 3 * k]); ctx.beginPath(); ctx.arc(a.x * W, a.y * H, 17 * k, 0, 7); ctx.stroke(); ctx.restore(); }
+  for (const a of d.list) drawAp(ctx, k, {...a, name: apLbl(a, d.pred), noLabel: d.hideNames && d.selAp !== a.id}, d.selAp === a.id);
+}
+/* Eget lag oven på kortet i skærmens opløsning. Kortet selv forstørres ved zoom og bliver lidt blødt, men punkter og navne tegnes her skarpt. */
+let APDIM = null;
+function drawApLayer() {
+  const vp = $("#mapvp"), st = $("#mapstage"); if (!vp || !st || view !== "map") return; let ov = $("#apov");
+  if (!ov) { ov = document.createElement("canvas"); ov.id = "apov"; ov.setAttribute("aria-hidden", "true"); st.after(ov); }
+  const dpr = Math.min(2, window.devicePixelRatio || 1), vr = vp.getBoundingClientRect(), W = Math.round(vr.width * dpr), H = Math.round(vr.height * dpr);
+  if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
+  const g = ov.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (M.v3d) return;
+  const k = dpr * msz(), cvs = [...st.querySelectorAll("canvas")];
+  cvs.forEach((cv, i) => { const d = cv._apd; if (!d) return; const r = cv.getBoundingClientRect();
+    g.save(); g.translate((r.left - vr.left) * dpr, (r.top - vr.top) * dpr); APDIM = {width: r.width * dpr, height: r.height * dpr}; g.beginPath(); g.rect(0, 0, APDIM.width, APDIM.height); g.clip();
+    try { drawApSet(g, k, d);
+      if (i === cvs.length - 1 && !M.apNames && M.hoverAp && !M.drag) { const a = d.list.find(q => q.id === M.hoverAp); if (a) drawApLabel(g, k, {...a, name: apLbl(a, d.pred)}); } } finally { APDIM = null; g.restore(); } });
+}
 function drawApLabel(ctx, k, a) {
-  const x = a.x * ctx.canvas.width, y = a.y * ctx.canvas.height; ctx.save(); ctx.globalAlpha = 1;
+  const D = APDIM || ctx.canvas, x = a.x * D.width, y = a.y * D.height; ctx.save(); ctx.globalAlpha = 1;
   ctx.font = `600 ${11 * k}px system-ui`; const tw = ctx.measureText(T(a.name)).width;
-  ctx.fillStyle = "rgba(255,255,255,.93)"; ctx.fillRect(x - tw / 2 - 5 * k, y + 16 * k, tw + 10 * k, 17 * k);
-  ctx.fillStyle = "#0b2240"; ctx.fillText(T(a.name), x - tw / 2, y + 29 * k); ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.93)"; ctx.fillRect(x - tw / 2 - 5 * k, y + 17 * k, tw + 10 * k, 17 * k);
+  ctx.fillStyle = "#0b2240"; ctx.fillText(T(a.name), x - tw / 2, y + 30 * k); ctx.restore();
 }
 /* Heatmap som PNG: tegningen i fuld opløsning med titel, forklaring og nøgletal. */
 async function exportHeatmap() {
@@ -2325,10 +2361,9 @@ function renderMap(cv, floor, img, survey, opt) {
     else if (opt.selWall) { const w = wl.find(q => q.id === opt.selWall); if (w) { ctx.save(); ctx.strokeStyle = "#2f7cf6"; ctx.lineWidth = 7 * k; ctx.globalAlpha = .35; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(w.x1 * W, w.y1 * H); ctx.lineTo(w.x2 * W, w.y2 * H); ctx.stroke(); ctx.globalAlpha = 1;
       for (const [ex, ey] of [[w.x1, w.y1], [w.x2, w.y2]]) { ctx.beginPath(); ctx.arc(ex * W, ey * H, 7 * k, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.6 * k; ctx.strokeStyle = "#2f7cf6"; ctx.stroke(); } ctx.restore(); } }
     if (opt.notes !== false) drawNotes(ctx, k, plan);
-    if (opt.rooms) drawRoomLabels(ctx, k, floor);
-    if (opt.pred && !opt.noAps) for (const a of predAps.filter(q => q.other)) { ctx.save(); ctx.globalAlpha = .5; drawAp(ctx, k, {...a, dir: a.dir, name: a.name + " · " + T(a.other), noLabel: opt.hideNames}, false);
-      ctx.globalAlpha = .9; ctx.strokeStyle = a.up ? "#7a5af8" : "#2f7cf6"; ctx.lineWidth = 1.6 * k; ctx.setLineDash([4 * k, 3 * k]); ctx.beginPath(); ctx.arc(a.x * W, a.y * H, 17 * k, 0, 7); ctx.stroke(); ctx.restore(); }
-    if (!opt.noAps) for (const a of (survey ? survey.aps : apsOnFloor(floor)) || []) drawAp(ctx, k, {...a, name: apLbl(a, opt.pred), noLabel: opt.hideNames && opt.selAp !== a.id}, opt.selAp === a.id);
+    /* Rumnavne og Wi-Fi-punkter: på kortet tegnes de i et eget lag i skærmens opløsning (drawApLayer), så de er skarpe ved enhver zoom. */
+    const apd = {floor, rooms: !!opt.rooms, list: opt.noAps ? [] : (survey ? survey.aps : apsOnFloor(floor)) || [], other: opt.pred && !opt.noAps ? predAps.filter(q => q.other) : [], pred: opt.pred, hideNames: opt.hideNames, selAp: opt.selAp};
+    if (opt.apLayer) cv._apd = apd; else drawApSet(ctx, k, apd);
     if (plan.m_per_w) { const px = 5 / plan.m_per_w * W; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(10 * k, H - 30 * k, px + 20 * k, 22 * k); ctx.fillStyle = "#0b2240"; ctx.fillRect(20 * k, H - 16 * k, px, 3 * k); ctx.font = `600 ${11 * k}px system-ui`; ctx.fillText("5 m", 20 * k, H - 19 * k); }
     if (opt.after) opt.after(ctx);
   };
@@ -2560,7 +2595,9 @@ function vMap() {
 /* ---------- zoom og panorering ----------
    Tegningen tegnes i "basisstørrelse" (tilpasset viewporten) og skaleres med CSS transform. Efter zoom tegnes den igen i højere opløsning,
    så punkter, tekst og streger beholder deres størrelse på skærmen. Koordinater regnes stadig ud fra getBoundingClientRect, som følger transform. */
-const zq = v => v / (M.vz || 1);
+/* Ikoner, tekst og streger på kortet vokser med, når man zoomer ind (dog langsommere end selve tegningen og højst 2,4 gange), så de ikke bliver små i forhold til rummene. */
+const msz = () => Math.min(2.4, Math.sqrt(Math.max(1, M.vz || 1)));
+const zq = v => v * msz() / (M.vz || 1);
 const VP = {touchT: null, pinch: null, pan: null, space: false, redraw: null, pts: new Map()};
 const ZMIN = .5, ZMAX = 8;
 function vpFit(vp, plan, n, cap) {
@@ -2570,7 +2607,7 @@ function vpFit(vp, plan, n, cap) {
   const w = Math.max(60, Math.floor(Math.min((W - padL - padR - gap * (n - 1)) / n, (H - padT - padB - capH) * plan.w / plan.h))), sw = n * w + gap * (n - 1), sh = w * plan.h / plan.w;
   return {w, x: Math.round(padL + (W - padL - padR - sw) / 2), y: Math.round(padT + capH + (H - padT - padB - capH - sh) / 2)};
 }
-function applyVp() { const st = $("#mapstage"); if (st) st.style.transform = `translate(${M.vx}px,${M.vy}px) scale(${M.vz})`; const z = $("#zv"); if (z) z.textContent = Math.round(M.vz * 100) + " %"; }
+function applyVp() { const st = $("#mapstage"); if (st) { st.style.transform = `translate(${M.vx}px,${M.vy}px) scale(${M.vz})`; drawApLayer(); } const z = $("#zv"); if (z) z.textContent = Math.round(M.vz * 100) + " %"; }
 function vpRedrawSoon() { clearTimeout(VP.redraw); VP.redraw = setTimeout(() => drawMap(), 170); }
 function zoomAt(f, cx, cy) {
   const vp = $("#mapvp"); if (!vp) return; const r = vp.getBoundingClientRect(); if (cx == null) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
@@ -2620,9 +2657,9 @@ async function drawMap() {
     const cv = fig.querySelector("canvas"), s = items[i], cssH = Math.round(cssW * plan.h / plan.w);
     cv.width = Math.round(cssW * dpr * rz); cv.height = Math.round(cssH * dpr * rz); cv.style.width = cssW + "px"; cv.style.height = cssH + "px";
     fig.querySelector("figcaption").textContent = cm ? (s ? s.name : "Ingen opmåling endnu") : "";
-    const st = renderMap(cv, M.floor, img, pred ? null : s || null, {metric: pred ? "rssi" : M.metric, bssid: M.bssid, opacity: M.opacity, cssW: cssW * z, useWalls: M.useWalls, clip: M.clip, leak: M.leak, layer: pred ? M.layer : "sig",
+    const st = renderMap(cv, M.floor, img, pred ? null : s || null, {metric: pred ? "rssi" : M.metric, bssid: M.bssid, opacity: M.opacity, cssW: cssW * z / msz(), useWalls: M.useWalls, clip: M.clip, leak: M.leak, layer: pred ? M.layer : "sig",
       pred, calibSv: pred && M.calib ? sv : null, bin: M.bin, contour: M.contour, selAp: M.tool === "ap" ? M.apPick : null, rooms: M.showRooms, selWall: M.tool === "wallsel" ? ((M.selSet || []).length > 1 ? M.selSet : M.selWall) : null,
-      anim: M.fx && !M.drag && !M.rot && !M.wdrag && !M.v3d, live: M.fx && !M.v3d, fp: true, hideNames: !M.apNames, grow: M.growKey !== M.floor + "|" + pred, after: i === items.length - 1 ? ctx => { const k = cv.width / (cssW * z);
+      anim: M.fx && !M.drag && !M.rot && !M.wdrag && !M.v3d, live: M.fx && !M.v3d, fp: true, apLayer: true, hideNames: !M.apNames, grow: M.growKey !== M.floor + "|" + pred, after: i === items.length - 1 ? ctx => { const k = cv.width / (cssW * z);
       if (M.pending) { ctx.beginPath(); ctx.arc(M.pending.x * cv.width, M.pending.y * cv.height, 14 * k, 0, 7); ctx.strokeStyle = "#2f7cf6"; ctx.lineWidth = 3 * k; ctx.setLineDash([5 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]); }
       if (ROUTE) { ctx.strokeStyle = "#2f7cf6"; ctx.lineWidth = 2.2 * k; ctx.beginPath(); ROUTE.wps.forEach((w, j) => j ? ctx.lineTo(w.x * cv.width, w.y * cv.height) : ctx.moveTo(w.x * cv.width, w.y * cv.height)); ctx.stroke(); ROUTE.wps.forEach(w => { ctx.beginPath(); ctx.arc(w.x * cv.width, w.y * cv.height, 6 * k, 0, 7); ctx.fillStyle = "#2f7cf6"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.stroke(); }); }
       if (M.active && M.active.floor === M.floor && M.active.sv === s?.id) drawActive(ctx, cv, k);
@@ -2651,7 +2688,7 @@ async function drawMap() {
         if ((M.tool === "door" || M.tool === "window") && c && !c.door) { const t = M.doorShort ? (M.tool === "door" ? "Der er ikke plads til døren her. Vælg en smallere bredde, eller sæt den på en længere del af væggen." : "Der er ikke plads til vinduet her. Vælg en smallere bredde, eller sæt det på en længere del af væggen.") : ""; if (t !== (M.shortMsg || "")) { M.shortMsg = t; setStatus(t); } } else if (M.shortMsg) { M.shortMsg = ""; setStatus(""); }
         if (M.tool === "door") cv.style.cursor = c && c.hitDoor ? (M.wdrag ? "grabbing" : "grab") : "crosshair";
         if (M.tool === "furn") cv.style.cursor = furnCursor(e, q);
-        M.lastCur = live ? c : null; const kk = cv.width / r.width, cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, kk, c); };
+        M.lastCur = live ? c : null; const kk = cv.width / r.width * msz(), cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, kk, c); };
       cv.onpointerleave = () => { M.lastCur = null; hideBar(); if (M.hoverAp || M.hoverWall || M.hoverRot) { M.hoverAp = null; M.hoverWall = null; M.hoverRot = null; redrawHover(cv); } };
     }
   });
@@ -2848,7 +2885,7 @@ function drawActive(ctx, cv, k) {
 }
 function drawOverlay(ctx, cv, k, cur) {
   const W = cv.width, H = cv.height; ctx.save(); ctx.lineCap = "round";
-  if (!M.apNames && M.hoverAp && !M.drag) { const pred = M.mode === "pred", sv = getSurvey(M.survey), a = (pred || !sv ? apsOnFloor(M.floor) : sv.aps || []).find(q => q.id === M.hoverAp); if (a) drawApLabel(ctx, k, {...a, name: apLbl(a, pred)}); }
+  drawApLayer();
   if (M.tool === "wall" && M.wallStart) { const m = MATS[M.mat]; ctx.globalAlpha = .75; ctx.strokeStyle = m.col; ctx.lineWidth = m.w * k;
     if (cur) { ctx.beginPath(); ctx.moveTo(M.wallStart.x * W, M.wallStart.y * H); ctx.lineTo(cur.x * W, cur.y * H); ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(M.wallStart.x * W, M.wallStart.y * H, 5 * k, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = m.col; ctx.lineWidth = 2.5 * k; ctx.stroke(); }
@@ -2973,7 +3010,7 @@ function drawMapSoon() { if (view !== "map") return; if (mapDrawing) { mapAgain 
 function dragGhost(ap, x, y) {
   let g = document.getElementById("dragghost"); if (!ap) { if (g) g.remove(); return; }
   if (!g) { g = document.createElement("div"); g.id = "dragghost"; g.setAttribute("aria-hidden", "true"); document.body.appendChild(g); }
-  g.className = "dragghost " + (ap.role || "main"); g.style.left = x + "px"; g.style.top = y + "px";
+  g.className = "dragghost " + (ap.role || "main"); g.style.setProperty("--ms", msz()); g.style.left = x + "px"; g.style.top = y + "px";
 }
 function trackActive() {
   const a = M.active; if (!a) return; const l = lastL(), r = l?.wifi?.connected ? l.wifi.rssi : null; if (r == null) return;
@@ -3558,7 +3595,7 @@ function detPreview() {
    ellers vises navnet ikke, men kommer frem, når man peger på rummet. Navne lægges aldrig oven i hinanden. */
 let ROOMHID = [];
 function drawRoomLabels(ctx, k, floor) {
-  const W = ctx.canvas.width, H = ctx.canvas.height, placed = [], hid = [];
+  const W = (APDIM || ctx.canvas).width, H = (APDIM || ctx.canvas).height, placed = [], hid = [];
   ctx.save(); ctx.textAlign = "center";
   const rooms = S.rooms.filter(r => r.plan && r.plan.floor === floor).sort((a, b) => (b.plan.w * b.plan.h || 0) - (a.plan.w * a.plan.h || 0));
   const fpl = S.plans[floor], fpa = fpOn(fpl);
@@ -3572,7 +3609,7 @@ function drawRoomLabels(ctx, k, floor) {
     if (t !== name) hid.push({x0: r.plan.x, y0: r.plan.y, x1: r.plan.x + r.plan.w, y1: r.plan.y + r.plan.h, name});
     placed.push(box); ctx.fillStyle = "rgba(255,255,255,.86)"; ctx.beginPath(); ctx.roundRect(box[0], box[1], bw, bh, 4 * k); ctx.fill(); ctx.fillStyle = "#0b2240"; ctx.fillText(t, x, box[1] + bh * .72);
     if (fpa && r.plan.h * H > bh * 2.4) { const at = fpRoomArea(fpl, r); ctx.font = `600 ${9.5 * k}px InterW,system-ui`; ctx.fillStyle = "#5a6a80"; ctx.fillText(at, x, box[3] + 11 * k); ctx.font = `700 ${fs * k}px InterW,system-ui`; } }
-  ctx.restore(); if (ctx.canvas.closest && ctx.canvas.closest("#mapstage")) ROOMHID = hid;
+  ctx.restore(); if (ctx.canvas.closest && ctx.canvas.closest("#mapvp")) ROOMHID = hid;
 }
 document.addEventListener("pointermove", e => {
   const cv = e.target && e.target.closest && e.target.closest("#mapstage canvas"); let el = document.getElementById("roomtip");
@@ -3598,7 +3635,7 @@ function showBar(kind, id, x, y) {
   b.onpointerenter = () => clearTimeout(barTimer); b.onpointerleave = () => hideBar();
   document.body.appendChild(b); const w = b.offsetWidth; b.style.left = Math.max(w / 2 + 8, Math.min(x, innerWidth - w / 2 - 8)) + "px"; b.style.top = Math.max(b.offsetHeight + 8, y) + "px";
 }
-function redrawHover(cv) { if (!M.base) return; const cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, cv.width / cv.getBoundingClientRect().width, null); }
+function redrawHover(cv) { if (!M.base) return; const cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, cv.width / cv.getBoundingClientRect().width * msz(), null); }
 function wallAt(cv, e) {
   const r = cv.getBoundingClientRect(), pl = S.plans[M.floor]; if (!pl) return null; const asp = pl.h / pl.w, px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height * asp; let best = null, bd = zq(.014);
   for (const w of pl.walls || []) { const ax = w.x1, ay = w.y1 * asp, bx = w.x2, by = w.y2 * asp, L = (bx - ax) ** 2 + (by - ay) ** 2, t = L ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)) : 0, d = Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)); if (d < bd) { bd = d; best = w; } }
@@ -3620,10 +3657,10 @@ const DIRS = [[0, "Op på tegningen"], [45, "Op til højre"], [90, "Højre"], [1
 function dirOpts(cur) { const c = ((Math.round(cur || 0) % 360) + 360) % 360, l = DIRS.slice(); if (!l.some(d => d[0] === c)) l.push([c, c + "° (egen vinkel)"]); return l; }
 function rotHandleAt(cv, e) {
   const r = cv.getBoundingClientRect(), pl = S.plans[M.floor]; if (!pl) return null; const px = e.clientX - r.left, py = e.clientY - r.top;
-  return apsOnFloor(M.floor).find(a => { if (!apDirected(a)) return false; const th = (a.dir || 0) * Math.PI / 180; return Math.hypot(px - (a.x * r.width + Math.sin(th) * 20), py - (a.y * r.height - Math.cos(th) * 20)) < 11; }) || null;
+  return apsOnFloor(M.floor).find(a => { if (!apDirected(a)) return false; const th = (a.dir || 0) * Math.PI / 180; const m = msz(); return Math.hypot(px - (a.x * r.width + Math.sin(th) * 24 * m), py - (a.y * r.height - Math.cos(th) * 24 * m)) < 11 * m; }) || null;
 }
 function apAt(cv, e) { const r = cv.getBoundingClientRect(), pl = S.plans[M.floor]; if (!pl) return null; const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, asp = pl.h / pl.w;
-  return apsOnFloor(M.floor).find(a => Math.hypot(a.x - x, (a.y - y) * asp) < .03 / (M.vz || 1)) || null; }
+  return apsOnFloor(M.floor).find(a => Math.hypot(a.x - x, (a.y - y) * asp) < zq(.03)) || null; }
 function apModelDialog(q) {
   const ap = apById(M.apPick); if (!ap) return; const b = bandOf(ap.band), list = AP_MODELS.filter(m => !q || m.n.toLowerCase().includes(q.toLowerCase()));
   modal(`<h2>Vælg model</h2><p class="sub">Til ${esc(ap.name)}. Sendestyrke og antennegevinst kommer fra databladet eller antennemønsteret.</p>
@@ -4305,7 +4342,7 @@ function fpOverlay(ctx, cv, k, cur) {
   if (M.tool === "wall" && M.wallStart && cur && mpw) { const L = Math.hypot(cur.x - M.wallStart.x, (cur.y - M.wallStart.y) * asp) * mpw; if (L > .05 || M.fpBuf) tag(cur.x * W + 12 * k, cur.y * H - 28 * k, M.fpBuf ? M.fpBuf.replace(".", ",") + " m ⏎" : fmtM(L, 2), !M.fpBuf); }
   if (M.fpBuf && M.tool === "fproom" && cur) tag(cur.x * W + 12 * k, cur.y * H - 28 * k, M.fpBuf.replace(".", ",") + " m ⏎", false);
 }
-function fpRedraw() { const cv = [...document.querySelectorAll("#mapstage canvas")].pop(); if (!cv || !M.base) return; const r = cv.getBoundingClientRect(), cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, cv.width / r.width, M.lastCur); }
+function fpRedraw() { const cv = [...document.querySelectorAll("#mapstage canvas")].pop(); if (!cv || !M.base) return; const r = cv.getBoundingClientRect(), cx = cv.getContext("2d"); cx.drawImage(M.base, 0, 0); drawOverlay(cx, cv, cv.width / r.width * msz(), M.lastCur); }
 /* Tal skrevet på tastaturet: længden af den væg man tegner, eller rummets mål ("4,5 x 3,2"). Enter sætter det ind. */
 function fpApplyBuf() {
   const pl = S.plans[M.floor], buf = (M.fpBuf || "").trim(); M.fpBuf = ""; if (!pl || !pl.m_per_w || !buf) return;
@@ -4898,7 +4935,7 @@ document.addEventListener("pointermove", e => {
 function furnRotUp() { const d = M.frot; if (!d) return; M.frot = null; if (!d.moved) return; const pl = S.plans[M.floor], was = d.was; pushUndo("drejet møbel", () => { pl.items = was; }); save(); render(); }
 document.addEventListener("pointerup", () => { if (M.frot) furnRotUp(); });
 /* Håndtagets plads: lidt over tingens bagside, i skærmens pixel. */
-function furnRotPos(cv, it) { const pl = S.plans[M.floor], r = cv.getBoundingClientRect(), ppm = r.width / (pl.m_per_w || 15), a = (it.rot || 0) * Math.PI / 180, dist = it.h * ppm / 2 + 26;
+function furnRotPos(cv, it) { const pl = S.plans[M.floor], r = cv.getBoundingClientRect(), ppm = r.width / (pl.m_per_w || 15), a = (it.rot || 0) * Math.PI / 180, dist = it.h * ppm / 2 + 26 * msz();
   return {x: r.left + it.x * r.width + Math.sin(a) * dist, y: r.top + it.y * r.height - Math.cos(a) * dist}; }
 function furnRotHit(e) { const it = selFurn(), cv = FURNBAR_CV; if (!it || !cv || M.tool !== "furn" || M.v3d || !document.body.contains(cv)) return null; const p = furnRotPos(cv, it); return Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 15 ? {it, cv} : null; }
 function furnCursor(e, q) { const pl = S.plans[M.floor]; if (M.fdrag && M.fdrag.moved || M.frot) return M.frot ? FROT_CUR : "grabbing"; if (furnRotHit(e)) return FROT_CUR; if (M.furnPick) return "copy"; return pl && furnHit(pl, q.x, q.y) ? "grab" : "default"; }

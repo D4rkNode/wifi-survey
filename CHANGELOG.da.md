@@ -3,6 +3,11 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.25.4
+
+- Wi-Fi-punkter på plantegningen ligner nu et access point i loftet set oppefra: en hvid skive med blød skygge og en lysring om midterknappen i rollens farve (hovedpunkt blå, kablet grøn, mesh orange). Det valgte punkt løftes lidt med en blødere skygge og en tæt blå glorie i stedet for en stiplet ring, og et punkt, man flytter, ser ens ud i stedet for at blive en mørk cirkel.
+- Når man zoomer ind, vokser ikoner, navne og streger på kortet nu med tegningen (lidt langsommere end tegningen, op til 2,4 gange), så de ikke bliver små i forhold til rummene. Wi-Fi-punkter og rumnavne tegnes i deres eget lag i skærmens opløsning, så de er skarpe ved enhver zoom.
+
 ## 1.25.3
 
 - *Start forfra* på plantegningen fjerner nu også de Wi-Fi-punkter, der er placeret på etagen. Målinger bliver, og alt kommer tilbage med fortryd.
