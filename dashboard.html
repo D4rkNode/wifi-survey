@@ -2595,8 +2595,8 @@ function vMap() {
 /* ---------- zoom og panorering ----------
    Tegningen tegnes i "basisstørrelse" (tilpasset viewporten) og skaleres med CSS transform. Efter zoom tegnes den igen i højere opløsning,
    så punkter, tekst og streger beholder deres størrelse på skærmen. Koordinater regnes stadig ud fra getBoundingClientRect, som følger transform. */
-/* Ikoner, tekst og streger på kortet vokser med, når man zoomer ind (dog langsommere end selve tegningen og højst 2,4 gange), så de ikke bliver små i forhold til rummene. */
-const msz = () => Math.min(2.4, Math.sqrt(Math.max(1, M.vz || 1)));
+/* Ikoner, tekst og streger på kortet vokser med, når man zoomer ind (meget langsommere end selve tegningen og højst 1,6 gange), så de ikke bliver små i forhold til rummene. */
+const msz = () => Math.min(1.6, Math.pow(Math.max(1, M.vz || 1), .25));
 const zq = v => v * msz() / (M.vz || 1);
 const VP = {touchT: null, pinch: null, pan: null, space: false, redraw: null, pts: new Map()};
 const ZMIN = .5, ZMAX = 8;

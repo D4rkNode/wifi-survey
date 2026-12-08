@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.25.5
+
+- Wi-Fi points, names and lines grow less when you zoom in (at most 1.6 times), so an access point no longer looks oversized next to the furniture.
+
 ## 1.25.4
 
 - Wi-Fi points on the floor plan look like a ceiling access point seen from above: a white disc with a soft shadow and a light ring around the centre button in the role's colour (main point blue, wired green, mesh orange). The selected point is lifted slightly with a softer shadow and a tight blue halo instead of a dashed ring, and a point being moved looks the same instead of a dark circle.
