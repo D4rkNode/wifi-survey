@@ -2,6 +2,11 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.28.0
+
+- Switching between light and dark theme is now a smooth circle that spreads out from the button you pressed, instead of a hard switch. Respects "reduce motion".
+- New theme option: Match system. Choose Light, Dark or Match system under Settings, Appearance. With Match system the app follows your Windows or Mac setting and changes along with it. Match system is the default if you have never picked a theme.
+
 ## 1.27.3
 
 - 3D evening and night: lamp light now stays inside its room and no longer shines through walls. Lamps cast real shadows.

@@ -3,6 +3,11 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.28.0
+
+- Skift mellem lyst og mørkt tema sker nu med en blød cirkel, der breder sig ud fra den knap, du trykkede på, i stedet for et hårdt skift. Indstillingen "reducer bevægelse" respekteres.
+- Nyt temavalg: Følg systemet. Vælg Lyst, Mørkt eller Følg systemet under Indstillinger, Udseende. Med Følg systemet følger programmet din Windows- eller Mac-indstilling og skifter med den. Har du aldrig valgt et tema, følges systemet.
+
 ## 1.27.3
 
 - 3D aften og nat: lyset fra lamper bliver nu i rummet og skinner ikke længere gennem væggene. Lamperne kaster rigtige skygger.
