@@ -5,7 +5,7 @@ This page describes how Wi-Fi Survey is built, what it does on your computer and
 ## How releases are built
 
 - Every release is built by GitHub Actions on GitHub-hosted runners from the source in this public repository, using `.github/workflows/release.yml` and `WifiSurvey.spec`. No binaries are built on a personal computer.
-- The program is a single file made with PyInstaller. It contains only the code in this repository, the bundled files listed in the README and the Python runtime and standard library (Python Software Foundation License). There are no proprietary components.
+- The program is a single file made with PyInstaller. It contains only the code in this repository, the bundled files listed in [docs/DEVELOPERS.md](docs/DEVELOPERS.md#licenses) and the Python runtime and standard library (Python Software Foundation License). There are no proprietary components.
 - The Windows exe and the Mac build are not code signed. Windows SmartScreen may therefore warn the first time; see *First run* in the release notes. If you prefer, run the program from the source code instead (`Start-Windows.bat` or `Start-Mac.command`).
 
 ## What the program does

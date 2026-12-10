@@ -714,7 +714,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- sprog: dansk (kildesprog) og engelsk ----------
    Teksterne skrives på dansk i koden. På engelsk oversættes al tekst i siden, mens den vises, ud fra ordbogen i #i18n-en:
-   først hele tekster, derefter skabeloner med {} for tal og navne. Nye tekster tilføjes i ordbogen (se README). */
+   først hele tekster, derefter skabeloner med {} for tal og navne. Nye tekster tilføjes i ordbogen (se docs/DEVELOPERS.md). */
 const LANG = (() => { try { const v = localStorage.getItem("wd_lang"); if (v === "da" || v === "en") return v; } catch (e) {} return /^(da|nb|nn|no)\b/i.test(navigator.language || "") ? "da" : "en"; })();
 document.documentElement.lang = LANG;
 const I18N = (() => { const ex = new Map(), tp = []; if (LANG !== "en") return {ex, tp};
