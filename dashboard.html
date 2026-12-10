@@ -4143,6 +4143,11 @@ function fpSnap(pl, q, ev) {
   for (const w of pl.walls || []) { const hor = Math.abs(w.y1 - w.y2) < 1e-6, ver = Math.abs(w.x1 - w.x2) < 1e-6;
     if (hor && q.x >= Math.min(w.x1, w.x2) - r && q.x <= Math.max(w.x1, w.x2) + r) { const d = Math.abs(q.y - w.y1) * asp; if (d < bh) { bh = d; onH = w.y1; } }
     if (ver && q.y >= Math.min(w.y1, w.y2) - r / asp && q.y <= Math.max(w.y1, w.y2) + r / asp) { const d = Math.abs(q.x - w.x1); if (d < bv) { bv = d; onV = w.x1; } } }
+  /* udearealer: hæft også til kanten af grunden og til kanten af andre udearealer, så de ligger tæt op ad hinanden uden hvide striber */
+  if (M.tool === "surface") { const xs = [0, 1], ys = [0, 1]; for (const it of pl.items || []) if (it.t === "surf") { xs.push(it.x, it.x + it.w); ys.push(it.y, it.y + it.h); }
+    const rr = r * 1.3; if (bh < rr && onH == null) bh = rr; if (bv < rr && onV == null) bv = rr;
+    for (const y of ys) { const d = Math.abs(q.y - y) * asp; if (d < bh) { bh = d; onH = y; } }
+    for (const x of xs) { const d = Math.abs(q.x - x); if (d < bv) { bv = d; onV = x; } } }
   if (onH != null) { out.y = onH; out.kind = "on"; } if (onV != null) { out.x = onV; out.kind = "on"; }
   if (onH != null || onV != null) return out;
   let ax = null, ay = null, bx = r * .7, by = r * .7;

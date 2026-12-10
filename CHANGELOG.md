@@ -2,6 +2,12 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.28.1
+
+- Outdoor areas snap to the edge of the plot and to the edges of other outdoor areas (as well as to the walls), so lawn, terrace and driveway fit together without white gaps.
+- 3D evening and night: ceiling and floor lamps no longer cast streaky shadows from their own light.
+- New README screenshots: outdoor areas, evening and night in 3D, and the new access point icons.
+
 ## 1.28.0
 
 - Switching between light and dark theme is now a smooth circle that spreads out from the button you pressed, instead of a hard switch. Respects "reduce motion".

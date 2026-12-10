@@ -274,7 +274,7 @@ export function create(host) {
     const pool = (x, z, r, op, out) => { const cp = !out ? clipTo(roomAt(x, z)) : null; const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({map: poolTex(), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, clippingPlanes: cp}));
       m.rotation.x = -Math.PI / 2; m.position.set(x, .006 + nl * 1e-4, z); m.userData.op = op; root.add(m); night.push(m); };
     const plight = (x, y, z, base, dist, decay, parent) => { if (nl >= MAXL) return; const p = new THREE.PointLight(TCOL[TEMP][0], 1, dist, decay); p.position.set(x, y, z); p.userData.base = base; if (nsh < 10) { p.castShadow = true; p.shadow.mapSize.setScalar(512); p.shadow.bias = -.003; p.shadow.camera.near = .05; nsh++; } (parent || root).add(p); night.push(p); nl++; };
-    const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); fx.userData.fix = 1; root.add(fx); fixG.push(fx); };
+    const fixture = (x, z) => { if (H < 2) return; const fx = new THREE.Group(); fx.add(cyl(.036, .036, .01, ringM, 0, 0, 0, 20)); const b = new THREE.Mesh(new THREE.CircleGeometry(.026, 16), fixM); b.rotation.x = Math.PI / 2; b.position.y = -.001; fx.add(b); fx.position.set(x, H - .012, z); fx.userData.fix = 1; fx.traverse(m => { if (m.isMesh) m.castShadow = false; }); root.add(fx); fixG.push(fx); };
     const ceilY = Math.max(H, 2.4), inRoom = (r, x, z) => x >= Math.min(r.x0, r.x1) && x <= Math.max(r.x0, r.x1) && z >= Math.min(r.z0, r.z1) && z <= Math.max(r.z0, r.z1);
     const own = d.items.filter(it => it.k === "spot" || it.k in LAMP);
     /* væglampe (facade): lille lampe på muren med en blød lyskegle op og ned ad væggen; bagsiden (lokal -z) sidder mod væggen */
@@ -285,6 +285,7 @@ export function create(host) {
     for (const it of d.items) { if (it.k === "walllight") { wallLamp(it); continue; } if (it.k === "spot") { fixture(it.x, it.z); pool(it.x, it.z, 1.15, .5); plight(it.x, ceilY - .5, it.z, 1.3, 4.5, 1.6); continue; }
       const o = furniture(it); root.add(o);
       if (o.userData.lamp) { const [lx, ly, lz] = o.userData.lamp, L = {pendant: [3.2, 9, 1.3, 2.6, .5], plafond: [3.4, 9, 1.3, 2.8, .5], floorlamp: [1.9, 6.5, 1.4, 1.9, .5], tablelamp: [.8, 3.5, 1.6, 1.0, .45]}[it.k];
+        o.traverse(m => { if (m.isMesh) m.castShadow = false; });   /* lampen selv må ikke kaste skygge fra sit eget lys (gav stråler hen over rummet) */
         plight(lx, ly, lz, L[0], L[1], L[2], o); pool(it.x, it.z, L[3], L[4]); } }
     for (const r of d.rooms || []) {
       const rw = Math.abs(r.x1 - r.x0), rd = Math.abs(r.z1 - r.z0); if (rw < .8 || rd < .8) continue; const x0 = Math.min(r.x0, r.x1), z0 = Math.min(r.z0, r.z1), mine = own.filter(it => inRoom(r, it.x, it.z));

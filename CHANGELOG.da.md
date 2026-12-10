@@ -3,6 +3,12 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.28.1
+
+- Udearealer hæfter sig til kanten af grunden og til kanten af andre udearealer (ud over væggene), så græs, terrasse og indkørsel passer sammen uden hvide mellemrum.
+- 3D aften og nat: loft- og gulvlamper kaster ikke længere stribede skygger fra deres eget lys.
+- Nye billeder i README: udearealer, aften og nat i 3D og de nye ikoner for Wi-Fi-punkter.
+
 ## 1.28.0
 
 - Skift mellem lyst og mørkt tema sker nu med en blød cirkel, der breder sig ud fra den knap, du trykkede på, i stedet for et hårdt skift. Indstillingen "reducer bevægelse" respekteres.

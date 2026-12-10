@@ -2,7 +2,7 @@
 
 A local web app for on-site Wi-Fi surveys and planning, in the spirit of Ekahau. It measures signal and speed where you stand, draws a heatmap on the floor plan, predicts coverage before you move or buy access points, finds devices on the network, and produces a PDF report.
 
-Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D, there is a light and a dark theme, and every heatmap can be downloaded as a PNG. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
+Everything runs on your own computer. The heatmap is drawn in Ekahau style with contour lines and a gently moving live signal, the floor plan can be shown in 3D (by day, evening or night), you can draw gardens and other outdoor areas, there is a light and a dark theme that can follow your system, and every heatmap can be downloaded as a PNG. The interface is available in **English and Danish**: switch with **EN / DA** at the bottom of the menu. It starts in Danish when the browser is set to Danish, otherwise in English.
 
 ![Predicted coverage on the floor plan](docs/screenshots/planning-coverage.png)
 
@@ -26,9 +26,10 @@ More details under [Getting started](#getting-started).
 | ![Roaming](docs/screenshots/planning-roaming.png) **Roaming:** where at least two access points meet the requirement | ![Channels](docs/screenshots/planning-channels.png) **Channels:** where access points on the same channel interfere |
 | ![Wall detection](docs/screenshots/wall-detection.png) **Wall detection:** outer walls, inner walls and windows found automatically | ![UniFi import](docs/screenshots/unifi-import.png) **UniFi import (optional):** access points, models and channels from the controller |
 | ![Overview](docs/screenshots/overview.png) **Overview:** live status, setup progress and the most important findings | ![Setup guide](docs/screenshots/setup-guide.png) **Setup guide:** scale, walls, rooms and access points, step by step after importing a floor plan |
-| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house as a 3D model with light and shadows, furniture, the heatmap as floor and access points marked on it | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** follows the system setting, switch with the moon/sun at the bottom of the menu |
+| ![3D view](docs/screenshots/view-3d.png) **3D view:** the house and garden as a 3D model with light and shadows, furniture, the heatmap as floor and access points marked on it | ![Dark theme](docs/screenshots/dark-theme.png) **Dark theme:** switch with the moon/sun at the bottom of the menu, or choose Light, Dark or Match system under Settings |
 | ![Report](docs/screenshots/report.png) **Report:** live preview of the current state, ready as PDF | ![Draw the house with furniture](docs/screenshots/draw-house-furniture.png) **Draw the house yourself:** rooms, doors, windows and furniture; fridges, cars and other items that weaken Wi-Fi count in the heatmap |
-| ![Furniture in 3D](docs/screenshots/furniture-3d.png) **Furniture in 3D:** detailed furniture with soft shadows, so the plan is easy to recognise for anyone | |
+| ![Furniture in 3D](docs/screenshots/furniture-3d.png) **Furniture in 3D:** detailed furniture with soft shadows, so the plan is easy to recognise for anyone | ![Outdoor areas](docs/screenshots/outdoor-areas.png) **Outdoor areas:** lawn, terrace, driveway, hedges and trees around the house, with the coverage shown outside too |
+| ![Evening and night in 3D](docs/screenshots/night-3d.png) **Evening and night:** only the lamps you place give light; it stays in the room and spills out through the windows | |
 
 ## Getting started
 
