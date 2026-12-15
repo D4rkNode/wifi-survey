@@ -3,6 +3,10 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.29.0
+
+- **Finjustér vægge efter dine målinger.** I Planlægning åbner du *Visning* og trykker *Finjustér vægge* (vises, når den valgte opmåling har mindst 12 punkter). Programmet sammenligner målingerne med modellen og finder, hvor meget hver vægtype i virkeligheden dæmper, fx mursten 12 dB i stedet for 8 dB. Du ser de gamle og nye værdier og den forventede fejl, før du accepterer, og fejlen er målt på punkter, der ikke blev brugt til beregningen, så den ikke bliver pænere end virkeligheden. Kun vægtyper, som målingerne faktisk går igennem, ændres, og værdierne holder sig tæt på standarden, når der er få data. Ét klik bruger værdierne, *Tilbage til standard* nulstiller, og Ctrl+Z fortryder. Heatmap, automatisk placering og væg-menuerne bruger de justerede værdier.
+
 ## 1.28.1
 
 - Udearealer hæfter sig til kanten af grunden og til kanten af andre udearealer (ud over væggene), så græs, terrasse og indkørsel passer sammen uden hvide mellemrum.

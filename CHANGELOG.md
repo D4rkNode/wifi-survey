@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.29.0
+
+- **Fine-tune walls from your measurements.** In the Plan view, open *Visning* and press *Fine-tune walls* (shown when the selected survey has at least 12 points). The app compares your measurements with the model and finds how much each wall type really attenuates, for example brick 12 dB instead of 8 dB. You see the old and the new values and the expected error before you accept, and the error is measured on points that were not used for the calculation, so it is not flattered. Only wall types that the measurements actually cross are changed, and the values stay close to the defaults when data is thin. One click uses the values, *Back to defaults* resets them, and Ctrl+Z undoes it. The heatmap, the automatic placement and the wall menus all use the adjusted values.
+
 ## 1.28.1
 
 - Outdoor areas snap to the edge of the plot and to the edges of other outdoor areas (as well as to the walls), so lawn, terrace and driveway fit together without white gaps.
