@@ -3,6 +3,10 @@
 Danske versionsnoter til vinduet "Nyt i Wi-Fi Survey". Samme versionsnumre og samme format som CHANGELOG.md. Mangler en version her, vises den engelske tekst.
 
 
+## 1.30.0
+
+- **Forklar signal.** I Planlægning vælger du det nye værktøj *Forklar* (tast F) og trykker et sted på kortet. Et panel viser signalet dér, hvilket Wi-Fi-punkt det kommer fra, og hvad der svækker det på vejen: vægge efter type, døre (åbne døre koster ingenting), møbler og etageadskillelser med hvor mange dB hver tager. Er stedet under kravet, får du den hurtigste forbedring: flyt det Wi-Fi-punkt til et bedre sted. Forslaget ser på hele etagen og ikke kun på det sted, du trykkede, og placerer aldrig Wi-Fi-punktet i et soveværelse, bad eller skur. Gange og fællesarealer foran flere værelser foretrækkes. Kortet viser det nye sted med en blå pil og prik, før du trykker *Flyt AP hertil*, og Ctrl+Z fortryder. Kun det ene Wi-Fi-punkt flyttes. Rådet er en forudsigelse fra tegningen, så mål efter flytningen.
+
 ## 1.29.0
 
 - **Finjustér vægge efter dine målinger.** I Planlægning åbner du *Visning* og trykker *Finjustér vægge* (vises, når den valgte opmåling har mindst 12 punkter). Programmet sammenligner målingerne med modellen og finder, hvor meget hver vægtype i virkeligheden dæmper, fx mursten 12 dB i stedet for 8 dB. Du ser de gamle og nye værdier og den forventede fejl, før du accepterer, og fejlen er målt på punkter, der ikke blev brugt til beregningen, så den ikke bliver pænere end virkeligheden. Kun vægtyper, som målingerne faktisk går igennem, ændres, og værdierne holder sig tæt på standarden, når der er få data. Ét klik bruger værdierne, *Tilbage til standard* nulstiller, og Ctrl+Z fortryder. Heatmap, automatisk placering og væg-menuerne bruger de justerede værdier.

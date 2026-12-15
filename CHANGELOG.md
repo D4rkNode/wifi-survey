@@ -2,6 +2,10 @@
 
 New versions are released automatically: change `VERSION` in `version.py`, add a section here with the same number, and push to `main`. The text under the version number becomes the release notes.
 
+## 1.30.0
+
+- **Explain signal.** In the Plan view, pick the new *Explain* tool (key F) and click anywhere on the map. A panel shows the signal there, which access point it comes from, and what weakens it on the way: walls by type, doors (open doors cost nothing), furniture and floors, with the dB each one takes. If the spot is below the requirement, you get the quickest fix: move that access point to a better place. The suggestion looks at the whole floor, not only at the spot you clicked, and it never puts the access point in a bedroom, bathroom or shed. Hallways and common areas in front of several bedrooms are preferred. The map previews the new place with a blue arrow and dot before you press *Move AP here*, and Ctrl+Z undoes it. Only that one access point moves. The advice is a prediction from the drawing, so measure after moving.
+
 ## 1.29.0
 
 - **Fine-tune walls from your measurements.** In the Plan view, open *Visning* and press *Fine-tune walls* (shown when the selected survey has at least 12 points). The app compares your measurements with the model and finds how much each wall type really attenuates, for example brick 12 dB instead of 8 dB. You see the old and the new values and the expected error before you accept, and the error is measured on points that were not used for the calculation, so it is not flattered. Only wall types that the measurements actually cross are changed, and the values stay close to the defaults when data is thin. One click uses the values, *Back to defaults* resets them, and Ctrl+Z undoes it. The heatmap, the automatic placement and the wall menus all use the adjusted values.
